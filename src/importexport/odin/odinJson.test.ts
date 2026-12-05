@@ -162,6 +162,63 @@ describe("buildOdinUnits", () => {
   });
 });
 
+describe("an export that lists its units flat", () => {
+  // Exports of larger force structures list every unit directly under the top
+  // unit and link each one to its superior with `parent` only.
+  const organization = { id: 1, name: "ORG", standard_id: "H", country_code: "XC" };
+  const unitClass = { id: 1, unit_name: "INF", charlie: "SFGPUCI----E--G" };
+  const unit = (id: number, name: string, parent: number, sort_order: number) => ({
+    id,
+    name,
+    parent,
+    template: null,
+    unit_class: unitClass,
+    sort_order,
+  });
+  const exported: OdinExport = {
+    id: 1,
+    organization,
+    name: "FORCE",
+    parent: 99,
+    template: null,
+    unit_class: unitClass,
+    units: [
+      unit(2, "ARMY", 1, 1),
+      unit(3, "HQ ARMY", 2, 1),
+      unit(4, "1 BDE", 2, 2),
+      unit(5, "HQ 1 BDE", 4, 1),
+      unit(6, "1 BN", 4, 3),
+      unit(7, "2 BN", 4, 2),
+      unit(8, "NAVY", 1, 2),
+    ],
+    templates: [],
+  };
+
+  const names = (units: Unit[]): unknown =>
+    units.map((u) => (u.subUnits?.length ? [u.name, names(u.subUnits)] : u.name));
+
+  it("previews units under their parents", () => {
+    expect(names(odinPreviewUnits(exported))).toEqual([
+      ["FORCE", [["ARMY", ["HQ ARMY", ["1 BDE", ["HQ 1 BDE", "2 BN", "1 BN"]]]], "NAVY"]],
+    ]);
+  });
+
+  it("imports units under their parents", () => {
+    expect(names(buildOdinUnits(exported))).toEqual([
+      ["FORCE", [["ARMY", ["HQ ARMY", ["1 BDE", ["HQ 1 BDE", "2 BN", "1 BN"]]]], "NAVY"]],
+    ]);
+  });
+
+  it("keeps units whose parent is not in the export under the top unit", () => {
+    const orphan: OdinExport = {
+      ...exported,
+      units: [...exported.units!, unit(9, "LOST", 1234, 3)],
+    };
+    const [root] = buildOdinUnits(orphan);
+    expect(root.subUnits!.map((u) => u.name)).toEqual(["ARMY", "NAVY", "LOST"]);
+  });
+});
+
 describe("odinSidc", () => {
   it("falls back to the unit's own code without wildcards", () => {
     const sidc = odinSidc(

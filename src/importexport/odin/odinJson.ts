@@ -83,9 +83,40 @@ export interface OdinExport extends OdinUnit {
   templates: OdinTemplate[];
 }
 
+/**
+ * The subordinates of each of the export's own units.
+ *
+ * Exports of larger force structures list every unit directly in the top
+ * unit's `units` and link each one to its superior with `parent` only, so the
+ * hierarchy comes from the parent links rather than from the nesting. A unit
+ * whose parent is not in the export goes under the top unit.
+ */
+function ownSubordinates(data: OdinExport): (unit: OdinUnit) => OdinUnit[] {
+  const all: OdinUnit[] = [];
+  const collect = (units: OdinUnit[] = []) =>
+    units.forEach((u) => {
+      all.push(u);
+      collect(u.units);
+    });
+  collect(data.units);
+  const ids = new Set([data.id, ...all.map((u) => u.id)]);
+  const childMap = new Map<number, OdinUnit[]>();
+  for (const unit of bySortOrder(all)) {
+    const parent =
+      unit.parent !== null && unit.parent !== unit.id && ids.has(unit.parent)
+        ? unit.parent
+        : data.id;
+    const siblings = childMap.get(parent);
+    if (siblings) siblings.push(unit);
+    else childMap.set(parent, [unit]);
+  }
+  return (unit) => childMap.get(unit.id) ?? [];
+}
+
 /** The export's own unit structure, without expanding templates. */
 export function odinPreviewUnits(data: OdinExport): OdinPreviewUnit[] {
   const templates = new Map(data.templates.map((t) => [t.id, t]));
+  const subordinates = ownSubordinates(data);
   function convert(unit: OdinUnit): OdinPreviewUnit {
     return {
       id: String(unit.id),
@@ -94,7 +125,7 @@ export function odinPreviewUnits(data: OdinExport): OdinPreviewUnit[] {
       templateName:
         (unit.template !== null ? templates.get(unit.template)?.name : undefined) ??
         unit.template_name,
-      subUnits: bySortOrder(unit.units ?? []).map(convert),
+      subUnits: subordinates(unit).map(convert),
     };
   }
   return [convert(data)];
@@ -106,6 +137,7 @@ export function buildOdinUnits(
   options: BuildOdinUnitsOptions = {},
 ): Unit[] {
   const expandTemplates = options.expandTemplates ?? true;
+  const subordinates = ownSubordinates(data);
   const templates = new Map(
     data.templates.map((t) => [
       t.id,
@@ -138,7 +170,7 @@ export function buildOdinUnits(
       id,
       name: unitName(unit),
       sidc: odinSidc(unit, data.organization),
-      subUnits: bySortOrder(unit.units ?? []).map(convert),
+      subUnits: subordinates(unit).map(convert),
     };
     const template =
       expandTemplates && unit.template !== null

@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file.
 ### Fixed
 
 - Fixed importing force structures from DATE World (ODIN), whose new spreadsheet export no longer imported. Export the force structure with IOA Data Only and import the JSON file it downloads. Spreadsheets in the earlier DRAGON format still import.
+- Fixed DATE World (ODIN) JSON imports of larger force structures putting every unit at the same level. Units now import under their parent formations.
 
 ## November 2026
 
