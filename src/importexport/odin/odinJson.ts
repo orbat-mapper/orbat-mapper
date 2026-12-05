@@ -74,8 +74,9 @@ export interface OdinTemplate {
   id: number;
   name: string;
   units: OdinBaseUnit[];
-  equipment: OdinEquipment[];
-  personnel: OdinPersonnel[];
+  /** Missing in some templates, such as naval squadrons without personnel. */
+  equipment?: OdinEquipment[];
+  personnel?: OdinPersonnel[];
 }
 
 export interface OdinExport extends OdinUnit {
@@ -184,8 +185,8 @@ class TemplateIndex {
       if (siblings) siblings.push(unit);
       else this.childMap.set(parent, [unit]);
     }
-    this.equipmentByUnit = groupBy(bySortOrder(template.equipment), "unit");
-    this.personnelByUnit = groupBy(bySortOrder(template.personnel), "unit");
+    this.equipmentByUnit = groupBy(bySortOrder(template.equipment ?? []), "unit");
+    this.personnelByUnit = groupBy(bySortOrder(template.personnel ?? []), "unit");
   }
 
   children(unitId: number): OdinBaseUnit[] {

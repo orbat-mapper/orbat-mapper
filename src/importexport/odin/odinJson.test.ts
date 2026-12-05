@@ -143,6 +143,23 @@ describe("buildOdinUnits", () => {
     expect(root.subUnits!.map((u) => u.name)).toEqual(["HQ", "MNT CO"]);
     expect(findUnit([root], ["TOP UNIT", "MNT CO", "1 PLT MNT"])).toBeDefined();
   });
+
+  it("accepts templates without equipment or personnel", () => {
+    const [template] = data.templates;
+    const exported: OdinExport = {
+      ...data,
+      templates: data.templates.map((t) =>
+        t === template ? { ...t, equipment: undefined, personnel: undefined } : t,
+      ),
+    };
+    const units = buildOdinUnits(exported);
+    const top = findUnit(units, ["28 MECH IFV BDE"]).subUnits!.find(
+      (u) => u.id === String(data.units!.find((x) => x.template === template.id)!.id),
+    )!;
+    expect(top.subUnits!.length).toBeGreaterThan(0);
+    expect(top.equipment).toBeUndefined();
+    expect(top.personnel).toBeUndefined();
+  });
 });
 
 describe("odinSidc", () => {
