@@ -1,6 +1,7 @@
 import type { Unzipped } from "fflate";
 import type { GuessedFormatDialect, GuessedImportFormat } from "@/types/importExport.ts";
 import type { FeatureCollection, Feature } from "geojson";
+import { isOdinExport } from "@/importexport/odin/detect";
 
 export interface ImportedFileInfo {
   dataAsString: string;
@@ -205,6 +206,8 @@ function sniffTextFormat(text: string, guess: ImportedFileInfo) {
       guess.format = "unitgenerator";
     } else if (Array.isArray(json) && Array.isArray(json[0]) && json[0].length >= 6) {
       guess.format = "orbatgenerator";
+    } else if (isOdinExport(json)) {
+      guess.format = "odin";
     }
   } catch {
     // ignore

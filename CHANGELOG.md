@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## December 2026
+
+### Fixed
+
+- Fixed importing force structures from DATE World (ODIN), whose new spreadsheet export no longer imported. Export the force structure with IOA Data Only and import the JSON file it downloads. Spreadsheets in the earlier DRAGON format still import.
+
 ## November 2026
 
 ### Added

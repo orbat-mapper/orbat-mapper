@@ -1,0 +1,3888 @@
+{
+  "id": 39269,
+  "organization": {
+    "id": 65,
+    "name": "ARNLAND",
+    "country_code": "XC",
+    "standard_id": "N",
+    "region": "LEGACY EUROPE",
+    "insurgent_group": 0,
+    "sort_order": 60,
+    "is_deleted": 0,
+    "top_unit": 39098,
+    "last_modified": "2026-10-19 20:15:57",
+    "is_public": 1
+  },
+  "name": "28 MECH IFV BDE",
+  "parent": 39267,
+  "template_name": "OPFOR MECH BDE",
+  "template": null,
+  "uic": "OGFAD00100",
+  "echelon": {
+    "id": 18,
+    "name": "Brigade"
+  },
+  "unit_class": {
+    "id": 1197,
+    "unit_name": "MECH INF BDE",
+    "charlie": "SFGPUCIZ---H--G",
+    "kind": 11,
+    "domain": 1,
+    "country": 0,
+    "echelon": 8,
+    "type_": 6,
+    "subtype": 6,
+    "modifier": 0,
+    "version": 2025
+  },
+  "charlie": "S*GPUCII---F**G",
+  "is_public": 1,
+  "last_modified": "2026-03-30 16:20:15",
+  "sort_order": 3,
+  "units": [
+    {
+      "id": 39278,
+      "organization": {
+        "id": 65,
+        "name": "ARNLAND",
+        "country_code": "XC",
+        "standard_id": "N",
+        "region": "LEGACY EUROPE",
+        "insurgent_group": 0,
+        "sort_order": 60,
+        "is_deleted": 0,
+        "top_unit": 39098,
+        "last_modified": "2026-10-19 20:15:57",
+        "is_public": 1
+      },
+      "name": "28 AT BTY",
+      "parent": 39269,
+      "template_name": "AT BTY",
+      "template": 6793,
+      "uic": "OGFAD00108",
+      "echelon": {
+        "id": 21,
+        "name": "Company"
+      },
+      "unit_class": {
+        "id": 1623,
+        "unit_name": "AT CO",
+        "charlie": "SFGPUCAA---E--G",
+        "kind": 11,
+        "domain": 1,
+        "country": 0,
+        "echelon": 5,
+        "type_": 4,
+        "subtype": 0,
+        "modifier": 0,
+        "version": 2025
+      },
+      "charlie": "S*GPUCAA---E**G",
+      "is_public": 1,
+      "last_modified": "2026-03-30 16:20:15",
+      "sort_order": 8
+    },
+    {
+      "id": 39281,
+      "organization": {
+        "id": 65,
+        "name": "ARNLAND",
+        "country_code": "XC",
+        "standard_id": "N",
+        "region": "LEGACY EUROPE",
+        "insurgent_group": 0,
+        "sort_order": 60,
+        "is_deleted": 0,
+        "top_unit": 39098,
+        "last_modified": "2026-10-19 20:15:57",
+        "is_public": 1
+      },
+      "name": "28 MED CO",
+      "parent": 39269,
+      "template_name": "MED CO",
+      "template": 6796,
+      "uic": "OGFAD00112",
+      "echelon": {
+        "id": 21,
+        "name": "Company"
+      },
+      "unit_class": {
+        "id": 3977,
+        "unit_name": "MED CO",
+        "charlie": "SFGPUSM----E--G",
+        "kind": 11,
+        "domain": 1,
+        "country": 0,
+        "echelon": 5,
+        "type_": 22,
+        "subtype": 0,
+        "modifier": 0,
+        "version": 2025
+      },
+      "charlie": "S*GPUSM----E**G",
+      "is_public": 1,
+      "last_modified": "2026-03-30 16:20:15",
+      "sort_order": 12
+    }
+  ],
+  "templates": [
+    {
+      "id": 6793,
+      "organization": {
+        "id": 65,
+        "name": "ARNLAND",
+        "country_code": "XC",
+        "standard_id": "N",
+        "region": "LEGACY EUROPE",
+        "insurgent_group": 0,
+        "sort_order": 60,
+        "is_deleted": 0,
+        "top_unit": 39098,
+        "last_modified": "2026-10-19 20:15:57",
+        "is_public": 1
+      },
+      "name": "AT BTY",
+      "is_public": 0,
+      "last_modified": "2023-12-04 22:32:43",
+      "original_id": null,
+      "sort_order": 1,
+      "units": [
+        {
+          "id": 228562,
+          "organization": {
+            "id": 65,
+            "name": "ARNLAND",
+            "country_code": "XC",
+            "standard_id": "N",
+            "region": "LEGACY EUROPE",
+            "insurgent_group": 0,
+            "sort_order": 60,
+            "is_deleted": 0,
+            "top_unit": 39098,
+            "last_modified": "2026-10-19 20:15:57",
+            "is_public": 1
+          },
+          "parent": null,
+          "template": 6793,
+          "name": "AT BTY",
+          "uic": "",
+          "charlie": "S*GPUCAA---E**G",
+          "sort_order": 1,
+          "unit_class": {
+            "id": 3036,
+            "unit_name": "NEUTRAL AT CO",
+            "charlie": "SNGPUCAA---E--G",
+            "kind": 11,
+            "domain": 1,
+            "country": 0,
+            "echelon": 5,
+            "type_": 4,
+            "subtype": 0,
+            "modifier": 0,
+            "version": 2025
+          },
+          "echelon": {
+            "id": 21,
+            "name": "Company"
+          },
+          "last_modified": "2026-10-19 20:15:57"
+        },
+        {
+          "id": 228563,
+          "organization": {
+            "id": 65,
+            "name": "ARNLAND",
+            "country_code": "XC",
+            "standard_id": "N",
+            "region": "LEGACY EUROPE",
+            "insurgent_group": 0,
+            "sort_order": 60,
+            "is_deleted": 0,
+            "top_unit": 39098,
+            "last_modified": "2026-10-19 20:15:57",
+            "is_public": 1
+          },
+          "parent": 228562,
+          "template": 6793,
+          "name": "HQ",
+          "uic": "",
+          "charlie": "S*GPUCAA---C**G",
+          "sort_order": 2,
+          "unit_class": {
+            "id": 3056,
+            "unit_name": "NEUTRAL HQ AT CO",
+            "charlie": "SNGPUCAA---C--G",
+            "kind": 11,
+            "domain": 1,
+            "country": 0,
+            "echelon": 3,
+            "type_": 4,
+            "subtype": 0,
+            "modifier": 0,
+            "version": 2025
+          },
+          "echelon": {
+            "id": 47,
+            "name": "Section"
+          },
+          "last_modified": "2026-10-19 20:15:57"
+        },
+        {
+          "id": 228564,
+          "organization": {
+            "id": 65,
+            "name": "ARNLAND",
+            "country_code": "XC",
+            "standard_id": "N",
+            "region": "LEGACY EUROPE",
+            "insurgent_group": 0,
+            "sort_order": 60,
+            "is_deleted": 0,
+            "top_unit": 39098,
+            "last_modified": "2026-10-19 20:15:57",
+            "is_public": 1
+          },
+          "parent": 228563,
+          "template": 6793,
+          "name": "CMD TM",
+          "uic": "",
+          "charlie": "S*GPUCAA---A**G",
+          "sort_order": 3,
+          "unit_class": {
+            "id": 3056,
+            "unit_name": "NEUTRAL HQ AT CO",
+            "charlie": "SNGPUCAA---C--G",
+            "kind": 11,
+            "domain": 1,
+            "country": 0,
+            "echelon": 3,
+            "type_": 4,
+            "subtype": 0,
+            "modifier": 0,
+            "version": 2025
+          },
+          "echelon": {
+            "id": 58,
+            "name": "Team"
+          },
+          "last_modified": "2026-10-19 20:15:57"
+        },
+        {
+          "id": 228565,
+          "organization": {
+            "id": 65,
+            "name": "ARNLAND",
+            "country_code": "XC",
+            "standard_id": "N",
+            "region": "LEGACY EUROPE",
+            "insurgent_group": 0,
+            "sort_order": 60,
+            "is_deleted": 0,
+            "top_unit": 39098,
+            "last_modified": "2026-10-19 20:15:57",
+            "is_public": 1
+          },
+          "parent": 228563,
+          "template": 6793,
+          "name": "SPT TM",
+          "uic": "",
+          "charlie": "S*GPUS-----A**G",
+          "sort_order": 9,
+          "unit_class": {
+            "id": 3012,
+            "unit_name": "CSS SPLY TM",
+            "charlie": "SFGPUSS----A--G",
+            "kind": 11,
+            "domain": 1,
+            "country": 0,
+            "echelon": 1,
+            "type_": 23,
+            "subtype": 0,
+            "modifier": 0,
+            "version": 2025
+          },
+          "echelon": {
+            "id": 58,
+            "name": "Team"
+          },
+          "last_modified": "2026-10-19 20:15:57"
+        },
+        {
+          "id": 228566,
+          "organization": {
+            "id": 65,
+            "name": "ARNLAND",
+            "country_code": "XC",
+            "standard_id": "N",
+            "region": "LEGACY EUROPE",
+            "insurgent_group": 0,
+            "sort_order": 60,
+            "is_deleted": 0,
+            "top_unit": 39098,
+            "last_modified": "2026-10-19 20:15:57",
+            "is_public": 1
+          },
+          "parent": 228563,
+          "template": 6793,
+          "name": "TRANS TM",
+          "uic": "",
+          "charlie": "S*GPUST----A**G",
+          "sort_order": 19,
+          "unit_class": {
+            "id": 149,
+            "unit_name": "TRANS TM",
+            "charlie": "SFGPUST----A--G",
+            "kind": 11,
+            "domain": 1,
+            "country": 0,
+            "echelon": 1,
+            "type_": 24,
+            "subtype": 0,
+            "modifier": 0,
+            "version": 2025
+          },
+          "echelon": {
+            "id": 58,
+            "name": "Team"
+          },
+          "last_modified": "2026-10-19 20:15:57"
+        },
+        {
+          "id": 228567,
+          "organization": {
+            "id": 65,
+            "name": "ARNLAND",
+            "country_code": "XC",
+            "standard_id": "N",
+            "region": "LEGACY EUROPE",
+            "insurgent_group": 0,
+            "sort_order": 60,
+            "is_deleted": 0,
+            "top_unit": 39098,
+            "last_modified": "2026-10-19 20:15:57",
+            "is_public": 1
+          },
+          "parent": 228562,
+          "template": 6793,
+          "name": "1 PLT",
+          "uic": "",
+          "charlie": "S*GPUCAA---D**G",
+          "sort_order": 29,
+          "unit_class": {
+            "id": 3433,
+            "unit_name": "AT PLT",
+            "charlie": "SFGPUCAA---D--G",
+            "kind": 11,
+            "domain": 1,
+            "country": 0,
+            "echelon": 4,
+            "type_": 4,
+            "subtype": 0,
+            "modifier": 0,
+            "version": 2025
+          },
+          "echelon": {
+            "id": 43,
+            "name": "Platoon"
+          },
+          "last_modified": "2026-10-19 20:15:57"
+        },
+        {
+          "id": 228568,
+          "organization": {
+            "id": 65,
+            "name": "ARNLAND",
+            "country_code": "XC",
+            "standard_id": "N",
+            "region": "LEGACY EUROPE",
+            "insurgent_group": 0,
+            "sort_order": 60,
+            "is_deleted": 0,
+            "top_unit": 39098,
+            "last_modified": "2026-10-19 20:15:57",
+            "is_public": 1
+          },
+          "parent": 228562,
+          "template": 6793,
+          "name": "2 PLT",
+          "uic": "",
+          "charlie": "S*GPUCAA---D**G",
+          "sort_order": 51,
+          "unit_class": {
+            "id": 3433,
+            "unit_name": "AT PLT",
+            "charlie": "SFGPUCAA---D--G",
+            "kind": 11,
+            "domain": 1,
+            "country": 0,
+            "echelon": 4,
+            "type_": 4,
+            "subtype": 0,
+            "modifier": 0,
+            "version": 2025
+          },
+          "echelon": {
+            "id": 43,
+            "name": "Platoon"
+          },
+          "last_modified": "2026-10-19 20:15:57"
+        },
+        {
+          "id": 228569,
+          "organization": {
+            "id": 65,
+            "name": "ARNLAND",
+            "country_code": "XC",
+            "standard_id": "N",
+            "region": "LEGACY EUROPE",
+            "insurgent_group": 0,
+            "sort_order": 60,
+            "is_deleted": 0,
+            "top_unit": 39098,
+            "last_modified": "2026-10-19 20:15:57",
+            "is_public": 1
+          },
+          "parent": 228562,
+          "template": 6793,
+          "name": "TRANS SEC",
+          "uic": "",
+          "charlie": "S*GPUST----C**G",
+          "sort_order": 73,
+          "unit_class": {
+            "id": 3974,
+            "unit_name": "NEUTRAL TRANS SEC",
+            "charlie": "SNGPUST----C--G",
+            "kind": 11,
+            "domain": 1,
+            "country": 0,
+            "echelon": 3,
+            "type_": 24,
+            "subtype": 0,
+            "modifier": 0,
+            "version": 2025
+          },
+          "echelon": {
+            "id": 47,
+            "name": "Section"
+          },
+          "last_modified": "2026-10-19 20:15:57"
+        }
+      ],
+      "equipment": [
+        {
+          "id": 1040418,
+          "template": 6793,
+          "unit": 228564,
+          "parent": null,
+          "type": "E",
+          "sort_order": 4,
+          "mapping": 15640,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "APC BRDM 2 14.5MM",
+          "dis_string": "01.01.222.002.004.006.000"
+        },
+        {
+          "id": 1040419,
+          "template": 6793,
+          "unit": 228565,
+          "parent": null,
+          "type": "E",
+          "sort_order": 10,
+          "mapping": 15877,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "TRK UAZ 469B WHL 12.7MM DSHK",
+          "dis_string": "01.01.222.006.002.007.000"
+        },
+        {
+          "id": 1040420,
+          "template": 6793,
+          "unit": 228565,
+          "parent": 1040419,
+          "type": "W",
+          "sort_order": 14,
+          "mapping": 13805,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GENERIC TRL FLATBED .5T",
+          "dis_string": "01.01.000.089.024.002.000"
+        },
+        {
+          "id": 1040421,
+          "template": 6793,
+          "unit": 228565,
+          "parent": null,
+          "type": "E",
+          "sort_order": 15,
+          "mapping": 15877,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "TRK UAZ 469B WHL 12.7MM DSHK",
+          "dis_string": "01.01.222.006.002.007.000"
+        },
+        {
+          "id": 1040422,
+          "template": 6793,
+          "unit": 228565,
+          "parent": 1040421,
+          "type": "W",
+          "sort_order": 18,
+          "mapping": 13805,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GENERIC TRL FLATBED .5T",
+          "dis_string": "01.01.000.089.024.002.000"
+        },
+        {
+          "id": 1040423,
+          "template": 6793,
+          "unit": 228566,
+          "parent": null,
+          "type": "E",
+          "sort_order": 20,
+          "mapping": 15928,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GAZ 66 DSHK",
+          "dis_string": "01.01.222.007.008.000.002"
+        },
+        {
+          "id": 1040424,
+          "template": 6793,
+          "unit": 228566,
+          "parent": 1040423,
+          "type": "W",
+          "sort_order": 23,
+          "mapping": 13808,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GENERIC TRL FLATBED 1.5T",
+          "dis_string": "01.01.000.089.024.005.000"
+        },
+        {
+          "id": 1040425,
+          "template": 6793,
+          "unit": 228566,
+          "parent": null,
+          "type": "E",
+          "sort_order": 24,
+          "mapping": 15944,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "URAL 375 DSHK",
+          "dis_string": "01.01.222.007.009.000.002"
+        },
+        {
+          "id": 1040437,
+          "template": 6793,
+          "unit": 228566,
+          "parent": 1040425,
+          "type": "W",
+          "sort_order": 28,
+          "mapping": 13809,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GENERIC TRL FLATBED 2T",
+          "dis_string": "01.01.000.089.024.006.000"
+        },
+        {
+          "id": 1040479,
+          "template": 6793,
+          "unit": 228567,
+          "parent": null,
+          "type": "E",
+          "sort_order": 30,
+          "mapping": 15876,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "TRK UAZ 469B WHL 35MM AGS 17",
+          "dis_string": "01.01.222.006.002.006.000"
+        },
+        {
+          "id": 1040480,
+          "template": 6793,
+          "unit": 228567,
+          "parent": 1040479,
+          "type": "W",
+          "sort_order": 35,
+          "mapping": 13805,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GENERIC TRL FLATBED .5T",
+          "dis_string": "01.01.000.089.024.002.000"
+        },
+        {
+          "id": 1040481,
+          "template": 6793,
+          "unit": 228567,
+          "parent": null,
+          "type": "E",
+          "sort_order": 36,
+          "mapping": 15636,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "BRDM 2 AT 5",
+          "dis_string": "01.01.222.002.004.003.000"
+        },
+        {
+          "id": 1040482,
+          "template": 6793,
+          "unit": 228567,
+          "parent": null,
+          "type": "E",
+          "sort_order": 41,
+          "mapping": 15636,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "BRDM 2 AT 5",
+          "dis_string": "01.01.222.002.004.003.000"
+        },
+        {
+          "id": 1040483,
+          "template": 6793,
+          "unit": 228567,
+          "parent": null,
+          "type": "E",
+          "sort_order": 46,
+          "mapping": 15636,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "BRDM 2 AT 5",
+          "dis_string": "01.01.222.002.004.003.000"
+        },
+        {
+          "id": 1040484,
+          "template": 6793,
+          "unit": 228568,
+          "parent": null,
+          "type": "E",
+          "sort_order": 52,
+          "mapping": 15876,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "TRK UAZ 469B WHL 35MM AGS 17",
+          "dis_string": "01.01.222.006.002.006.000"
+        },
+        {
+          "id": 1040486,
+          "template": 6793,
+          "unit": 228568,
+          "parent": 1040484,
+          "type": "W",
+          "sort_order": 57,
+          "mapping": 13805,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GENERIC TRL FLATBED .5T",
+          "dis_string": "01.01.000.089.024.002.000"
+        },
+        {
+          "id": 1040487,
+          "template": 6793,
+          "unit": 228568,
+          "parent": null,
+          "type": "E",
+          "sort_order": 58,
+          "mapping": 15636,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "BRDM 2 AT 5",
+          "dis_string": "01.01.222.002.004.003.000"
+        },
+        {
+          "id": 1040488,
+          "template": 6793,
+          "unit": 228568,
+          "parent": null,
+          "type": "E",
+          "sort_order": 63,
+          "mapping": 15636,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "BRDM 2 AT 5",
+          "dis_string": "01.01.222.002.004.003.000"
+        },
+        {
+          "id": 1040489,
+          "template": 6793,
+          "unit": 228568,
+          "parent": null,
+          "type": "E",
+          "sort_order": 68,
+          "mapping": 15636,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "BRDM 2 AT 5",
+          "dis_string": "01.01.222.002.004.003.000"
+        },
+        {
+          "id": 1040490,
+          "template": 6793,
+          "unit": 228569,
+          "parent": null,
+          "type": "E",
+          "sort_order": 74,
+          "mapping": 15928,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GAZ 66 DSHK",
+          "dis_string": "01.01.222.007.008.000.002"
+        },
+        {
+          "id": 1040491,
+          "template": 6793,
+          "unit": 228569,
+          "parent": 1040490,
+          "type": "W",
+          "sort_order": 79,
+          "mapping": 13808,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GENERIC TRL FLATBED 1.5T",
+          "dis_string": "01.01.000.089.024.005.000"
+        },
+        {
+          "id": 1040492,
+          "template": 6793,
+          "unit": 228569,
+          "parent": null,
+          "type": "E",
+          "sort_order": 80,
+          "mapping": 15928,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GAZ 66 DSHK",
+          "dis_string": "01.01.222.007.008.000.002"
+        },
+        {
+          "id": 1040493,
+          "template": 6793,
+          "unit": 228569,
+          "parent": 1040492,
+          "type": "W",
+          "sort_order": 84,
+          "mapping": 13808,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GENERIC TRL FLATBED 1.5T",
+          "dis_string": "01.01.000.089.024.005.000"
+        },
+        {
+          "id": 1040494,
+          "template": 6793,
+          "unit": 228569,
+          "parent": null,
+          "type": "E",
+          "sort_order": 85,
+          "mapping": 15928,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GAZ 66 DSHK",
+          "dis_string": "01.01.222.007.008.000.002"
+        },
+        {
+          "id": 1040495,
+          "template": 6793,
+          "unit": 228569,
+          "parent": 1040494,
+          "type": "W",
+          "sort_order": 89,
+          "mapping": 13808,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GENERIC TRL FLATBED 1.5T",
+          "dis_string": "01.01.000.089.024.005.000"
+        }
+      ],
+      "personnel": [
+        {
+          "id": 1869654,
+          "template": 6793,
+          "unit": 228564,
+          "equipment": 1040418,
+          "type": "C",
+          "sort_order": 5,
+          "billet": {
+            "id": 1,
+            "name": "DRIVER"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1869662,
+          "template": 6793,
+          "unit": 228564,
+          "equipment": 1040418,
+          "type": "C",
+          "sort_order": 6,
+          "billet": {
+            "id": 5,
+            "name": "GUNNER"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1869667,
+          "template": 6793,
+          "unit": 228564,
+          "equipment": 1040418,
+          "type": "P",
+          "sort_order": 7,
+          "billet": {
+            "id": 3,
+            "name": "CMDR"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1869670,
+          "template": 6793,
+          "unit": 228564,
+          "equipment": 1040418,
+          "type": "P",
+          "sort_order": 8,
+          "billet": {
+            "id": 16,
+            "name": "RTO"
+          },
+          "mapping": 24805,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RTO",
+          "dis_string": "03.01.000.010.171.002.000"
+        },
+        {
+          "id": 1869673,
+          "template": 6793,
+          "unit": 228565,
+          "equipment": 1040419,
+          "type": "C",
+          "sort_order": 11,
+          "billet": {
+            "id": 1,
+            "name": "DRIVER"
+          },
+          "mapping": 24752,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RPG-27 TAVOLGA 105MM",
+          "dis_string": "03.01.000.010.045.107.000"
+        },
+        {
+          "id": 1869677,
+          "template": 6793,
+          "unit": 228565,
+          "equipment": 1040419,
+          "type": "C",
+          "sort_order": 12,
+          "billet": {
+            "id": 7,
+            "name": "XO"
+          },
+          "mapping": 24761,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RED ARROW 8 120MM",
+          "dis_string": "03.01.000.010.050.146.000"
+        },
+        {
+          "id": 1869680,
+          "template": 6793,
+          "unit": 228565,
+          "equipment": 1040419,
+          "type": "P",
+          "sort_order": 13,
+          "billet": {
+            "id": 17,
+            "name": "MEDIC"
+          },
+          "mapping": 24807,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL MEDIC",
+          "dis_string": "03.01.000.010.173.001.000"
+        },
+        {
+          "id": 1869683,
+          "template": 6793,
+          "unit": 228565,
+          "equipment": 1040421,
+          "type": "C",
+          "sort_order": 16,
+          "billet": {
+            "id": 1,
+            "name": "DRIVER"
+          },
+          "mapping": 24752,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RPG-27 TAVOLGA 105MM",
+          "dis_string": "03.01.000.010.045.107.000"
+        },
+        {
+          "id": 1869688,
+          "template": 6793,
+          "unit": 228565,
+          "equipment": 1040421,
+          "type": "C",
+          "sort_order": 17,
+          "billet": {
+            "id": 18,
+            "name": "1SG"
+          },
+          "mapping": 24717,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL UBGL GP30 40MM",
+          "dis_string": "03.01.000.010.030.022.000"
+        },
+        {
+          "id": 1869691,
+          "template": 6793,
+          "unit": 228566,
+          "equipment": 1040423,
+          "type": "C",
+          "sort_order": 21,
+          "billet": {
+            "id": 44,
+            "name": "SPLY SP"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1869696,
+          "template": 6793,
+          "unit": 228566,
+          "equipment": 1040423,
+          "type": "C",
+          "sort_order": 22,
+          "billet": {
+            "id": 45,
+            "name": "SPLY NCO"
+          },
+          "mapping": 24717,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL UBGL GP30 40MM",
+          "dis_string": "03.01.000.010.030.022.000"
+        },
+        {
+          "id": 1869700,
+          "template": 6793,
+          "unit": 228566,
+          "equipment": 1040425,
+          "type": "C",
+          "sort_order": 25,
+          "billet": {
+            "id": 44,
+            "name": "SPLY SP"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1869705,
+          "template": 6793,
+          "unit": 228566,
+          "equipment": 1040425,
+          "type": "C",
+          "sort_order": 26,
+          "billet": {
+            "id": 44,
+            "name": "SPLY SP"
+          },
+          "mapping": 24717,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL UBGL GP30 40MM",
+          "dis_string": "03.01.000.010.030.022.000"
+        },
+        {
+          "id": 1869710,
+          "template": 6793,
+          "unit": 228566,
+          "equipment": 1040425,
+          "type": "P",
+          "sort_order": 27,
+          "billet": {
+            "id": 44,
+            "name": "SPLY SP"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1869714,
+          "template": 6793,
+          "unit": 228567,
+          "equipment": 1040479,
+          "type": "C",
+          "sort_order": 31,
+          "billet": {
+            "id": 1,
+            "name": "DRIVER"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1869719,
+          "template": 6793,
+          "unit": 228567,
+          "equipment": 1040479,
+          "type": "C",
+          "sort_order": 32,
+          "billet": {
+            "id": 5,
+            "name": "GUNNER"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1869845,
+          "template": 6793,
+          "unit": 228567,
+          "equipment": 1040479,
+          "type": "P",
+          "sort_order": 33,
+          "billet": {
+            "id": 50,
+            "name": "PLATOON SGT"
+          },
+          "mapping": 24717,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL UBGL GP30 40MM",
+          "dis_string": "03.01.000.010.030.022.000"
+        },
+        {
+          "id": 1869847,
+          "template": 6793,
+          "unit": 228567,
+          "equipment": 1040479,
+          "type": "P",
+          "sort_order": 34,
+          "billet": {
+            "id": 47,
+            "name": "PLATOON LDR"
+          },
+          "mapping": 24761,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RED ARROW 8 120MM",
+          "dis_string": "03.01.000.010.050.146.000"
+        },
+        {
+          "id": 1869848,
+          "template": 6793,
+          "unit": 228567,
+          "equipment": 1040481,
+          "type": "C",
+          "sort_order": 37,
+          "billet": {
+            "id": 1,
+            "name": "DRIVER"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1869850,
+          "template": 6793,
+          "unit": 228567,
+          "equipment": 1040481,
+          "type": "C",
+          "sort_order": 38,
+          "billet": {
+            "id": 5,
+            "name": "GUNNER"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1869851,
+          "template": 6793,
+          "unit": 228567,
+          "equipment": 1040481,
+          "type": "C",
+          "sort_order": 39,
+          "billet": {
+            "id": 92,
+            "name": "LOADER"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1869854,
+          "template": 6793,
+          "unit": 228567,
+          "equipment": 1040481,
+          "type": "C",
+          "sort_order": 40,
+          "billet": {
+            "id": 51,
+            "name": "SQUAD LDR"
+          },
+          "mapping": 24752,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RPG-27 TAVOLGA 105MM",
+          "dis_string": "03.01.000.010.045.107.000"
+        },
+        {
+          "id": 1869857,
+          "template": 6793,
+          "unit": 228567,
+          "equipment": 1040482,
+          "type": "C",
+          "sort_order": 42,
+          "billet": {
+            "id": 1,
+            "name": "DRIVER"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1869861,
+          "template": 6793,
+          "unit": 228567,
+          "equipment": 1040482,
+          "type": "C",
+          "sort_order": 43,
+          "billet": {
+            "id": 5,
+            "name": "GUNNER"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1869866,
+          "template": 6793,
+          "unit": 228567,
+          "equipment": 1040482,
+          "type": "C",
+          "sort_order": 44,
+          "billet": {
+            "id": 92,
+            "name": "LOADER"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1869869,
+          "template": 6793,
+          "unit": 228567,
+          "equipment": 1040482,
+          "type": "C",
+          "sort_order": 45,
+          "billet": {
+            "id": 51,
+            "name": "SQUAD LDR"
+          },
+          "mapping": 24752,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RPG-27 TAVOLGA 105MM",
+          "dis_string": "03.01.000.010.045.107.000"
+        },
+        {
+          "id": 1869872,
+          "template": 6793,
+          "unit": 228567,
+          "equipment": 1040483,
+          "type": "C",
+          "sort_order": 47,
+          "billet": {
+            "id": 1,
+            "name": "DRIVER"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1869875,
+          "template": 6793,
+          "unit": 228567,
+          "equipment": 1040483,
+          "type": "C",
+          "sort_order": 48,
+          "billet": {
+            "id": 5,
+            "name": "GUNNER"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1869878,
+          "template": 6793,
+          "unit": 228567,
+          "equipment": 1040483,
+          "type": "C",
+          "sort_order": 49,
+          "billet": {
+            "id": 92,
+            "name": "LOADER"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1869881,
+          "template": 6793,
+          "unit": 228567,
+          "equipment": 1040483,
+          "type": "C",
+          "sort_order": 50,
+          "billet": {
+            "id": 51,
+            "name": "SQUAD LDR"
+          },
+          "mapping": 24752,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RPG-27 TAVOLGA 105MM",
+          "dis_string": "03.01.000.010.045.107.000"
+        },
+        {
+          "id": 1869884,
+          "template": 6793,
+          "unit": 228568,
+          "equipment": 1040484,
+          "type": "C",
+          "sort_order": 53,
+          "billet": {
+            "id": 1,
+            "name": "DRIVER"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1869888,
+          "template": 6793,
+          "unit": 228568,
+          "equipment": 1040484,
+          "type": "C",
+          "sort_order": 54,
+          "billet": {
+            "id": 5,
+            "name": "GUNNER"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1869890,
+          "template": 6793,
+          "unit": 228568,
+          "equipment": 1040484,
+          "type": "P",
+          "sort_order": 55,
+          "billet": {
+            "id": 50,
+            "name": "PLATOON SGT"
+          },
+          "mapping": 24717,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL UBGL GP30 40MM",
+          "dis_string": "03.01.000.010.030.022.000"
+        },
+        {
+          "id": 1869893,
+          "template": 6793,
+          "unit": 228568,
+          "equipment": 1040484,
+          "type": "P",
+          "sort_order": 56,
+          "billet": {
+            "id": 47,
+            "name": "PLATOON LDR"
+          },
+          "mapping": 24761,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RED ARROW 8 120MM",
+          "dis_string": "03.01.000.010.050.146.000"
+        },
+        {
+          "id": 1869895,
+          "template": 6793,
+          "unit": 228568,
+          "equipment": 1040487,
+          "type": "C",
+          "sort_order": 59,
+          "billet": {
+            "id": 1,
+            "name": "DRIVER"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1869897,
+          "template": 6793,
+          "unit": 228568,
+          "equipment": 1040487,
+          "type": "C",
+          "sort_order": 60,
+          "billet": {
+            "id": 5,
+            "name": "GUNNER"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1869901,
+          "template": 6793,
+          "unit": 228568,
+          "equipment": 1040487,
+          "type": "C",
+          "sort_order": 61,
+          "billet": {
+            "id": 92,
+            "name": "LOADER"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1869905,
+          "template": 6793,
+          "unit": 228568,
+          "equipment": 1040487,
+          "type": "C",
+          "sort_order": 62,
+          "billet": {
+            "id": 51,
+            "name": "SQUAD LDR"
+          },
+          "mapping": 24752,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RPG-27 TAVOLGA 105MM",
+          "dis_string": "03.01.000.010.045.107.000"
+        },
+        {
+          "id": 1869908,
+          "template": 6793,
+          "unit": 228568,
+          "equipment": 1040488,
+          "type": "C",
+          "sort_order": 64,
+          "billet": {
+            "id": 1,
+            "name": "DRIVER"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1869935,
+          "template": 6793,
+          "unit": 228568,
+          "equipment": 1040488,
+          "type": "C",
+          "sort_order": 65,
+          "billet": {
+            "id": 5,
+            "name": "GUNNER"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1869939,
+          "template": 6793,
+          "unit": 228568,
+          "equipment": 1040488,
+          "type": "C",
+          "sort_order": 66,
+          "billet": {
+            "id": 92,
+            "name": "LOADER"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1869943,
+          "template": 6793,
+          "unit": 228568,
+          "equipment": 1040488,
+          "type": "C",
+          "sort_order": 67,
+          "billet": {
+            "id": 51,
+            "name": "SQUAD LDR"
+          },
+          "mapping": 24752,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RPG-27 TAVOLGA 105MM",
+          "dis_string": "03.01.000.010.045.107.000"
+        },
+        {
+          "id": 1869948,
+          "template": 6793,
+          "unit": 228568,
+          "equipment": 1040489,
+          "type": "C",
+          "sort_order": 69,
+          "billet": {
+            "id": 1,
+            "name": "DRIVER"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1869952,
+          "template": 6793,
+          "unit": 228568,
+          "equipment": 1040489,
+          "type": "C",
+          "sort_order": 70,
+          "billet": {
+            "id": 5,
+            "name": "GUNNER"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1869954,
+          "template": 6793,
+          "unit": 228568,
+          "equipment": 1040489,
+          "type": "C",
+          "sort_order": 71,
+          "billet": {
+            "id": 92,
+            "name": "LOADER"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1869956,
+          "template": 6793,
+          "unit": 228568,
+          "equipment": 1040489,
+          "type": "C",
+          "sort_order": 72,
+          "billet": {
+            "id": 51,
+            "name": "SQUAD LDR"
+          },
+          "mapping": 24752,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RPG-27 TAVOLGA 105MM",
+          "dis_string": "03.01.000.010.045.107.000"
+        },
+        {
+          "id": 1869958,
+          "template": 6793,
+          "unit": 228569,
+          "equipment": 1040490,
+          "type": "C",
+          "sort_order": 75,
+          "billet": {
+            "id": 44,
+            "name": "SPLY SP"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1869960,
+          "template": 6793,
+          "unit": 228569,
+          "equipment": 1040490,
+          "type": "C",
+          "sort_order": 76,
+          "billet": {
+            "id": 44,
+            "name": "SPLY SP"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1869961,
+          "template": 6793,
+          "unit": 228569,
+          "equipment": 1040490,
+          "type": "P",
+          "sort_order": 77,
+          "billet": {
+            "id": 44,
+            "name": "SPLY SP"
+          },
+          "mapping": 24752,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RPG-27 TAVOLGA 105MM",
+          "dis_string": "03.01.000.010.045.107.000"
+        },
+        {
+          "id": 1869963,
+          "template": 6793,
+          "unit": 228569,
+          "equipment": 1040490,
+          "type": "P",
+          "sort_order": 78,
+          "billet": {
+            "id": 9,
+            "name": "SECTION LDR"
+          },
+          "mapping": 24717,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL UBGL GP30 40MM",
+          "dis_string": "03.01.000.010.030.022.000"
+        },
+        {
+          "id": 1869966,
+          "template": 6793,
+          "unit": 228569,
+          "equipment": 1040492,
+          "type": "C",
+          "sort_order": 81,
+          "billet": {
+            "id": 44,
+            "name": "SPLY SP"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1869967,
+          "template": 6793,
+          "unit": 228569,
+          "equipment": 1040492,
+          "type": "P",
+          "sort_order": 82,
+          "billet": {
+            "id": 44,
+            "name": "SPLY SP"
+          },
+          "mapping": 24752,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RPG-27 TAVOLGA 105MM",
+          "dis_string": "03.01.000.010.045.107.000"
+        },
+        {
+          "id": 1869969,
+          "template": 6793,
+          "unit": 228569,
+          "equipment": 1040492,
+          "type": "C",
+          "sort_order": 83,
+          "billet": {
+            "id": 45,
+            "name": "SPLY NCO"
+          },
+          "mapping": 24717,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL UBGL GP30 40MM",
+          "dis_string": "03.01.000.010.030.022.000"
+        },
+        {
+          "id": 1869971,
+          "template": 6793,
+          "unit": 228569,
+          "equipment": 1040494,
+          "type": "C",
+          "sort_order": 86,
+          "billet": {
+            "id": 44,
+            "name": "SPLY SP"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1869973,
+          "template": 6793,
+          "unit": 228569,
+          "equipment": 1040494,
+          "type": "P",
+          "sort_order": 87,
+          "billet": {
+            "id": 44,
+            "name": "SPLY SP"
+          },
+          "mapping": 24752,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RPG-27 TAVOLGA 105MM",
+          "dis_string": "03.01.000.010.045.107.000"
+        },
+        {
+          "id": 1869993,
+          "template": 6793,
+          "unit": 228569,
+          "equipment": 1040494,
+          "type": "C",
+          "sort_order": 88,
+          "billet": {
+            "id": 45,
+            "name": "SPLY NCO"
+          },
+          "mapping": 24717,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL UBGL GP30 40MM",
+          "dis_string": "03.01.000.010.030.022.000"
+        }
+      ]
+    },
+    {
+      "id": 6796,
+      "organization": {
+        "id": 65,
+        "name": "ARNLAND",
+        "country_code": "XC",
+        "standard_id": "N",
+        "region": "LEGACY EUROPE",
+        "insurgent_group": 0,
+        "sort_order": 60,
+        "is_deleted": 0,
+        "top_unit": 39098,
+        "last_modified": "2026-10-19 20:15:57",
+        "is_public": 1
+      },
+      "name": "MED CO",
+      "is_public": 0,
+      "last_modified": "2023-12-04 22:32:43",
+      "original_id": null,
+      "sort_order": 1,
+      "units": [
+        {
+          "id": 228605,
+          "organization": {
+            "id": 65,
+            "name": "ARNLAND",
+            "country_code": "XC",
+            "standard_id": "N",
+            "region": "LEGACY EUROPE",
+            "insurgent_group": 0,
+            "sort_order": 60,
+            "is_deleted": 0,
+            "top_unit": 39098,
+            "last_modified": "2026-10-19 20:15:57",
+            "is_public": 1
+          },
+          "parent": null,
+          "template": 6796,
+          "name": "MED CO",
+          "uic": "",
+          "charlie": "S*GPUSM----E**G",
+          "sort_order": 1,
+          "unit_class": {
+            "id": 3977,
+            "unit_name": "MED CO",
+            "charlie": "SFGPUSM----E--G",
+            "kind": 11,
+            "domain": 1,
+            "country": 0,
+            "echelon": 5,
+            "type_": 22,
+            "subtype": 0,
+            "modifier": 0,
+            "version": 2025
+          },
+          "echelon": {
+            "id": 21,
+            "name": "Company"
+          },
+          "last_modified": "2026-10-19 20:15:57"
+        },
+        {
+          "id": 228606,
+          "organization": {
+            "id": 65,
+            "name": "ARNLAND",
+            "country_code": "XC",
+            "standard_id": "N",
+            "region": "LEGACY EUROPE",
+            "insurgent_group": 0,
+            "sort_order": 60,
+            "is_deleted": 0,
+            "top_unit": 39098,
+            "last_modified": "2026-10-19 20:15:57",
+            "is_public": 1
+          },
+          "parent": 228605,
+          "template": 6796,
+          "name": "HQ",
+          "uic": "",
+          "charlie": "S*GPUSM----C**G",
+          "sort_order": 2,
+          "unit_class": {
+            "id": 2479,
+            "unit_name": "HQ MED CO",
+            "charlie": "SFGPUSM----C--G",
+            "kind": 11,
+            "domain": 1,
+            "country": 0,
+            "echelon": 3,
+            "type_": 22,
+            "subtype": 0,
+            "modifier": 0,
+            "version": 2025
+          },
+          "echelon": {
+            "id": 47,
+            "name": "Section"
+          },
+          "last_modified": "2026-10-19 20:15:57"
+        },
+        {
+          "id": 228607,
+          "organization": {
+            "id": 65,
+            "name": "ARNLAND",
+            "country_code": "XC",
+            "standard_id": "N",
+            "region": "LEGACY EUROPE",
+            "insurgent_group": 0,
+            "sort_order": 60,
+            "is_deleted": 0,
+            "top_unit": 39098,
+            "last_modified": "2026-10-19 20:15:57",
+            "is_public": 1
+          },
+          "parent": 228606,
+          "template": 6796,
+          "name": "CMD TM",
+          "uic": "",
+          "charlie": "S*GPUSM----A**G",
+          "sort_order": 3,
+          "unit_class": {
+            "id": 2479,
+            "unit_name": "HQ MED CO",
+            "charlie": "SFGPUSM----C--G",
+            "kind": 11,
+            "domain": 1,
+            "country": 0,
+            "echelon": 3,
+            "type_": 22,
+            "subtype": 0,
+            "modifier": 0,
+            "version": 2025
+          },
+          "echelon": {
+            "id": 58,
+            "name": "Team"
+          },
+          "last_modified": "2026-10-19 20:15:57"
+        },
+        {
+          "id": 228608,
+          "organization": {
+            "id": 65,
+            "name": "ARNLAND",
+            "country_code": "XC",
+            "standard_id": "N",
+            "region": "LEGACY EUROPE",
+            "insurgent_group": 0,
+            "sort_order": 60,
+            "is_deleted": 0,
+            "top_unit": 39098,
+            "last_modified": "2026-10-19 20:15:57",
+            "is_public": 1
+          },
+          "parent": 228606,
+          "template": 6796,
+          "name": "SPT TM",
+          "uic": "",
+          "charlie": "S*GPUS-----A**G",
+          "sort_order": 9,
+          "unit_class": {
+            "id": 88,
+            "unit_name": "CSS SPLY SEC",
+            "charlie": "SFGPUSS----C--G",
+            "kind": 11,
+            "domain": 1,
+            "country": 0,
+            "echelon": 3,
+            "type_": 23,
+            "subtype": 0,
+            "modifier": 0,
+            "version": 2025
+          },
+          "echelon": {
+            "id": 58,
+            "name": "Team"
+          },
+          "last_modified": "2026-10-19 20:15:57"
+        },
+        {
+          "id": 228609,
+          "organization": {
+            "id": 65,
+            "name": "ARNLAND",
+            "country_code": "XC",
+            "standard_id": "N",
+            "region": "LEGACY EUROPE",
+            "insurgent_group": 0,
+            "sort_order": 60,
+            "is_deleted": 0,
+            "top_unit": 39098,
+            "last_modified": "2026-10-19 20:15:57",
+            "is_public": 1
+          },
+          "parent": 228606,
+          "template": 6796,
+          "name": "SPLY TM",
+          "uic": "",
+          "charlie": "S*GPUST----A**G",
+          "sort_order": 18,
+          "unit_class": {
+            "id": 149,
+            "unit_name": "TRANS TM",
+            "charlie": "SFGPUST----A--G",
+            "kind": 11,
+            "domain": 1,
+            "country": 0,
+            "echelon": 1,
+            "type_": 24,
+            "subtype": 0,
+            "modifier": 0,
+            "version": 2025
+          },
+          "echelon": {
+            "id": 58,
+            "name": "Team"
+          },
+          "last_modified": "2026-10-19 20:15:57"
+        },
+        {
+          "id": 228610,
+          "organization": {
+            "id": 65,
+            "name": "ARNLAND",
+            "country_code": "XC",
+            "standard_id": "N",
+            "region": "LEGACY EUROPE",
+            "insurgent_group": 0,
+            "sort_order": 60,
+            "is_deleted": 0,
+            "top_unit": 39098,
+            "last_modified": "2026-10-19 20:15:57",
+            "is_public": 1
+          },
+          "parent": 228605,
+          "template": 6796,
+          "name": "SURG PLT",
+          "uic": "",
+          "charlie": "S*GPUSM----D**G",
+          "sort_order": 31,
+          "unit_class": {
+            "id": 2338,
+            "unit_name": "NEUTRAL MED DET",
+            "charlie": "SNGPUSM----D--G",
+            "kind": 11,
+            "domain": 1,
+            "country": 0,
+            "echelon": 4,
+            "type_": 22,
+            "subtype": 0,
+            "modifier": 0,
+            "version": 2025
+          },
+          "echelon": {
+            "id": 43,
+            "name": "Platoon"
+          },
+          "last_modified": "2026-10-19 20:15:57"
+        },
+        {
+          "id": 228611,
+          "organization": {
+            "id": 65,
+            "name": "ARNLAND",
+            "country_code": "XC",
+            "standard_id": "N",
+            "region": "LEGACY EUROPE",
+            "insurgent_group": 0,
+            "sort_order": 60,
+            "is_deleted": 0,
+            "top_unit": 39098,
+            "last_modified": "2026-10-19 20:15:57",
+            "is_public": 1
+          },
+          "parent": 228610,
+          "template": 6796,
+          "name": "1 SQD SURG",
+          "uic": "",
+          "charlie": "S*GPUSM----B**G",
+          "sort_order": 40,
+          "unit_class": {
+            "id": 3813,
+            "unit_name": "MED TM",
+            "charlie": "SFGPUSM----A--G",
+            "kind": 11,
+            "domain": 1,
+            "country": 0,
+            "echelon": 1,
+            "type_": 22,
+            "subtype": 0,
+            "modifier": 0,
+            "version": 2025
+          },
+          "echelon": {
+            "id": 48,
+            "name": "Squad"
+          },
+          "last_modified": "2026-10-19 20:15:57"
+        },
+        {
+          "id": 228612,
+          "organization": {
+            "id": 65,
+            "name": "ARNLAND",
+            "country_code": "XC",
+            "standard_id": "N",
+            "region": "LEGACY EUROPE",
+            "insurgent_group": 0,
+            "sort_order": 60,
+            "is_deleted": 0,
+            "top_unit": 39098,
+            "last_modified": "2026-10-19 20:15:57",
+            "is_public": 1
+          },
+          "parent": 228610,
+          "template": 6796,
+          "name": "2 SQD SURG",
+          "uic": "",
+          "charlie": "S*GPUSM----B**G",
+          "sort_order": 60,
+          "unit_class": {
+            "id": 3813,
+            "unit_name": "MED TM",
+            "charlie": "SFGPUSM----A--G",
+            "kind": 11,
+            "domain": 1,
+            "country": 0,
+            "echelon": 1,
+            "type_": 22,
+            "subtype": 0,
+            "modifier": 0,
+            "version": 2025
+          },
+          "echelon": {
+            "id": 48,
+            "name": "Squad"
+          },
+          "last_modified": "2026-10-19 20:15:57"
+        },
+        {
+          "id": 228613,
+          "organization": {
+            "id": 65,
+            "name": "ARNLAND",
+            "country_code": "XC",
+            "standard_id": "N",
+            "region": "LEGACY EUROPE",
+            "insurgent_group": 0,
+            "sort_order": 60,
+            "is_deleted": 0,
+            "top_unit": 39098,
+            "last_modified": "2026-10-19 20:15:57",
+            "is_public": 1
+          },
+          "parent": 228610,
+          "template": 6796,
+          "name": "3 SQD SURG",
+          "uic": "",
+          "charlie": "S*GPUSM----B**G",
+          "sort_order": 80,
+          "unit_class": {
+            "id": 3813,
+            "unit_name": "MED TM",
+            "charlie": "SFGPUSM----A--G",
+            "kind": 11,
+            "domain": 1,
+            "country": 0,
+            "echelon": 1,
+            "type_": 22,
+            "subtype": 0,
+            "modifier": 0,
+            "version": 2025
+          },
+          "echelon": {
+            "id": 48,
+            "name": "Squad"
+          },
+          "last_modified": "2026-10-19 20:15:57"
+        },
+        {
+          "id": 228614,
+          "organization": {
+            "id": 65,
+            "name": "ARNLAND",
+            "country_code": "XC",
+            "standard_id": "N",
+            "region": "LEGACY EUROPE",
+            "insurgent_group": 0,
+            "sort_order": 60,
+            "is_deleted": 0,
+            "top_unit": 39098,
+            "last_modified": "2026-10-19 20:15:57",
+            "is_public": 1
+          },
+          "parent": 228605,
+          "template": 6796,
+          "name": "MESS SEC",
+          "uic": "",
+          "charlie": "S*GPUSS1---C**G",
+          "sort_order": 100,
+          "unit_class": {
+            "id": 3031,
+            "unit_name": "QM SPLY SQD",
+            "charlie": "SFGPUSAQ---B--G",
+            "kind": 11,
+            "domain": 1,
+            "country": 0,
+            "echelon": 2,
+            "type_": 21,
+            "subtype": 39,
+            "modifier": 0,
+            "version": 2025
+          },
+          "echelon": {
+            "id": 47,
+            "name": "Section"
+          },
+          "last_modified": "2026-10-19 20:15:57"
+        }
+      ],
+      "equipment": [
+        {
+          "id": 1040774,
+          "template": 6796,
+          "unit": 228607,
+          "parent": null,
+          "type": "E",
+          "sort_order": 4,
+          "mapping": 15875,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "TRK UAZ 469B WHL 7.62MM PKM",
+          "dis_string": "01.01.222.006.002.005.000"
+        },
+        {
+          "id": 1040775,
+          "template": 6796,
+          "unit": 228607,
+          "parent": 1040774,
+          "type": "W",
+          "sort_order": 8,
+          "mapping": 16088,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "TRL CGO GAZ 704 .5T",
+          "dis_string": "01.01.222.014.001.001.000"
+        },
+        {
+          "id": 1040776,
+          "template": 6796,
+          "unit": 228608,
+          "parent": null,
+          "type": "E",
+          "sort_order": 10,
+          "mapping": 15875,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "TRK UAZ 469B WHL 7.62MM PKM",
+          "dis_string": "01.01.222.006.002.005.000"
+        },
+        {
+          "id": 1040777,
+          "template": 6796,
+          "unit": 228608,
+          "parent": 1040776,
+          "type": "W",
+          "sort_order": 13,
+          "mapping": 16088,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "TRL CGO GAZ 704 .5T",
+          "dis_string": "01.01.222.014.001.001.000"
+        },
+        {
+          "id": 1040778,
+          "template": 6796,
+          "unit": 228608,
+          "parent": null,
+          "type": "E",
+          "sort_order": 14,
+          "mapping": 15875,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "TRK UAZ 469B WHL 7.62MM PKM",
+          "dis_string": "01.01.222.006.002.005.000"
+        },
+        {
+          "id": 1040779,
+          "template": 6796,
+          "unit": 228608,
+          "parent": 1040778,
+          "type": "W",
+          "sort_order": 17,
+          "mapping": 16088,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "TRL CGO GAZ 704 .5T",
+          "dis_string": "01.01.222.014.001.001.000"
+        },
+        {
+          "id": 1040780,
+          "template": 6796,
+          "unit": 228609,
+          "parent": null,
+          "type": "E",
+          "sort_order": 19,
+          "mapping": 15927,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GAZ 66 PKM",
+          "dis_string": "01.01.222.007.008.000.001"
+        },
+        {
+          "id": 1040781,
+          "template": 6796,
+          "unit": 228609,
+          "parent": 1040780,
+          "type": "W",
+          "sort_order": 22,
+          "mapping": 13808,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GENERIC TRL FLATBED 1.5T",
+          "dis_string": "01.01.000.089.024.005.000"
+        },
+        {
+          "id": 1040782,
+          "template": 6796,
+          "unit": 228609,
+          "parent": null,
+          "type": "E",
+          "sort_order": 23,
+          "mapping": 15942,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "TRK CGO URAL 375 WHL 4000KG",
+          "dis_string": "01.01.222.007.009.000.000"
+        },
+        {
+          "id": 1040783,
+          "template": 6796,
+          "unit": 228609,
+          "parent": 1040782,
+          "type": "W",
+          "sort_order": 26,
+          "mapping": 13809,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GENERIC TRL FLATBED 2T",
+          "dis_string": "01.01.000.089.024.006.000"
+        },
+        {
+          "id": 1040784,
+          "template": 6796,
+          "unit": 228609,
+          "parent": null,
+          "type": "E",
+          "sort_order": 27,
+          "mapping": 15942,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "TRK CGO URAL 375 WHL 4000KG",
+          "dis_string": "01.01.222.007.009.000.000"
+        },
+        {
+          "id": 1040785,
+          "template": 6796,
+          "unit": 228609,
+          "parent": 1040784,
+          "type": "W",
+          "sort_order": 30,
+          "mapping": 13809,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GENERIC TRL FLATBED 2T",
+          "dis_string": "01.01.000.089.024.006.000"
+        },
+        {
+          "id": 1040786,
+          "template": 6796,
+          "unit": 228610,
+          "parent": null,
+          "type": "E",
+          "sort_order": 32,
+          "mapping": 15872,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "UAZ 469",
+          "dis_string": "01.01.222.006.002.000.000"
+        },
+        {
+          "id": 1040787,
+          "template": 6796,
+          "unit": 228610,
+          "parent": 1040786,
+          "type": "W",
+          "sort_order": 35,
+          "mapping": 16088,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "TRL CGO GAZ 704 .5T",
+          "dis_string": "01.01.222.014.001.001.000"
+        },
+        {
+          "id": 1040788,
+          "template": 6796,
+          "unit": 228610,
+          "parent": null,
+          "type": "E",
+          "sort_order": 36,
+          "mapping": 15872,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "UAZ 469",
+          "dis_string": "01.01.222.006.002.000.000"
+        },
+        {
+          "id": 1040789,
+          "template": 6796,
+          "unit": 228610,
+          "parent": 1040788,
+          "type": "W",
+          "sort_order": 39,
+          "mapping": 16088,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "TRL CGO GAZ 704 .5T",
+          "dis_string": "01.01.222.014.001.001.000"
+        },
+        {
+          "id": 1040790,
+          "template": 6796,
+          "unit": 228611,
+          "parent": null,
+          "type": "E",
+          "sort_order": 41,
+          "mapping": 15872,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "UAZ 469",
+          "dis_string": "01.01.222.006.002.000.000"
+        },
+        {
+          "id": 1040791,
+          "template": 6796,
+          "unit": 228611,
+          "parent": 1040790,
+          "type": "W",
+          "sort_order": 44,
+          "mapping": 16088,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "TRL CGO GAZ 704 .5T",
+          "dis_string": "01.01.222.014.001.001.000"
+        },
+        {
+          "id": 1040792,
+          "template": 6796,
+          "unit": 228611,
+          "parent": null,
+          "type": "E",
+          "sort_order": 45,
+          "mapping": 15926,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GAZ 66",
+          "dis_string": "01.01.222.007.008.000.000"
+        },
+        {
+          "id": 1040793,
+          "template": 6796,
+          "unit": 228611,
+          "parent": 1040792,
+          "type": "W",
+          "sort_order": 48,
+          "mapping": 17318,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "TRL GEN 0 TO 100 KW",
+          "dis_string": "01.01.225.016.001.000.000"
+        },
+        {
+          "id": 1040794,
+          "template": 6796,
+          "unit": 228611,
+          "parent": null,
+          "type": "E",
+          "sort_order": 49,
+          "mapping": 15942,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "TRK CGO URAL 375 WHL 4000KG",
+          "dis_string": "01.01.222.007.009.000.000"
+        },
+        {
+          "id": 1040795,
+          "template": 6796,
+          "unit": 228611,
+          "parent": 1040794,
+          "type": "W",
+          "sort_order": 52,
+          "mapping": 13809,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GENERIC TRL FLATBED 2T",
+          "dis_string": "01.01.000.089.024.006.000"
+        },
+        {
+          "id": 1040796,
+          "template": 6796,
+          "unit": 228611,
+          "parent": null,
+          "type": "E",
+          "sort_order": 53,
+          "mapping": 15947,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "URAL 375D 6X6 HOSPITAL VAN",
+          "dis_string": "01.01.222.007.009.003.000"
+        },
+        {
+          "id": 1040797,
+          "template": 6796,
+          "unit": 228611,
+          "parent": 1040796,
+          "type": "W",
+          "sort_order": 59,
+          "mapping": 16101,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "TRL WATER 1200 L ACMAT ALM",
+          "dis_string": "01.01.222.017.001.001.000"
+        },
+        {
+          "id": 1040798,
+          "template": 6796,
+          "unit": 228612,
+          "parent": null,
+          "type": "E",
+          "sort_order": 61,
+          "mapping": 15872,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "UAZ 469",
+          "dis_string": "01.01.222.006.002.000.000"
+        },
+        {
+          "id": 1040799,
+          "template": 6796,
+          "unit": 228612,
+          "parent": 1040798,
+          "type": "W",
+          "sort_order": 64,
+          "mapping": 16088,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "TRL CGO GAZ 704 .5T",
+          "dis_string": "01.01.222.014.001.001.000"
+        },
+        {
+          "id": 1040800,
+          "template": 6796,
+          "unit": 228612,
+          "parent": null,
+          "type": "E",
+          "sort_order": 65,
+          "mapping": 15926,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GAZ 66",
+          "dis_string": "01.01.222.007.008.000.000"
+        },
+        {
+          "id": 1040801,
+          "template": 6796,
+          "unit": 228612,
+          "parent": 1040800,
+          "type": "W",
+          "sort_order": 68,
+          "mapping": 17318,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "TRL GEN 0 TO 100 KW",
+          "dis_string": "01.01.225.016.001.000.000"
+        },
+        {
+          "id": 1040802,
+          "template": 6796,
+          "unit": 228612,
+          "parent": null,
+          "type": "E",
+          "sort_order": 69,
+          "mapping": 15942,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "TRK CGO URAL 375 WHL 4000KG",
+          "dis_string": "01.01.222.007.009.000.000"
+        },
+        {
+          "id": 1040803,
+          "template": 6796,
+          "unit": 228612,
+          "parent": 1040802,
+          "type": "W",
+          "sort_order": 72,
+          "mapping": 13809,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GENERIC TRL FLATBED 2T",
+          "dis_string": "01.01.000.089.024.006.000"
+        },
+        {
+          "id": 1040804,
+          "template": 6796,
+          "unit": 228612,
+          "parent": null,
+          "type": "E",
+          "sort_order": 73,
+          "mapping": 15947,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "URAL 375D 6X6 HOSPITAL VAN",
+          "dis_string": "01.01.222.007.009.003.000"
+        },
+        {
+          "id": 1040805,
+          "template": 6796,
+          "unit": 228612,
+          "parent": 1040804,
+          "type": "W",
+          "sort_order": 79,
+          "mapping": 16101,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "TRL WATER 1200 L ACMAT ALM",
+          "dis_string": "01.01.222.017.001.001.000"
+        },
+        {
+          "id": 1040806,
+          "template": 6796,
+          "unit": 228613,
+          "parent": null,
+          "type": "E",
+          "sort_order": 81,
+          "mapping": 15872,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "UAZ 469",
+          "dis_string": "01.01.222.006.002.000.000"
+        },
+        {
+          "id": 1040807,
+          "template": 6796,
+          "unit": 228613,
+          "parent": 1040806,
+          "type": "W",
+          "sort_order": 84,
+          "mapping": 16088,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "TRL CGO GAZ 704 .5T",
+          "dis_string": "01.01.222.014.001.001.000"
+        },
+        {
+          "id": 1040808,
+          "template": 6796,
+          "unit": 228613,
+          "parent": null,
+          "type": "E",
+          "sort_order": 85,
+          "mapping": 15926,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GAZ 66",
+          "dis_string": "01.01.222.007.008.000.000"
+        },
+        {
+          "id": 1040809,
+          "template": 6796,
+          "unit": 228613,
+          "parent": 1040808,
+          "type": "W",
+          "sort_order": 88,
+          "mapping": 17318,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "TRL GEN 0 TO 100 KW",
+          "dis_string": "01.01.225.016.001.000.000"
+        },
+        {
+          "id": 1040810,
+          "template": 6796,
+          "unit": 228613,
+          "parent": null,
+          "type": "E",
+          "sort_order": 89,
+          "mapping": 15942,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "TRK CGO URAL 375 WHL 4000KG",
+          "dis_string": "01.01.222.007.009.000.000"
+        },
+        {
+          "id": 1040811,
+          "template": 6796,
+          "unit": 228613,
+          "parent": 1040810,
+          "type": "W",
+          "sort_order": 92,
+          "mapping": 13809,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GENERIC TRL FLATBED 2T",
+          "dis_string": "01.01.000.089.024.006.000"
+        },
+        {
+          "id": 1040812,
+          "template": 6796,
+          "unit": 228613,
+          "parent": null,
+          "type": "E",
+          "sort_order": 93,
+          "mapping": 15947,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "URAL 375D 6X6 HOSPITAL VAN",
+          "dis_string": "01.01.222.007.009.003.000"
+        },
+        {
+          "id": 1040813,
+          "template": 6796,
+          "unit": 228613,
+          "parent": 1040812,
+          "type": "W",
+          "sort_order": 99,
+          "mapping": 16101,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "TRL WATER 1200 L ACMAT ALM",
+          "dis_string": "01.01.222.017.001.001.000"
+        },
+        {
+          "id": 1040814,
+          "template": 6796,
+          "unit": 228614,
+          "parent": null,
+          "type": "E",
+          "sort_order": 101,
+          "mapping": 13716,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GENERIC MESS TRK WHL",
+          "dis_string": "01.01.000.083.104.000.000"
+        },
+        {
+          "id": 1040815,
+          "template": 6796,
+          "unit": 228614,
+          "parent": 1040814,
+          "type": "W",
+          "sort_order": 106,
+          "mapping": 13809,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GENERIC TRL FLATBED 2T",
+          "dis_string": "01.01.000.089.024.006.000"
+        },
+        {
+          "id": 1040816,
+          "template": 6796,
+          "unit": 228614,
+          "parent": null,
+          "type": "E",
+          "sort_order": 107,
+          "mapping": 15997,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "TRK WATER KRAZ 255B WHL 9500L",
+          "dis_string": "01.01.222.007.013.006.000"
+        },
+        {
+          "id": 1040817,
+          "template": 6796,
+          "unit": 228614,
+          "parent": 1040816,
+          "type": "W",
+          "sort_order": 109,
+          "mapping": 16101,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "TRL WATER 1200 L ACMAT ALM",
+          "dis_string": "01.01.222.017.001.001.000"
+        }
+      ],
+      "personnel": [
+        {
+          "id": 1871422,
+          "template": 6796,
+          "unit": 228607,
+          "equipment": 1040774,
+          "type": "C",
+          "sort_order": 5,
+          "billet": {
+            "id": 1,
+            "name": "DRIVER"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1871425,
+          "template": 6796,
+          "unit": 228607,
+          "equipment": 1040774,
+          "type": "C",
+          "sort_order": 6,
+          "billet": {
+            "id": 5,
+            "name": "GUNNER"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1871429,
+          "template": 6796,
+          "unit": 228607,
+          "equipment": 1040774,
+          "type": "P",
+          "sort_order": 7,
+          "billet": {
+            "id": 3,
+            "name": "CMDR"
+          },
+          "mapping": 24808,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL SURGEON",
+          "dis_string": "03.01.000.010.173.002.000"
+        },
+        {
+          "id": 1871432,
+          "template": 6796,
+          "unit": 228608,
+          "equipment": 1040776,
+          "type": "C",
+          "sort_order": 11,
+          "billet": {
+            "id": 1,
+            "name": "DRIVER"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1871435,
+          "template": 6796,
+          "unit": 228608,
+          "equipment": 1040776,
+          "type": "C",
+          "sort_order": 12,
+          "billet": {
+            "id": 7,
+            "name": "XO"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1871439,
+          "template": 6796,
+          "unit": 228608,
+          "equipment": 1040778,
+          "type": "C",
+          "sort_order": 15,
+          "billet": {
+            "id": 1,
+            "name": "DRIVER"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1871507,
+          "template": 6796,
+          "unit": 228608,
+          "equipment": 1040778,
+          "type": "C",
+          "sort_order": 16,
+          "billet": {
+            "id": 18,
+            "name": "1SG"
+          },
+          "mapping": 24807,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL MEDIC",
+          "dis_string": "03.01.000.010.173.001.000"
+        },
+        {
+          "id": 1871508,
+          "template": 6796,
+          "unit": 228609,
+          "equipment": 1040780,
+          "type": "C",
+          "sort_order": 20,
+          "billet": {
+            "id": 44,
+            "name": "SPLY SP"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1871509,
+          "template": 6796,
+          "unit": 228609,
+          "equipment": 1040780,
+          "type": "C",
+          "sort_order": 21,
+          "billet": {
+            "id": 45,
+            "name": "SPLY NCO"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1871510,
+          "template": 6796,
+          "unit": 228609,
+          "equipment": 1040782,
+          "type": "C",
+          "sort_order": 24,
+          "billet": {
+            "id": 44,
+            "name": "SPLY SP"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1871511,
+          "template": 6796,
+          "unit": 228609,
+          "equipment": 1040782,
+          "type": "P",
+          "sort_order": 25,
+          "billet": {
+            "id": 44,
+            "name": "SPLY SP"
+          },
+          "mapping": 24717,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL UBGL GP30 40MM",
+          "dis_string": "03.01.000.010.030.022.000"
+        },
+        {
+          "id": 1871512,
+          "template": 6796,
+          "unit": 228609,
+          "equipment": 1040784,
+          "type": "C",
+          "sort_order": 28,
+          "billet": {
+            "id": 44,
+            "name": "SPLY SP"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1871513,
+          "template": 6796,
+          "unit": 228609,
+          "equipment": 1040784,
+          "type": "P",
+          "sort_order": 29,
+          "billet": {
+            "id": 44,
+            "name": "SPLY SP"
+          },
+          "mapping": 24717,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL UBGL GP30 40MM",
+          "dis_string": "03.01.000.010.030.022.000"
+        },
+        {
+          "id": 1871514,
+          "template": 6796,
+          "unit": 228610,
+          "equipment": 1040786,
+          "type": "C",
+          "sort_order": 33,
+          "billet": {
+            "id": 1,
+            "name": "DRIVER"
+          },
+          "mapping": 24807,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL MEDIC",
+          "dis_string": "03.01.000.010.173.001.000"
+        },
+        {
+          "id": 1871515,
+          "template": 6796,
+          "unit": 228610,
+          "equipment": 1040786,
+          "type": "P",
+          "sort_order": 34,
+          "billet": {
+            "id": 47,
+            "name": "PLATOON LDR"
+          },
+          "mapping": 24808,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL SURGEON",
+          "dis_string": "03.01.000.010.173.002.000"
+        },
+        {
+          "id": 1871516,
+          "template": 6796,
+          "unit": 228610,
+          "equipment": 1040788,
+          "type": "C",
+          "sort_order": 37,
+          "billet": {
+            "id": 1,
+            "name": "DRIVER"
+          },
+          "mapping": 24807,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL MEDIC",
+          "dis_string": "03.01.000.010.173.001.000"
+        },
+        {
+          "id": 1871517,
+          "template": 6796,
+          "unit": 228610,
+          "equipment": 1040788,
+          "type": "P",
+          "sort_order": 38,
+          "billet": {
+            "id": 50,
+            "name": "PLATOON SGT"
+          },
+          "mapping": 24807,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL MEDIC",
+          "dis_string": "03.01.000.010.173.001.000"
+        },
+        {
+          "id": 1871519,
+          "template": 6796,
+          "unit": 228611,
+          "equipment": 1040790,
+          "type": "C",
+          "sort_order": 42,
+          "billet": {
+            "id": 17,
+            "name": "MEDIC"
+          },
+          "mapping": 24807,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL MEDIC",
+          "dis_string": "03.01.000.010.173.001.000"
+        },
+        {
+          "id": 1871522,
+          "template": 6796,
+          "unit": 228611,
+          "equipment": 1040790,
+          "type": "P",
+          "sort_order": 43,
+          "billet": {
+            "id": 147,
+            "name": "SURGEON"
+          },
+          "mapping": 24808,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL SURGEON",
+          "dis_string": "03.01.000.010.173.002.000"
+        },
+        {
+          "id": 1871526,
+          "template": 6796,
+          "unit": 228611,
+          "equipment": 1040792,
+          "type": "C",
+          "sort_order": 46,
+          "billet": {
+            "id": 17,
+            "name": "MEDIC"
+          },
+          "mapping": 24807,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL MEDIC",
+          "dis_string": "03.01.000.010.173.001.000"
+        },
+        {
+          "id": 1871553,
+          "template": 6796,
+          "unit": 228611,
+          "equipment": 1040792,
+          "type": "C",
+          "sort_order": 47,
+          "billet": {
+            "id": 147,
+            "name": "SURGEON"
+          },
+          "mapping": 24808,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL SURGEON",
+          "dis_string": "03.01.000.010.173.002.000"
+        },
+        {
+          "id": 1871556,
+          "template": 6796,
+          "unit": 228611,
+          "equipment": 1040794,
+          "type": "C",
+          "sort_order": 50,
+          "billet": {
+            "id": 17,
+            "name": "MEDIC"
+          },
+          "mapping": 24807,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL MEDIC",
+          "dis_string": "03.01.000.010.173.001.000"
+        },
+        {
+          "id": 1871557,
+          "template": 6796,
+          "unit": 228611,
+          "equipment": 1040794,
+          "type": "P",
+          "sort_order": 51,
+          "billet": {
+            "id": 147,
+            "name": "SURGEON"
+          },
+          "mapping": 24808,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL SURGEON",
+          "dis_string": "03.01.000.010.173.002.000"
+        },
+        {
+          "id": 1871563,
+          "template": 6796,
+          "unit": 228611,
+          "equipment": 1040796,
+          "type": "C",
+          "sort_order": 54,
+          "billet": {
+            "id": 17,
+            "name": "MEDIC"
+          },
+          "mapping": 24807,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL MEDIC",
+          "dis_string": "03.01.000.010.173.001.000"
+        },
+        {
+          "id": 1871565,
+          "template": 6796,
+          "unit": 228611,
+          "equipment": 1040796,
+          "type": "P",
+          "sort_order": 55,
+          "billet": {
+            "id": 147,
+            "name": "SURGEON"
+          },
+          "mapping": 24808,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL SURGEON",
+          "dis_string": "03.01.000.010.173.002.000"
+        },
+        {
+          "id": 1871567,
+          "template": 6796,
+          "unit": 228611,
+          "equipment": 1040796,
+          "type": "P",
+          "sort_order": 56,
+          "billet": {
+            "id": 147,
+            "name": "SURGEON"
+          },
+          "mapping": 24808,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL SURGEON",
+          "dis_string": "03.01.000.010.173.002.000"
+        },
+        {
+          "id": 1871570,
+          "template": 6796,
+          "unit": 228611,
+          "equipment": 1040796,
+          "type": "P",
+          "sort_order": 57,
+          "billet": {
+            "id": 17,
+            "name": "MEDIC"
+          },
+          "mapping": 24807,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL MEDIC",
+          "dis_string": "03.01.000.010.173.001.000"
+        },
+        {
+          "id": 1871572,
+          "template": 6796,
+          "unit": 228611,
+          "equipment": 1040796,
+          "type": "P",
+          "sort_order": 58,
+          "billet": {
+            "id": 17,
+            "name": "MEDIC"
+          },
+          "mapping": 24807,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL MEDIC",
+          "dis_string": "03.01.000.010.173.001.000"
+        },
+        {
+          "id": 1871574,
+          "template": 6796,
+          "unit": 228612,
+          "equipment": 1040798,
+          "type": "C",
+          "sort_order": 62,
+          "billet": {
+            "id": 17,
+            "name": "MEDIC"
+          },
+          "mapping": 24807,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL MEDIC",
+          "dis_string": "03.01.000.010.173.001.000"
+        },
+        {
+          "id": 1871576,
+          "template": 6796,
+          "unit": 228612,
+          "equipment": 1040798,
+          "type": "P",
+          "sort_order": 63,
+          "billet": {
+            "id": 147,
+            "name": "SURGEON"
+          },
+          "mapping": 24808,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL SURGEON",
+          "dis_string": "03.01.000.010.173.002.000"
+        },
+        {
+          "id": 1871581,
+          "template": 6796,
+          "unit": 228612,
+          "equipment": 1040800,
+          "type": "C",
+          "sort_order": 66,
+          "billet": {
+            "id": 17,
+            "name": "MEDIC"
+          },
+          "mapping": 24807,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL MEDIC",
+          "dis_string": "03.01.000.010.173.001.000"
+        },
+        {
+          "id": 1871584,
+          "template": 6796,
+          "unit": 228612,
+          "equipment": 1040800,
+          "type": "C",
+          "sort_order": 67,
+          "billet": {
+            "id": 147,
+            "name": "SURGEON"
+          },
+          "mapping": 24808,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL SURGEON",
+          "dis_string": "03.01.000.010.173.002.000"
+        },
+        {
+          "id": 1871585,
+          "template": 6796,
+          "unit": 228612,
+          "equipment": 1040802,
+          "type": "C",
+          "sort_order": 70,
+          "billet": {
+            "id": 17,
+            "name": "MEDIC"
+          },
+          "mapping": 24807,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL MEDIC",
+          "dis_string": "03.01.000.010.173.001.000"
+        },
+        {
+          "id": 1871586,
+          "template": 6796,
+          "unit": 228612,
+          "equipment": 1040802,
+          "type": "P",
+          "sort_order": 71,
+          "billet": {
+            "id": 147,
+            "name": "SURGEON"
+          },
+          "mapping": 24808,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL SURGEON",
+          "dis_string": "03.01.000.010.173.002.000"
+        },
+        {
+          "id": 1871587,
+          "template": 6796,
+          "unit": 228612,
+          "equipment": 1040804,
+          "type": "C",
+          "sort_order": 74,
+          "billet": {
+            "id": 17,
+            "name": "MEDIC"
+          },
+          "mapping": 24807,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL MEDIC",
+          "dis_string": "03.01.000.010.173.001.000"
+        },
+        {
+          "id": 1871588,
+          "template": 6796,
+          "unit": 228612,
+          "equipment": 1040804,
+          "type": "P",
+          "sort_order": 75,
+          "billet": {
+            "id": 147,
+            "name": "SURGEON"
+          },
+          "mapping": 24808,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL SURGEON",
+          "dis_string": "03.01.000.010.173.002.000"
+        },
+        {
+          "id": 1871589,
+          "template": 6796,
+          "unit": 228612,
+          "equipment": 1040804,
+          "type": "P",
+          "sort_order": 76,
+          "billet": {
+            "id": 147,
+            "name": "SURGEON"
+          },
+          "mapping": 24808,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL SURGEON",
+          "dis_string": "03.01.000.010.173.002.000"
+        },
+        {
+          "id": 1871590,
+          "template": 6796,
+          "unit": 228612,
+          "equipment": 1040804,
+          "type": "P",
+          "sort_order": 77,
+          "billet": {
+            "id": 17,
+            "name": "MEDIC"
+          },
+          "mapping": 24807,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL MEDIC",
+          "dis_string": "03.01.000.010.173.001.000"
+        },
+        {
+          "id": 1871591,
+          "template": 6796,
+          "unit": 228612,
+          "equipment": 1040804,
+          "type": "P",
+          "sort_order": 78,
+          "billet": {
+            "id": 17,
+            "name": "MEDIC"
+          },
+          "mapping": 24807,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL MEDIC",
+          "dis_string": "03.01.000.010.173.001.000"
+        },
+        {
+          "id": 1871592,
+          "template": 6796,
+          "unit": 228613,
+          "equipment": 1040806,
+          "type": "C",
+          "sort_order": 82,
+          "billet": {
+            "id": 17,
+            "name": "MEDIC"
+          },
+          "mapping": 24807,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL MEDIC",
+          "dis_string": "03.01.000.010.173.001.000"
+        },
+        {
+          "id": 1871593,
+          "template": 6796,
+          "unit": 228613,
+          "equipment": 1040806,
+          "type": "P",
+          "sort_order": 83,
+          "billet": {
+            "id": 147,
+            "name": "SURGEON"
+          },
+          "mapping": 24808,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL SURGEON",
+          "dis_string": "03.01.000.010.173.002.000"
+        },
+        {
+          "id": 1871594,
+          "template": 6796,
+          "unit": 228613,
+          "equipment": 1040808,
+          "type": "C",
+          "sort_order": 86,
+          "billet": {
+            "id": 17,
+            "name": "MEDIC"
+          },
+          "mapping": 24807,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL MEDIC",
+          "dis_string": "03.01.000.010.173.001.000"
+        },
+        {
+          "id": 1871595,
+          "template": 6796,
+          "unit": 228613,
+          "equipment": 1040808,
+          "type": "C",
+          "sort_order": 87,
+          "billet": {
+            "id": 147,
+            "name": "SURGEON"
+          },
+          "mapping": 24808,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL SURGEON",
+          "dis_string": "03.01.000.010.173.002.000"
+        },
+        {
+          "id": 1871596,
+          "template": 6796,
+          "unit": 228613,
+          "equipment": 1040810,
+          "type": "C",
+          "sort_order": 90,
+          "billet": {
+            "id": 17,
+            "name": "MEDIC"
+          },
+          "mapping": 24807,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL MEDIC",
+          "dis_string": "03.01.000.010.173.001.000"
+        },
+        {
+          "id": 1871597,
+          "template": 6796,
+          "unit": 228613,
+          "equipment": 1040810,
+          "type": "P",
+          "sort_order": 91,
+          "billet": {
+            "id": 147,
+            "name": "SURGEON"
+          },
+          "mapping": 24808,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL SURGEON",
+          "dis_string": "03.01.000.010.173.002.000"
+        },
+        {
+          "id": 1871598,
+          "template": 6796,
+          "unit": 228613,
+          "equipment": 1040812,
+          "type": "C",
+          "sort_order": 94,
+          "billet": {
+            "id": 17,
+            "name": "MEDIC"
+          },
+          "mapping": 24807,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL MEDIC",
+          "dis_string": "03.01.000.010.173.001.000"
+        },
+        {
+          "id": 1871599,
+          "template": 6796,
+          "unit": 228613,
+          "equipment": 1040812,
+          "type": "P",
+          "sort_order": 95,
+          "billet": {
+            "id": 147,
+            "name": "SURGEON"
+          },
+          "mapping": 24808,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL SURGEON",
+          "dis_string": "03.01.000.010.173.002.000"
+        },
+        {
+          "id": 1871600,
+          "template": 6796,
+          "unit": 228613,
+          "equipment": 1040812,
+          "type": "P",
+          "sort_order": 96,
+          "billet": {
+            "id": 147,
+            "name": "SURGEON"
+          },
+          "mapping": 24808,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL SURGEON",
+          "dis_string": "03.01.000.010.173.002.000"
+        },
+        {
+          "id": 1871601,
+          "template": 6796,
+          "unit": 228613,
+          "equipment": 1040812,
+          "type": "P",
+          "sort_order": 97,
+          "billet": {
+            "id": 17,
+            "name": "MEDIC"
+          },
+          "mapping": 24807,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL MEDIC",
+          "dis_string": "03.01.000.010.173.001.000"
+        },
+        {
+          "id": 1871602,
+          "template": 6796,
+          "unit": 228613,
+          "equipment": 1040812,
+          "type": "P",
+          "sort_order": 98,
+          "billet": {
+            "id": 17,
+            "name": "MEDIC"
+          },
+          "mapping": 24807,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL MEDIC",
+          "dis_string": "03.01.000.010.173.001.000"
+        },
+        {
+          "id": 1871603,
+          "template": 6796,
+          "unit": 228614,
+          "equipment": 1040814,
+          "type": "C",
+          "sort_order": 102,
+          "billet": {
+            "id": 60,
+            "name": "COOK"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1871604,
+          "template": 6796,
+          "unit": 228614,
+          "equipment": 1040814,
+          "type": "C",
+          "sort_order": 103,
+          "billet": {
+            "id": 74,
+            "name": "MESS SGT"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1871605,
+          "template": 6796,
+          "unit": 228614,
+          "equipment": 1040814,
+          "type": "C",
+          "sort_order": 104,
+          "billet": {
+            "id": 60,
+            "name": "COOK"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1871606,
+          "template": 6796,
+          "unit": 228614,
+          "equipment": 1040814,
+          "type": "C",
+          "sort_order": 105,
+          "billet": {
+            "id": 60,
+            "name": "COOK"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        },
+        {
+          "id": 1871607,
+          "template": 6796,
+          "unit": 228614,
+          "equipment": 1040816,
+          "type": "C",
+          "sort_order": 108,
+          "billet": {
+            "id": 60,
+            "name": "COOK"
+          },
+          "mapping": 24694,
+          "last_modified": "2026-10-19 20:15:57",
+          "dis_name": "GL RFL AK74 5.45MM",
+          "dis_string": "03.01.000.010.005.010.000"
+        }
+      ]
+    }
+  ],
+  "mappings": [
+    {
+      "id": 13716,
+      "kind": 1,
+      "domain": 1,
+      "country": 0,
+      "category": 83,
+      "sub_category": 104,
+      "specific": 0,
+      "extra": 0,
+      "name": "GENERIC MESS TRK WHL",
+      "weg_name": null,
+      "mclid": "N00085",
+      "version": 2025
+    },
+    {
+      "id": 13805,
+      "kind": 1,
+      "domain": 1,
+      "country": 0,
+      "category": 89,
+      "sub_category": 24,
+      "specific": 2,
+      "extra": 0,
+      "name": "GENERIC TRL FLATBED .5T",
+      "weg_name": null,
+      "mclid": "N00156",
+      "version": 2025
+    },
+    {
+      "id": 13808,
+      "kind": 1,
+      "domain": 1,
+      "country": 0,
+      "category": 89,
+      "sub_category": 24,
+      "specific": 5,
+      "extra": 0,
+      "name": "GENERIC TRL FLATBED 1.5T",
+      "weg_name": null,
+      "mclid": "N00159",
+      "version": 2025
+    },
+    {
+      "id": 13809,
+      "kind": 1,
+      "domain": 1,
+      "country": 0,
+      "category": 89,
+      "sub_category": 24,
+      "specific": 6,
+      "extra": 0,
+      "name": "GENERIC TRL FLATBED 2T",
+      "weg_name": null,
+      "mclid": "N00160",
+      "version": 2025
+    },
+    {
+      "id": 15636,
+      "kind": 1,
+      "domain": 1,
+      "country": 222,
+      "category": 2,
+      "sub_category": 4,
+      "specific": 3,
+      "extra": 0,
+      "name": "BRDM 2 AT 5",
+      "weg_name": null,
+      "mclid": "N01545",
+      "version": 2025
+    },
+    {
+      "id": 15640,
+      "kind": 1,
+      "domain": 1,
+      "country": 222,
+      "category": 2,
+      "sub_category": 4,
+      "specific": 6,
+      "extra": 0,
+      "name": "APC BRDM 2 14.5MM",
+      "weg_name": null,
+      "mclid": "N01549",
+      "version": 2025
+    },
+    {
+      "id": 15872,
+      "kind": 1,
+      "domain": 1,
+      "country": 222,
+      "category": 6,
+      "sub_category": 2,
+      "specific": 0,
+      "extra": 0,
+      "name": "UAZ 469",
+      "weg_name": null,
+      "mclid": "N01757",
+      "version": 2025
+    },
+    {
+      "id": 15875,
+      "kind": 1,
+      "domain": 1,
+      "country": 222,
+      "category": 6,
+      "sub_category": 2,
+      "specific": 5,
+      "extra": 0,
+      "name": "TRK UAZ 469B WHL 7.62MM PKM",
+      "weg_name": null,
+      "mclid": "N01760",
+      "version": 2025
+    },
+    {
+      "id": 15876,
+      "kind": 1,
+      "domain": 1,
+      "country": 222,
+      "category": 6,
+      "sub_category": 2,
+      "specific": 6,
+      "extra": 0,
+      "name": "TRK UAZ 469B WHL 35MM AGS 17",
+      "weg_name": null,
+      "mclid": "N01761",
+      "version": 2025
+    },
+    {
+      "id": 15877,
+      "kind": 1,
+      "domain": 1,
+      "country": 222,
+      "category": 6,
+      "sub_category": 2,
+      "specific": 7,
+      "extra": 0,
+      "name": "TRK UAZ 469B WHL 12.7MM DSHK",
+      "weg_name": null,
+      "mclid": "N01762",
+      "version": 2025
+    },
+    {
+      "id": 15926,
+      "kind": 1,
+      "domain": 1,
+      "country": 222,
+      "category": 7,
+      "sub_category": 8,
+      "specific": 0,
+      "extra": 0,
+      "name": "GAZ 66",
+      "weg_name": null,
+      "mclid": "N01800",
+      "version": 2025
+    },
+    {
+      "id": 15927,
+      "kind": 1,
+      "domain": 1,
+      "country": 222,
+      "category": 7,
+      "sub_category": 8,
+      "specific": 0,
+      "extra": 1,
+      "name": "GAZ 66 PKM",
+      "weg_name": null,
+      "mclid": "N01801",
+      "version": 2025
+    },
+    {
+      "id": 15928,
+      "kind": 1,
+      "domain": 1,
+      "country": 222,
+      "category": 7,
+      "sub_category": 8,
+      "specific": 0,
+      "extra": 2,
+      "name": "GAZ 66 DSHK",
+      "weg_name": null,
+      "mclid": "N01802",
+      "version": 2025
+    },
+    {
+      "id": 15942,
+      "kind": 1,
+      "domain": 1,
+      "country": 222,
+      "category": 7,
+      "sub_category": 9,
+      "specific": 0,
+      "extra": 0,
+      "name": "TRK CGO URAL 375 WHL 4000KG",
+      "weg_name": null,
+      "mclid": "N01816",
+      "version": 2025
+    },
+    {
+      "id": 15944,
+      "kind": 1,
+      "domain": 1,
+      "country": 222,
+      "category": 7,
+      "sub_category": 9,
+      "specific": 0,
+      "extra": 2,
+      "name": "URAL 375 DSHK",
+      "weg_name": null,
+      "mclid": "N01818",
+      "version": 2025
+    },
+    {
+      "id": 15947,
+      "kind": 1,
+      "domain": 1,
+      "country": 222,
+      "category": 7,
+      "sub_category": 9,
+      "specific": 3,
+      "extra": 0,
+      "name": "URAL 375D 6X6 HOSPITAL VAN",
+      "weg_name": null,
+      "mclid": "N01821",
+      "version": 2025
+    },
+    {
+      "id": 15997,
+      "kind": 1,
+      "domain": 1,
+      "country": 222,
+      "category": 7,
+      "sub_category": 13,
+      "specific": 6,
+      "extra": 0,
+      "name": "TRK WATER KRAZ 255B WHL 9500L",
+      "weg_name": null,
+      "mclid": "N01863",
+      "version": 2025
+    },
+    {
+      "id": 16088,
+      "kind": 1,
+      "domain": 1,
+      "country": 222,
+      "category": 14,
+      "sub_category": 1,
+      "specific": 1,
+      "extra": 0,
+      "name": "TRL CGO GAZ 704 .5T",
+      "weg_name": null,
+      "mclid": "N01916",
+      "version": 2025
+    },
+    {
+      "id": 16101,
+      "kind": 1,
+      "domain": 1,
+      "country": 222,
+      "category": 17,
+      "sub_category": 1,
+      "specific": 1,
+      "extra": 0,
+      "name": "TRL WATER 1200 L ACMAT ALM",
+      "weg_name": null,
+      "mclid": "N01927",
+      "version": 2025
+    },
+    {
+      "id": 17318,
+      "kind": 1,
+      "domain": 1,
+      "country": 225,
+      "category": 16,
+      "sub_category": 1,
+      "specific": 0,
+      "extra": 0,
+      "name": "TRL GEN 0 TO 100 KW",
+      "weg_name": null,
+      "mclid": "N02739",
+      "version": 2025
+    },
+    {
+      "id": 24694,
+      "kind": 3,
+      "domain": 1,
+      "country": 0,
+      "category": 10,
+      "sub_category": 5,
+      "specific": 10,
+      "extra": 0,
+      "name": "GL RFL AK74 5.45MM",
+      "weg_name": null,
+      "mclid": "N09405",
+      "version": 2025
+    },
+    {
+      "id": 24717,
+      "kind": 3,
+      "domain": 1,
+      "country": 0,
+      "category": 10,
+      "sub_category": 30,
+      "specific": 22,
+      "extra": 0,
+      "name": "GL UBGL GP30 40MM",
+      "weg_name": null,
+      "mclid": "N09436",
+      "version": 2025
+    },
+    {
+      "id": 24752,
+      "kind": 3,
+      "domain": 1,
+      "country": 0,
+      "category": 10,
+      "sub_category": 45,
+      "specific": 107,
+      "extra": 0,
+      "name": "GL RPG-27 TAVOLGA 105MM",
+      "weg_name": null,
+      "mclid": "N09477",
+      "version": 2025
+    },
+    {
+      "id": 24761,
+      "kind": 3,
+      "domain": 1,
+      "country": 0,
+      "category": 10,
+      "sub_category": 50,
+      "specific": 146,
+      "extra": 0,
+      "name": "GL RED ARROW 8 120MM",
+      "weg_name": null,
+      "mclid": "N09497",
+      "version": 2025
+    },
+    {
+      "id": 24805,
+      "kind": 3,
+      "domain": 1,
+      "country": 0,
+      "category": 10,
+      "sub_category": 171,
+      "specific": 2,
+      "extra": 0,
+      "name": "GL RTO",
+      "weg_name": null,
+      "mclid": "N09551",
+      "version": 2025
+    },
+    {
+      "id": 24807,
+      "kind": 3,
+      "domain": 1,
+      "country": 0,
+      "category": 10,
+      "sub_category": 173,
+      "specific": 1,
+      "extra": 0,
+      "name": "GL MEDIC",
+      "weg_name": null,
+      "mclid": "N09548",
+      "version": 2025
+    },
+    {
+      "id": 24808,
+      "kind": 3,
+      "domain": 1,
+      "country": 0,
+      "category": 10,
+      "sub_category": 173,
+      "specific": 2,
+      "extra": 0,
+      "name": "GL SURGEON",
+      "weg_name": null,
+      "mclid": "N09550",
+      "version": 2025
+    }
+  ]
+}

@@ -128,8 +128,14 @@ Import data from [Order of Battle Generator](https://www.orbatgenerator.com/).
 The [Decisive Action Training Environment World](https://odin.tradoc.army.mil/DATEWORLD) is a training environment of
 the U.S. Army. To import a DATE World force structure, first download the force structure from the DATE World website.
 The screenshot below shows this operation. In the force structure viewer, each unit has a small export button in the
-top right corner. Click the export button and select the _DRAGON (Agnostic)_ format. A `.xlsx` file downloads to your
-computer. It contains all the units, the equipment and the personnel of the force structure.
+top right corner. Click the export button and select _IOA Data Only_. A `.json` file downloads to your computer. It
+contains all the units, the equipment and the personnel of the force structure. Import it like any other file.
+
+::: tip
+ORBAT Mapper also imports `.xlsx` files exported in the earlier _DRAGON (Agnostic)_ format. DATE World has since
+changed that format, and ORBAT Mapper does not read spreadsheets in the new one. Export those force structures with
+_IOA Data Only_ instead.
+:::
 
 ![DATE World](images/date-world-export.png)
 

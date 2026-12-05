@@ -10,6 +10,7 @@ import * as fileHandling from "@/importexport/fileHandling";
 import type { ImportedFileInfo } from "@/importexport/fileHandling";
 import NewSimpleModal from "@/components/NewSimpleModal.vue";
 import type { ImportData } from "@/types/importExport.ts";
+import type { OdinExport } from "@/importexport/odin/odinJson";
 
 const ImportGeojsonStep = defineAsyncComponent(
   () => import("@/components/ImportGeojsonStep.vue"),
@@ -37,6 +38,10 @@ const ImportSpreadsheetStep = defineAsyncComponent(
   () => import("@/components/ImportSpreadsheetStep.vue"),
 );
 
+const ImportOdinJsonStep = defineAsyncComponent(
+  () => import("@/components/ImportOdinJsonStep.vue"),
+);
+
 const ImportOrbatMapperStep = defineAsyncComponent(
   () => import("@/components/ImportOrbatMapperStep.vue"),
 );
@@ -53,7 +58,8 @@ type ImportState =
   | "csv"
   | "tsv"
   | "orbatmapper"
-  | "orbatmapper-encrypted";
+  | "orbatmapper-encrypted"
+  | "odin";
 const importState = ref<ImportState>("select");
 const loadedData = shallowRef<any>([]);
 const loadedImportData = shallowRef<ImportData>();
@@ -187,6 +193,12 @@ function onCancel() {
             fileInfo
           "
           :file-info="fileInfo"
+          @cancel="onCancel"
+          @loaded="onImport"
+        />
+        <ImportOdinJsonStep
+          v-else-if="importState === 'odin'"
+          :data="loadedData as OdinExport"
           @cancel="onCancel"
           @loaded="onImport"
         />
