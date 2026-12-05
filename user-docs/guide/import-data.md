@@ -126,38 +126,47 @@ Import data from [Order of Battle Generator](https://www.orbatgenerator.com/).
 ## Decisive Action Training Environment (DATE) force structures
 
 The [Decisive Action Training Environment World](https://odin.tradoc.army.mil/DATEWORLD) is a training environment of
-the U.S. Army. To import a DATE World force structure, first download the force structure from the DATE World website.
-The screenshot below shows this operation. In the force structure viewer, each unit has a small export button in the
-top right corner. Click the export button and select _IOA Data Only_. A `.json` file downloads to your computer. It
-contains all the units, the equipment and the personnel of the force structure. Import it like any other file.
+the U.S. Army. ORBAT Mapper imports DATE World force structures from the JSON file that DATE World exports.
 
-::: tip
-ORBAT Mapper also imports `.xlsx` files exported in the earlier _DRAGON (Agnostic)_ format. DATE World has since
-changed that format, and ORBAT Mapper does not read spreadsheets in the new one. Export those force structures with
-_IOA Data Only_ instead.
-:::
+**Export the force structure from DATE World**
 
-![DATE World](images/date-world-export.png)
+1. Open the force structure in DATE World and find the unit that you want to export. To export only a part of the force
+   structure, select a subordinate unit.
+2. Click the export button in the top right corner of the unit (1 in the screenshot).
+3. Select _IOA Data Only_ (2 in the screenshot). A `.json` file downloads to your computer. It contains the units, the
+   unit templates, the equipment and the personnel of the force structure.
+
+![DATE World export menu](images/date-world-export.png)
+
+**Import the file**
+
+Open the _Import data_ dialog and select the `.json` file, or drag the file and drop it on the map. ORBAT Mapper
+identifies a DATE World export automatically and shows the units in it, with the template that each unit uses.
 
 ::: warning
-The DATE World force structures are very large and can contain thousands of units. If you import a very large force
-structure, the performance of ORBAT Mapper decreases. Import smaller parts of the force structures.
+The DATE World force structures are very large. A whole army can contain thousands of units when ORBAT Mapper expands
+the templates, and the import can take several seconds. The performance of ORBAT Mapper decreases with very large
+scenarios. Import smaller parts of the force structures.
 :::
-
-When the `.xlsx` file is on your computer, open the _Import data_ dialog to import it. As an alternative, drag the
-`.xlsx` file and drop it on the map. ORBAT Mapper identifies a DATE World force structure automatically.
 
 **Import options**
 
 - **Parent unit**. This option shows a list of the root units in the scenario. Remember that you can always move units
   after the import.
-- **Expand templates**. DATE World force structures use templates to define the structure of the units. If you enable
-  this option, ORBAT Mapper expands the templates and imports all the units of the force structure. If you disable it,
-  ORBAT Mapper imports only the units at the top level.
+- **Expand templates**. In DATE World, a unit refers to a template that defines its subordinate units, equipment and
+  personnel. If you enable this option, ORBAT Mapper expands the templates and imports all the units of the force
+  structure. If you disable it, ORBAT Mapper imports only the units that the export lists, without the contents of
+  their templates.
 - **Include equipment**. If you enable this option, ORBAT Mapper imports the equipment from the unit templates and puts
-  it in the TO&E of the unit.
+  it in the TO&E of the unit. Towed and mounted equipment counts with the unit that owns it.
 - **Include personnel**. If you enable this option, ORBAT Mapper imports the personnel from the unit templates and puts
   it in the TO&E of the unit.
+
+**Spreadsheets from DATE World**
+
+ORBAT Mapper also imports `.xlsx` files exported from DATE World in the earlier _DRAGON (Agnostic)_ format, with the same
+options. DATE World has since changed its spreadsheet export, and ORBAT Mapper does not read spreadsheets in the new
+format. If you load one, ORBAT Mapper tells you to export the force structure again with _IOA Data Only_.
 
 ## Tabular data (Excel/CSV)
 
