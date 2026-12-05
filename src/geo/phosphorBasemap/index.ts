@@ -16,7 +16,8 @@
  * The hosted Phosphor styles are written for the OpenMapTiles schema. These are the same layers
  * translated to Protomaps source layers and attributes:
  *
- * - `water` polygons that are not river areas stand in for OpenMapTiles `water`
+ * - `water` polygons with `kind` ocean stand in for OpenMapTiles `water` class ocean, and the
+ *   other polygons that are not river areas for class lake
  * - `water` lines with `kind` river stand in for `waterway`
  * - `boundaries` with `kind_detail` 2 / 4 stand in for `boundary` admin_level 2 / 4
  * - `water` label points with a marine `kind` stand in for `water_name`
@@ -123,13 +124,23 @@ const DEFAULT_FONTS = [
 
 const SEA_KINDS = ["sea", "ocean", "bay", "strait", "fjord"];
 
-/**
- * Sea and lake areas: OpenMapTiles `water` minus class river. Protomaps tags river areas with
- * `kind_detail` river, and draws river centrelines as lines in the same layer.
- */
-const WATER_AREA: ExpressionSpecification = [
+/** Sea areas: OpenMapTiles `water` class ocean. These get the dots, glow and bright coastline. */
+const SEA_AREA: ExpressionSpecification = [
   "all",
   ["==", ["geometry-type"], "Polygon"],
+  ["==", ["get", "kind"], "ocean"],
+];
+
+/**
+ * Inland water areas: OpenMapTiles `water` class lake. Protomaps tags them kind `lake` at low
+ * zoom and `water` above that; it tags river areas with `kind_detail` river, and draws river
+ * centrelines as lines in the same layer. Lakes get a dim outline only, so a land of many small
+ * lakes does not glow like a coast.
+ */
+const LAKE_AREA: ExpressionSpecification = [
+  "all",
+  ["==", ["geometry-type"], "Polygon"],
+  ["!=", ["get", "kind"], "ocean"],
   ["!=", ["get", "kind_detail"], "river"],
 ];
 
@@ -222,7 +233,7 @@ export function phosphorBasemap(
       type: "fill",
       source,
       "source-layer": "water",
-      filter: WATER_AREA,
+      filter: SEA_AREA,
       paint: { "fill-pattern": image(DOTS_IMAGE), "fill-opacity": dots.opacity },
     },
     options.scanlines !== false && {
@@ -238,7 +249,7 @@ export function phosphorBasemap(
       type: "line",
       source,
       "source-layer": "water",
-      filter: WATER_AREA,
+      filter: SEA_AREA,
       paint: {
         "line-color": colors.line,
         "line-opacity": 0.3,
@@ -251,10 +262,33 @@ export function phosphorBasemap(
       type: "line",
       source,
       "source-layer": "water",
-      filter: WATER_AREA,
+      filter: SEA_AREA,
       paint: {
         "line-color": colors.line,
         "line-width": ["interpolate", ["linear"], ["zoom"], 2, 0.8, 8, 1.4, 14, 2.2],
+      },
+    },
+    {
+      id: id("lakes"),
+      type: "line",
+      source,
+      "source-layer": "water",
+      filter: LAKE_AREA,
+      paint: {
+        "line-color": colors.lineDim,
+        // Protomaps ships a few big Natural Earth lakes (kind lake) to z5, then every OSM lake
+        // (kind water) from z6. Those fade in slowly to z10, so a zoomed-out map is not covered
+        // in lakes.
+        "line-opacity": [
+          "interpolate",
+          ["exponential", 2],
+          ["zoom"],
+          6,
+          ["case", ["==", ["get", "kind"], "lake"], 0.8, 0.05],
+          10,
+          0.8,
+        ],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 2, 0.5, 8, 0.8, 14, 1.4],
       },
     },
     {
