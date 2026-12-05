@@ -7,6 +7,7 @@ import {
   releaseImageCache,
   retainImageCache,
 } from "./fileHandling";
+import odinExport from "./odin/fixtures/date-world-export.json";
 
 function createMockFile(content: string, name: string, options?: FilePropertyBag) {
   const file = new File([content], name, options);
@@ -104,6 +105,18 @@ describe("guessImportFormat", () => {
     const result = await guessImportFormat(file);
 
     expect(result.format).toBe("gpx");
+  });
+
+  it("detects a DATE World JSON export", async () => {
+    const content = JSON.stringify(odinExport);
+    const file = createMockFile(content, "FS_28_MECH_IFV_BDE_20261205-060747Z.json", {
+      type: "application/json",
+    });
+
+    const result = await guessImportFormat(file);
+
+    expect(result.format).toBe("odin");
+    expect(result.isJson).toBe(true);
   });
 
   it("leaves non-GPX XML as unknown", async () => {

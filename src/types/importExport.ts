@@ -26,7 +26,8 @@ export type ImportFormat =
   | "csv"
   | "tsv"
   | "orbatmapper"
-  | "orbatmapper-encrypted";
+  | "orbatmapper-encrypted"
+  | "odin";
 // | "msdl" // not implemented
 
 export type GuessedImportFormat = "unknown" | ImportFormat;

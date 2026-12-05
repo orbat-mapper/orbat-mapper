@@ -1,14 +1,16 @@
 /**
  * Parse spreadsheet data exported from https://odin.tradoc.army.mil/DATEWORLD
  *
- * Export as Excel, DRAGON format
- *
+ * Export as Excel, DRAGON format. This reads the format DATE World used until
+ * late 2026, where every unit has a UID. Later exports are read from JSON
+ * instead, see `@/importexport/odin/odinJson`.
  */
 
 import { type WorkBook } from "xlsx";
 import { xlsxUtils } from "@/extlib/xlsx-lazy";
 import type { Unit, UnitEquipment, UnitPersonnel } from "@/types/scenarioModels";
 import { convertLetterSidc2NumberSidc } from "@orbat-mapper/convert-symbology";
+import type { OdinPreviewUnit } from "@/importexport/odin/types";
 
 export interface OdinUnitInfoRow {
   TYPE: string;
@@ -41,14 +43,12 @@ interface OdinUnitTemplateRow {
 
 type ParseOdinDragonOptions = {
   expandTemplates?: boolean;
-  rowsOnly?: boolean;
   includeEquipment?: boolean;
   includePersonnel?: boolean;
 };
 
 export function parseOdinDragon(wb: WorkBook, options: ParseOdinDragonOptions = {}) {
   const expandTemplates = options.expandTemplates ?? true;
-  const rowsOnly = options.rowsOnly ?? false;
   const includeEquipment = options.includeEquipment ?? true;
   const includePersonnel = options.includePersonnel ?? true;
 
@@ -60,9 +60,6 @@ export function parseOdinDragon(wb: WorkBook, options: ParseOdinDragonOptions = 
   const templateCache = new Map<string, Unit>();
   const unitInfoSheet = wb.Sheets["UNIT INFO"];
   const unitRows = xlsxUtils.sheet_to_json(unitInfoSheet) as OdinUnitInfoRow[];
-  if (rowsOnly) {
-    return { unitRows: unitRows.map(convertUnitInfoRowToUnit), rootUnits: [] };
-  }
   const rowMap = new Map<number, OdinUnitInfoRow>(unitRows.map((row) => [row.UID, row]));
 
   const rootUnits: Unit[] = unitRows
@@ -71,11 +68,7 @@ export function parseOdinDragon(wb: WorkBook, options: ParseOdinDragonOptions = 
 
   const rootUnitHierarchies = helper(rootUnits);
 
-  return {
-    unitRows: unitRows.map(convertUnitInfoRowToUnit),
-    rootUnits: rootUnitHierarchies,
-    rowMap,
-  };
+  return { rootUnits: rootUnitHierarchies, rowMap };
 
   function helper(units: Unit[]) {
     units.forEach((unit) => {
@@ -106,6 +99,19 @@ export function parseOdinDragon(wb: WorkBook, options: ParseOdinDragonOptions = 
     });
     return units;
   }
+}
+
+/** The workbook's own unit structure, without expanding templates. */
+export function odinDragonPreviewUnits(wb: WorkBook): OdinPreviewUnit[] {
+  const { rootUnits, rowMap } = parseOdinDragon(wb, { expandTemplates: false });
+  function convert(unit: Unit): OdinPreviewUnit {
+    return {
+      ...unit,
+      templateName: rowMap.get(+unit.id)?.["TEMPLATE NAME"],
+      subUnits: (unit.subUnits ?? []).map(convert),
+    };
+  }
+  return rootUnits.map(convert);
 }
 
 export function parseOdinDragonTemplate(
@@ -152,21 +158,6 @@ export function parseOdinDragonTemplate(
     });
     return units;
   }
-}
-
-export interface ExtendedOdinUnit extends OdinUnitInfoRow, Unit {
-  id: string;
-  name: string;
-  sidc: string;
-}
-
-function convertUnitInfoRowToUnit(row: OdinUnitInfoRow): ExtendedOdinUnit {
-  return {
-    ...row,
-    id: row.UID.toString(),
-    name: row.NAME,
-    sidc: convertLetterSidc2NumberSidc(row["2525C"]).sidc,
-  };
 }
 
 function convertUnitInfoRowToUnit2(row: OdinUnitInfoRow): Unit {
