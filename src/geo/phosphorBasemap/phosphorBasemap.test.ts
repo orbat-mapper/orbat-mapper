@@ -1,4 +1,9 @@
 import { describe, expect, it } from "vitest";
+import {
+  expression,
+  featureFilter,
+  type FilterSpecification,
+} from "@maplibre/maplibre-gl-style-spec";
 import type { LayerSpecification } from "maplibre-gl";
 import { phosphorBasemap, phosphorSpriteFile } from "@/geo/phosphorBasemap";
 
@@ -93,6 +98,83 @@ describe("phosphorBasemap", () => {
       layout?: Record<string, unknown>;
     };
     expect(town.layout?.["text-font"]).toEqual(["Phosphor Mono Bold", "IBM Plex Mono"]);
+  });
+
+  describe("water", () => {
+    const SEA = { kind: "ocean" };
+    const LAKES = [
+      { kind: "lake" },
+      { kind: "water", kind_detail: "lake" },
+      { kind: "water" },
+    ];
+    const RIVER_AREA = { kind: "water", kind_detail: "river" };
+
+    /** Ids (without prefix) of the layers that draw a water polygon with `properties`. */
+    function drawn(properties: Record<string, unknown>, options = {}) {
+      return phosphorBasemap("src", options)
+        .layers.filter((layer) => {
+          if (!("source-layer" in layer) || layer["source-layer"] !== "water")
+            return false;
+          const { filter } = layer as { filter?: FilterSpecification };
+          return featureFilter(filter, `${layer.id}.filter`).filter(
+            { zoom: 10 },
+            { type: 3 as const, properties },
+          );
+        })
+        .map((layer) => layer.id.replace(/^phosphor-/, ""));
+    }
+
+    it("draws the sea with dots, glow and a bright coastline", () => {
+      expect(drawn(SEA).sort()).toEqual(["coastline", "coastline-glow", "sea-dots"]);
+    });
+
+    it.each(LAKES)("draws a lake %o as a dim outline only", (lake) => {
+      expect(drawn(lake)).toEqual(["lakes"]);
+    });
+
+    it("leaves river areas to the river lines", () => {
+      expect(drawn(RIVER_AREA)).toEqual([]);
+    });
+
+    it("draws lakes thinner than the coast, in the dim colour", () => {
+      const { layers } = phosphorBasemap("src", { palette: "amber" });
+      const width = (layerId: string, zoom: number) => {
+        const spec = find(layers, layerId).paint?.["line-width"];
+        const parsed = expression.createExpression(spec, `${layerId}.paint.line-width`);
+        if (parsed.result !== "success") throw new Error(JSON.stringify(parsed.value));
+        return parsed.value.evaluate({ zoom }) as number;
+      };
+      expect(find(layers, "phosphor-lakes").paint).toMatchObject({
+        "line-color": "#c27c00",
+      });
+      for (const zoom of [4, 8, 12])
+        expect(width("phosphor-lakes", zoom)).toBeLessThan(
+          width("phosphor-coastline", zoom),
+        );
+    });
+
+    it("fades the many OSM lakes in as you zoom, keeping the few big low-zoom lakes", () => {
+      const { layers } = phosphorBasemap("src");
+      const spec = find(layers, "phosphor-lakes").paint?.["line-opacity"];
+      const parsed = expression.createExpression(
+        spec,
+        "phosphor-lakes.paint.line-opacity",
+      );
+      if (parsed.result !== "success") throw new Error(JSON.stringify(parsed.value));
+      const opacity = (zoom: number, properties: Record<string, unknown>) =>
+        parsed.value.evaluate({ zoom }, { type: 3 as const, properties }) as number;
+      // Protomaps ships Natural Earth lakes (kind lake) to z5, then every OSM lake (kind water).
+      const bigLake = { kind: "lake" };
+      const osmLake = { kind: "water", kind_detail: "lake" };
+      expect(opacity(5, bigLake)).toBe(opacity(10, osmLake));
+      expect(opacity(6, osmLake)).toBeLessThan(opacity(10, osmLake) / 10);
+      expect(opacity(8, osmLake)).toBeLessThan(opacity(10, osmLake) / 2);
+      expect(opacity(9, osmLake)).toBeLessThan(opacity(10, osmLake));
+    });
+
+    it("keeps lakes without glow when the glow is off", () => {
+      expect(drawn(LAKES[0]!, { glow: false })).toEqual(["lakes"]);
+    });
   });
 
   it("rejects a pattern colour that is not hex", () => {
