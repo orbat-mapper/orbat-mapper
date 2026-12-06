@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   type AddLayerObject,
+  type FilterSpecification,
   type GeoJSONSource,
   type MapGeoJSONFeature,
   type MapMouseEvent,
@@ -38,6 +39,8 @@ import {
 } from "@/geo/kml/maplibre";
 import {
   ALWAYS_VISIBLE_UNIT_GROUP_ID,
+  findFirstUnitLayerId,
+  getUnitGlowLayerId,
   getUnitVisibilityGroup,
   isUnitLayerId,
   UNIT_LAYER_ID,
@@ -67,6 +70,13 @@ import {
   unregisterSymbolImageSource,
 } from "@/modules/maplibreview/symbolImageRegistry";
 import { getSpritePixelRatio } from "@/modules/maplibreview/spriteConfig";
+import {
+  haloOutlineOptions,
+  rasterizeSvg,
+  softGlowSvg,
+  softHaloPadding,
+  type UnitHalo,
+} from "@/symbology/softHalo";
 import { TAB_TOOLS } from "@/types/constants";
 import { storeToRefs } from "pinia";
 import { useUnitSettingsStore } from "@/stores/geoStore";
@@ -121,6 +131,8 @@ type MilSymbolCacheEntry = {
   symbolOptions: ReturnType<typeof unitActions.getCombinedSymbolOptions>;
   textAmplifiers: Omit<TextAmplifiers, "uniqueDesignation">;
   uniqueDesignation: string;
+  /** Unset for the hard halo, so its image ids stay as they were. */
+  halo?: UnitHalo;
 };
 
 type CustomSymbolCacheEntry = {
@@ -150,6 +162,11 @@ const milSymbolMetrics = new Map<
 >();
 const usedImageIds = new Set<string>();
 const unitLayerIds = new Set<string>([UNIT_LAYER_ID]);
+// Soft unit halos: each unit layer has a glow layer, all of them under every unit
+// layer, so one unit's glow never covers a neighbour. Kept apart from
+// `unitLayerIds`, so glows are never hit-tested and never block a label.
+const unitGlowLayerIds = new Set<string>();
+const GLOW_IMAGE_PREFIX = "glow-";
 // During playback and timeline scrubbing, units that are moving at the current time
 // get their own source. Every `setData` makes MapLibre rebuild the icon atlas of each
 // affected tile, so keeping the moving units apart lets the static units' tiles stay
@@ -341,6 +358,34 @@ function createUnitLayerSpec(
   };
 }
 
+function createUnitGlowLayerSpec(
+  unitLayerId: string,
+  sourceId: string,
+  group: UnitVisibilityGroup,
+  alignment: ReturnType<typeof getUnitRotationAlignment>,
+): AddLayerObject {
+  return {
+    id: getUnitGlowLayerId(unitLayerId),
+    type: "symbol" as const,
+    source: sourceId,
+    filter: [
+      "all",
+      ["==", ["get", "visibilityGroup"], group.id],
+      ["has", "glowKey"],
+    ] as FilterSpecification,
+    layout: {
+      "icon-image": ["get", "glowKey"],
+      "icon-offset": ["get", "glowOffset"],
+      "icon-rotate": ["get", "symbolRotation"],
+      "icon-rotation-alignment": alignment.icon,
+      "icon-allow-overlap": true,
+      "icon-ignore-placement": true,
+    },
+    ...(typeof group.minzoom === "number" ? { minzoom: group.minzoom } : {}),
+    ...(typeof group.maxzoom === "number" ? { maxzoom: group.maxzoom } : {}),
+  };
+}
+
 function syncUnitLayers(
   staticGroups: Iterable<UnitVisibilityGroup> = [],
   movingGroups: Iterable<UnitVisibilityGroup> = [],
@@ -365,6 +410,18 @@ function syncUnitLayers(
         mlMap.addLayer(createUnitLayerSpec(layerId, sourceId, group, alignment));
       }
       unitLayerIds.add(layerId);
+      // Only with soft halos: an empty glow layer still filters every unit feature
+      // whenever a tile is laid out.
+      if (mapSettings.mapUnitHaloStyle !== "soft") continue;
+      const glowLayerId = getUnitGlowLayerId(layerId);
+      if (!mlMap.getLayer(glowLayerId)) {
+        // Under the lowest unit layer, so under every unit.
+        mlMap.addLayer(
+          createUnitGlowLayerSpec(layerId, sourceId, group, alignment),
+          findFirstUnitLayerId(mlMap),
+        );
+      }
+      unitGlowLayerIds.add(glowLayerId);
     }
   }
 
@@ -374,6 +431,16 @@ function syncUnitLayers(
       mlMap.removeLayer(layerId);
     }
     unitLayerIds.delete(layerId);
+  }
+  const desiredGlowLayerIds = new Set(
+    mapSettings.mapUnitHaloStyle === "soft"
+      ? [...desiredLayerIds].map(getUnitGlowLayerId)
+      : [],
+  );
+  for (const glowLayerId of [...unitGlowLayerIds]) {
+    if (desiredGlowLayerIds.has(glowLayerId)) continue;
+    if (mlMap.getLayer(glowLayerId)) mlMap.removeLayer(glowLayerId);
+    unitGlowLayerIds.delete(glowLayerId);
   }
 }
 
@@ -402,6 +469,10 @@ function applyUnitLayerRotationAlignment() {
     if (!mlMap.getLayer(layerId)) continue;
     mlMap.setLayoutProperty(layerId, "icon-rotation-alignment", alignment.icon);
     mlMap.setLayoutProperty(layerId, "text-rotation-alignment", alignment.text);
+  }
+  for (const layerId of unitGlowLayerIds) {
+    if (!mlMap.getLayer(layerId)) continue;
+    mlMap.setLayoutProperty(layerId, "icon-rotation-alignment", alignment.icon);
   }
 }
 
@@ -571,11 +642,55 @@ function getMilSymbolArgs(imageId: string, cachedSymbol: SymbolCacheEntry | unde
 
   const outline = isSelected
     ? { outlineWidth: 20, outlineColor: "yellow" }
-    : { outlineWidth: 7, outlineColor: "white" };
+    : haloOutlineOptions(
+        cachedSymbol?.kind === "milsymbol" ? cachedSymbol.halo : undefined,
+      );
   return {
     sidc,
     options: { uniqueDesignation, ...outline, ...textAmplifiers, ...symbolOptions },
   };
+}
+
+/** The symbol id behind a unit image id: its selected and glow images share it. */
+function getSymbolCode(imageId: string) {
+  return imageId.replace(/^(sel-|glow-)/, "");
+}
+
+// The soft halo's glow of a symbol, padded evenly on every side so it shares the
+// unpadded symbol's `iconOffset`. Null unless the symbol has a soft halo.
+function getSoftGlow(cachedSymbol: SymbolCacheEntry | undefined) {
+  if (cachedSymbol?.kind !== "milsymbol" || cachedSymbol.halo?.style !== "soft") {
+    return null;
+  }
+  const { soft } = cachedSymbol.halo;
+  const { sidc, options } = getMilSymbolArgs("", cachedSymbol);
+  const padding = softHaloPadding(Number(options.size) || 100, soft);
+  const symbol = symbolGenerator(sidc, { ...options, padding });
+  const { width, height } = symbol.getSize();
+  return { svg: softGlowSvg(symbol.asSVG(), width, height, soft), width, height };
+}
+
+// A glow is a blur, which looks the same at a low resolution. Each tile copies its
+// units' images into its icon atlas, and a glow image is several times the symbol's
+// size, so on high-DPI screens full resolution glows slow playback (38 fps against
+// 60 in the Northern Storm demo), mostly re-tiling the moving units.
+const SOFT_GLOW_PIXEL_RATIO = 1;
+
+// The glow is an SVG filter, which only an image load can rasterize. A transparent
+// stand-in of its final size goes in at once, so MapLibre never misses the image, and
+// the glow replaces it when loaded.
+function addSoftGlowImage(
+  id: string,
+  { svg, width, height }: NonNullable<ReturnType<typeof getSoftGlow>>,
+) {
+  const placeholder = new ImageData(Math.ceil(width), Math.ceil(height));
+  mlMap.addImage(id, placeholder, { pixelRatio: SOFT_GLOW_PIXEL_RATIO });
+  usedImageIds.add(id);
+  void rasterizeSvg(svg, width, height, SOFT_GLOW_PIXEL_RATIO).then((data) => {
+    // Pruned, or the style reloaded, while it loaded.
+    if (!data || !usedImageIds.has(id) || !mlMap.hasImage(id)) return;
+    mlMap.updateImage(id, data);
+  });
 }
 
 function buildMilSymbolImageData(
@@ -621,8 +736,11 @@ async function buildSymbolImageData(
   imageId: string,
   pixelRatio: number,
 ): Promise<ImageData | null> {
-  const symbolCode = imageId.startsWith("sel-") ? imageId.slice(4) : imageId;
-  const cachedSymbol = symbolCache.get(symbolCode);
+  const cachedSymbol = symbolCache.get(getSymbolCode(imageId));
+  if (imageId.startsWith(GLOW_IMAGE_PREFIX)) {
+    const glow = getSoftGlow(cachedSymbol);
+    return glow ? rasterizeSvg(glow.svg, glow.width, glow.height, pixelRatio) : null;
+  }
   if (cachedSymbol?.kind === "custom") {
     return buildCustomSymbolImageData(imageId, cachedSymbol, pixelRatio);
   }
@@ -632,14 +750,18 @@ async function buildSymbolImageData(
 function resolveMissingStyleImage(id: string) {
   if (usedImageIds.has(id) || mlMap.hasImage(id)) return;
 
-  const symbolCode = id.startsWith("sel-") ? id.slice(4) : id;
-  const cachedSymbol = symbolCache.get(symbolCode);
+  const cachedSymbol = symbolCache.get(getSymbolCode(id));
   // A request from a layout that started before its symbol was pruned. Adding a
   // placeholder would stick to the key once the symbol is in use again, so leave the
   // image out. MapLibre asks again when a later layout uses it.
   if (!cachedSymbol) return;
   if (cachedSymbol.kind === "custom") {
     createCustomSymbolImage(id, cachedSymbol);
+    return;
+  }
+  if (id.startsWith(GLOW_IMAGE_PREFIX)) {
+    const glow = getSoftGlow(cachedSymbol);
+    if (glow) addSoftGlowImage(id, glow);
     return;
   }
 
@@ -1352,6 +1474,8 @@ watch(
     () => symbolSettings.symbolOptions,
     () => mapSettings.mapWrapUnitLabels,
     () => mapSettings.mapWrapLabelWidth,
+    () => mapSettings.mapUnitHaloStyle,
+    () => mapSettings.mapSoftHalo,
   ],
   () => addUnits(),
 );
@@ -1457,6 +1581,8 @@ function addUnits({
     bucket.features.push(feature);
     bucket.groups.set(visibilityGroup.id, visibilityGroup);
     activeImageIds.add(imageId);
+    const glowKey = feature.properties?.glowKey;
+    if (typeof glowKey === "string") activeImageIds.add(glowKey);
   }
   syncUnitLayers(staticUnits.groups.values(), movingUnits.groups.values());
   if (initial) {
@@ -1529,6 +1655,29 @@ function onUnitSourceData(e: MapSourceDataEvent) {
   }
 }
 
+/** The halo for a milsymbol cache entry. Its settings are part of the symbol key, so
+ *  a change gives every unit new images. */
+function getUnitHalo(): Pick<MilSymbolCacheEntry, "halo"> {
+  const style = mapSettings.mapUnitHaloStyle;
+  if (style === "soft") return { halo: { style, soft: { ...mapSettings.mapSoftHalo } } };
+  if (style === "none") return { halo: { style } };
+  return {};
+}
+
+// A soft halo's glow is cast by the frame and icon only, so it is built from the
+// symbol without its text: units that share an icon share a glow image, and the
+// image is not widened by text it leaves out. It has its own offset to match.
+function getUnitGlowProperties(symbolData: SymbolCacheEntry) {
+  if (symbolData.kind !== "milsymbol" || symbolData.halo?.style !== "soft") return {};
+  const glowData = { ...symbolData, uniqueDesignation: "", textAmplifiers: {} };
+  const glowSymbolKey = hashObject(glowData);
+  if (!symbolCache.has(glowSymbolKey)) symbolCache.set(glowSymbolKey, glowData);
+  return {
+    glowKey: `${GLOW_IMAGE_PREFIX}${glowSymbolKey}`,
+    glowOffset: getMilSymbolMetrics(glowSymbolKey, glowData).iconOffset,
+  };
+}
+
 function buildUnitFeature(
   unit: (typeof activeScenario.geo.everyVisibleUnit.value)[number],
   positionOverrides?: ReadonlyMap<string, Position>,
@@ -1579,6 +1728,7 @@ function buildUnitFeature(
           },
           textAmplifiers,
           uniqueDesignation: symbolUniqueDesignation,
+          ...getUnitHalo(),
         };
   const symbolKey = hashObject(symbolData);
   if (!symbolCache.has(symbolKey)) {
@@ -1606,6 +1756,7 @@ function buildUnitFeature(
       label: getUnitLabel(unit),
       textOffset: [0, getUnitLabelOffsetY(symbolKey, symbolData, sidc)],
       symbolRotation,
+      ...getUnitGlowProperties(symbolData),
     },
   } as Feature;
   return { feature, imageId, visibilityGroup };
@@ -1646,7 +1797,7 @@ function pruneSymbolImages(activeImageIds: ReadonlySet<string>) {
   }
   const activeSymbolKeys = new Set<string>();
   for (const imageId of activeImageIds) {
-    activeSymbolKeys.add(imageId.startsWith("sel-") ? imageId.slice(4) : imageId);
+    activeSymbolKeys.add(getSymbolCode(imageId));
   }
   for (const key of symbolCache.keys()) {
     if (!activeSymbolKeys.has(key)) symbolCache.delete(key);

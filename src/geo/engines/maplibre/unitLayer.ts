@@ -9,13 +9,28 @@ export function isUnitLayerId(layerId: string | undefined | null) {
   return layerId === UNIT_LAYER_ID || (layerId?.startsWith(UNIT_LAYER_PREFIX) ?? false);
 }
 
+// Soft halo glow layers, one per unit layer (see MlMapLogic).
+const UNIT_GLOW_LAYER_PREFIX = "unitGlow-";
+
+export function getUnitGlowLayerId(unitLayerId: string) {
+  return `${UNIT_GLOW_LAYER_PREFIX}${unitLayerId}`;
+}
+
+export function isUnitGlowLayerId(layerId: string | undefined | null) {
+  return layerId?.startsWith(UNIT_GLOW_LAYER_PREFIX) ?? false;
+}
+
+/** The lowest layer of the unit stack (unit layers and their glows), which layers
+ *  meant to sit below the units go under. */
 export function findFirstUnitLayerId(mlMap: MlMap): string | undefined {
   try {
     const styleLayers = mlMap.getStyle?.()?.layers;
     if (!Array.isArray(styleLayers)) return undefined;
     for (const layer of styleLayers) {
       const id = (layer as { id?: unknown }).id;
-      if (typeof id === "string" && isUnitLayerId(id)) return id;
+      if (typeof id === "string" && (isUnitLayerId(id) || isUnitGlowLayerId(id))) {
+        return id;
+      }
     }
   } catch {
     // MapLibre may throw if the style is still loading.
