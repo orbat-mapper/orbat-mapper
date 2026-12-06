@@ -68,6 +68,7 @@ vi.mock("maplibre-gl", () => {
     getBearing = getBearing;
     getPitch = getPitch;
     easeTo = easeTo;
+    getContainer = () => document.createElement("div");
 
     on(event: string, handler: (event?: unknown) => void) {
       const handlers = listeners.get(event) ?? [];

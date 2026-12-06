@@ -42,6 +42,7 @@ import { useMapTerrain } from "./useMapTerrain";
 import { terrainElevationMeters, TERRAIN_SOURCE_ID } from "./mapTerrain";
 import TerrainMapToggle from "./TerrainMapToggle.vue";
 import { levelView, SplitResetNavigationControl } from "./splitCompassReset";
+import { attachHeldKeyNavigation } from "./heldKeyNavigation";
 
 setWorkerUrl(maplibreWorkerUrl);
 
@@ -156,6 +157,7 @@ let scaleControl: ScaleControl | null = null;
 let scaleControlAttached = false;
 let lastPointerLocation: Position | null = null;
 let mouseLeaveHandler: (() => void) | null = null;
+let detachHeldKeyNavigation: (() => void) | undefined;
 let mapContainerDomElement: HTMLElement | null = null;
 
 const { showLocation, coordinateFormat, showScaleLine } =
@@ -264,11 +266,14 @@ onMounted(async () => {
     bearing: radiansToBearingDegrees(props.initialView?.rotation ?? 0),
     // Preserve v5 tile overscaling and queryRenderedFeatures behavior.
     zoomLevelsToOverscale: undefined,
+    // Keyboard pan/zoom is handled by attachHeldKeyNavigation instead.
+    keyboard: false,
     canvasContextAttributes: {
       preserveDrawingBuffer: true,
     },
   });
   mapRef.value = mlMap;
+  detachHeldKeyNavigation = attachHeldKeyNavigation(mlMap);
   scaleControl = new ScaleControl({
     maxWidth: 100,
     unit: measurementUnit.value,
@@ -360,6 +365,7 @@ onUnmounted(() => {
     mapContainerDomElement.removeEventListener("mouseleave", mouseLeaveHandler);
   }
   throttledApplyFormattedLocation.cancel?.();
+  detachHeldKeyNavigation?.();
   mlMap?.off("style.load", handleStyleLoad);
   mlMap?.off("projectiontransition", handleProjectionTransition);
   mlMap?.off("load", handleMapLoad);
