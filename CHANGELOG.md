@@ -9,6 +9,7 @@ All notable changes to this project will be documented in this file.
 - Fixed importing force structures from DATE World (ODIN), whose new spreadsheet export no longer imported. Export the force structure with IOA Data Only and import the JSON file it downloads. Spreadsheets in the earlier DRAGON format still import.
 - Fixed DATE World (ODIN) JSON imports of larger force structures putting every unit at the same level. Units now import under their parent formations.
 - Fixed the labels above and below lines and arrows sliding while the map zooms and then jumping into place. They now stay the same distance from the line at every zoom.
+- Fixed holding an arrow key or +/- to move the map pausing briefly after the first step. The map now moves smoothly from the moment the key is pressed, and keys held together combine, so → and ↑ pan diagonally and → and + pan and zoom at once.
 
 ## November 2026
 
