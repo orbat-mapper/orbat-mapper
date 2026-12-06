@@ -304,6 +304,7 @@ describe("renderBoundsToBlob", () => {
         version: 8,
         sources: {},
         layers: [
+          { id: "unitGlow-unitLayer", type: "symbol", layout: {} },
           {
             id: "unitLayer",
             type: "symbol",
@@ -348,6 +349,12 @@ describe("renderBoundsToBlob", () => {
       "unitLayer",
       "text-size",
       48,
+    );
+    // A soft halo's glow scales with its symbol.
+    expect(maplibreMock.instances[0].setLayoutProperty).toHaveBeenCalledWith(
+      "unitGlow-unitLayer",
+      "icon-size",
+      4,
     );
   });
 });

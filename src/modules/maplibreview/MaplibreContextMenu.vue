@@ -95,6 +95,7 @@ import { HELLFIRE_IMPACT_ACTIONS } from "@/modules/maplibreview/useHellfire";
 import AddMapServerDialog from "@/components/AddMapServerDialog.vue";
 import { queryTrackPointAt, type TrackPointHit } from "@/composables/maplibreUnitHistory";
 import TerrainMenu from "@/modules/maplibreview/TerrainMenu.vue";
+import UnitHaloMenu from "@/modules/maplibreview/UnitHaloMenu.vue";
 
 const maplibreLayersStore = useMaplibreLayersStore();
 const {
@@ -785,6 +786,7 @@ function onContextMenu(event: MouseEvent) {
         </ContextMenuSubContent>
       </ContextMenuSub>
       <TerrainMenu kind="context" />
+      <UnitHaloMenu kind="context" />
       <ContextMenuSub>
         <ContextMenuSubTrigger inset><span>Map settings</span></ContextMenuSubTrigger>
         <ContextMenuSubContent>
