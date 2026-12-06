@@ -10,7 +10,7 @@ import {
   getSymbolImageSource,
   type MaplibreSymbolImageSource,
 } from "@/modules/maplibreview/symbolImageRegistry";
-import { isUnitLayerId } from "@/geo/engines/maplibre/unitLayer";
+import { isUnitGlowLayerId, isUnitLayerId } from "@/geo/engines/maplibre/unitLayer";
 import { drawMapDecorations } from "@/modules/maplibreview/imageExport/mapDecorations";
 import {
   mercatorBoundsFromLngLat,
@@ -657,13 +657,17 @@ function scaleUnitSymbolLayers(map: MlMap, scale: number) {
   if (!Number.isFinite(scale) || scale <= 0 || scale === 1) return;
   const layers = map.getStyle().layers ?? [];
   for (const layer of layers) {
-    if (!isUnitLayerId(layer.id) || layer.type !== "symbol") continue;
+    if (layer.type !== "symbol") continue;
+    const isGlow = isUnitGlowLayerId(layer.id);
+    if (!isGlow && !isUnitLayerId(layer.id)) continue;
     const layout = layer.layout ?? {};
     map.setLayoutProperty(
       layer.id,
       "icon-size",
       multiplyStyleValue(layout["icon-size"], scale) as never,
     );
+    // A soft halo's glow is an icon only.
+    if (isGlow) continue;
     map.setLayoutProperty(
       layer.id,
       "text-size",

@@ -30,6 +30,7 @@ import { useShareHistory } from "@/composables/scenarioShare";
 import { LockIcon, MoonStarIcon, SunIcon } from "@lucide/vue";
 import { UseDark } from "@vueuse/components";
 import TerrainMenu from "@/modules/maplibreview/TerrainMenu.vue";
+import UnitHaloMenu from "@/modules/maplibreview/UnitHaloMenu.vue";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 
@@ -256,6 +257,7 @@ const { history: shareHistory, clearHistory: clearShareHistory } = useShareHisto
           >
             Wrap long unit labels
           </DropdownMenuCheckboxItem>
+          <UnitHaloMenu kind="dropdown" />
           <!-- Only the MapLibre map in map edit mode renders terrain. -->
           <TerrainMenu kind="dropdown" v-if="route.name === MAP_EDIT_MODE_ROUTE" />
 

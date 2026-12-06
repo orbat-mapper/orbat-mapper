@@ -15,6 +15,13 @@ import {
   type AtlasLayerGroup,
 } from "@/geo/atlasStyle/layerGroups";
 import {
+  isUnitHaloStyle,
+  normalizeSoftHaloSettings,
+  SOFT_HALO_DEFAULTS,
+  type SoftHaloSettings,
+  type UnitHaloStyle,
+} from "@/symbology/softHalo";
+import {
   DEFAULT_SMALLEST_PLACE,
   isSmallestPlace,
   type SmallestPlace,
@@ -132,6 +139,30 @@ export const useMapSettingsStore = defineStore("mapSettings", {
     mapWrapUnitLabels: useLocalStorage("mapUnitLabelWrap", true),
     mapWrapLabelWidth: useLocalStorage("mapWrapLabelWidth", 15),
     mapLabelSize: useLocalStorage("mapLabelSize", 12),
+    // How unit symbols on the map are set off from the basemap: not at all,
+    // milsymbol's crisp white outline, or a blurred glow behind the frame and icon.
+    mapUnitHaloStyle: useLocalStorage<UnitHaloStyle>("mapUnitHaloStyle", "hard", {
+      serializer: {
+        read: (value) => (isUnitHaloStyle(value) ? value : "hard"),
+        write: (value) => value,
+      },
+    }),
+    mapSoftHalo: useLocalStorage<SoftHaloSettings>(
+      "mapSoftHalo",
+      { ...SOFT_HALO_DEFAULTS },
+      {
+        serializer: {
+          read: (value) => {
+            try {
+              return normalizeSoftHaloSettings(JSON.parse(value));
+            } catch {
+              return { ...SOFT_HALO_DEFAULTS };
+            }
+          },
+          write: (value) => JSON.stringify(value),
+        },
+      },
+    ),
     mapProjection: useLocalStorage<MapProjection>("mapProjection", "globe"),
     mapLibreUnitRotationMode: useLocalStorage<MapLibreUnitRotationMode>(
       "mapLibreUnitRotationMode",
