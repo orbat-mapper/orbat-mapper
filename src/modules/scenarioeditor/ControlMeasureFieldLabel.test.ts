@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mount } from "@vue/test-utils";
+import { flushPromises, mount } from "@vue/test-utils";
 import ControlMeasureFieldLabel from "@/modules/scenarioeditor/ControlMeasureFieldLabel.vue";
 
 describe("ControlMeasureFieldLabel", () => {
@@ -17,6 +17,7 @@ describe("ControlMeasureFieldLabel", () => {
     expect(document.body.textContent).not.toContain("Corridor width on the ground.");
 
     await wrapper.get("button[aria-label='About Width']").trigger("click");
+    await flushPromises();
 
     expect(document.body.textContent).toContain("Corridor width on the ground.");
     wrapper.unmount();

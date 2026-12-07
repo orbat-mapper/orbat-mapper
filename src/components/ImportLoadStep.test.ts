@@ -61,7 +61,7 @@ describe("ImportLoadStep with pasted text", () => {
 
     const loaded = wrapper.emitted("loaded");
     expect(loaded).toHaveLength(1);
-    const [format, data] = loaded![0] as [string, { name: string }];
+    const [format, data] = loaded![0]!;
     expect(format).toBe("orbatmapper");
     expect(data.name).toBe("Pasted scenario");
   });

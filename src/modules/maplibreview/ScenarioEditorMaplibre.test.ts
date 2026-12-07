@@ -442,9 +442,12 @@ describe("ScenarioEditorMaplibre", () => {
       zoom: 3,
       rotation: 0.25,
     };
+    // The wrapper forgets its emitted events once unmounted, thus a listener records the last one.
+    const onMapViewChange = vi.fn();
     const wrapper = mount(ScenarioEditorMaplibre, {
       props: {
         initialMapView,
+        onMapViewChange,
       },
       global: {
         plugins: [createPinia()],
@@ -476,11 +479,11 @@ describe("ScenarioEditorMaplibre", () => {
     expect(wrapper.getComponent({ name: "MaplibreMap" }).props("initialView")).toEqual(
       initialMapView,
     );
-    expect(wrapper.emitted("map-view-change")).toBeUndefined();
+    expect(onMapViewChange).not.toHaveBeenCalled();
 
     wrapper.unmount();
 
-    expect(wrapper.emitted("map-view-change")).toEqual([
+    expect(onMapViewChange.mock.calls).toEqual([
       [{ center: [33, 44], zoom: 8, rotation: 0.75 }],
     ]);
   });

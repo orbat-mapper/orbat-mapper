@@ -48,10 +48,15 @@ describe("BufferedColorPicker", () => {
   });
 
   it("commits a still-open gesture when it is unmounted", async () => {
-    const { wrapper, picker } = mountPicker();
+    // The wrapper forgets its emitted events once unmounted, thus a listener records this one.
+    const onUpdate = vi.fn();
+    const wrapper = mount(BufferedColorPicker, {
+      props: { modelValue: "#00ff00", "onUpdate:modelValue": onUpdate },
+    });
+    const picker = wrapper.findComponent({ name: "PopoverColorPicker" });
     await picker.vm.$emit("update:modelValue", "#123456");
     wrapper.unmount();
-    expect(wrapper.emitted("update:modelValue")).toEqual([["#123456"]]);
+    expect(onUpdate.mock.calls).toEqual([["#123456"]]);
   });
 
   it("follows the model when it changes underneath", async () => {

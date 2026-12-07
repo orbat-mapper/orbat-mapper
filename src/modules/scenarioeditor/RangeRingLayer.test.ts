@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { mount } from "@vue/test-utils";
+import { flushPromises, mount } from "@vue/test-utils";
 import { createPinia } from "pinia";
 import { nextTick, reactive } from "vue";
 import RangeRingLayer from "@/modules/scenarioeditor/RangeRingLayer.vue";
@@ -90,6 +90,7 @@ describe("RangeRingLayer", () => {
     const { wrapper, button, unitActions } = mountLayer();
     expect(document.body.textContent).not.toContain("Set range ring style");
     await button("Change group style")[0].trigger("click");
+    await flushPromises();
     expect(document.body.textContent).toContain("Set range ring style");
     const input = document.body.querySelector<HTMLInputElement>("#group-name")!;
     expect(input.value).toBe("Artillery");

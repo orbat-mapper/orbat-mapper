@@ -159,7 +159,7 @@ describe("ControlMeasureFlows", () => {
 
       expect(wrapper.emitted("patch")).toHaveLength(1);
       const { flows } = wrapper.emitted("patch")![0]![0] as {
-        flows: { arrowheadScale?: number }[];
+        flows: readonly { arrowheadScale?: number }[];
       };
       expect(flows.map((flow) => flow.arrowheadScale)).toEqual([undefined, 3, 3]);
     });
@@ -195,7 +195,7 @@ describe("ControlMeasureFlows", () => {
 
       expect(wrapper.emitted("update:trunkLabel")).toBeUndefined();
       const { flows } = wrapper.emitted("patch")![0]![0] as {
-        flows: { designation?: string }[];
+        flows: readonly { designation?: string }[];
       };
       expect(flows.map((flow) => flow.designation)).toEqual([undefined, "2/C", "1/B"]);
     });
@@ -219,7 +219,7 @@ describe("ControlMeasureFlows", () => {
       const wrapper = mountSeveral(1, [1, 2]);
       await wrapper.find("[data-test=flow-reset-head-size]").trigger("click");
       const { flows } = wrapper.emitted("patch")![0]![0] as {
-        flows: { arrowheadScale?: number }[];
+        flows: readonly { arrowheadScale?: number }[];
       };
       expect(flows[2]!.arrowheadScale).toBeUndefined();
       // No flow outside the selection sizes its own head.
