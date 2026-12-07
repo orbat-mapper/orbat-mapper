@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## December 2026
 
+### Added
+
+- Added Unit halo to the View menu and the map context menu. It sets how unit symbols stand out from the base map: None, Hard outline (the white outline used until now, and still the default) or Soft glow. With Soft glow, the menu also offers its color, blur, spread, opacity, edge, text halo and text halo opacity, and a reset to the defaults. The choices belong to this device, and image exports include the glow.
+
 ### Fixed
 
 - Fixed importing force structures from DATE World (ODIN), whose new spreadsheet export no longer imported. Export the force structure with IOA Data Only and import the JSON file it downloads. Spreadsheets in the earlier DRAGON format still import.
