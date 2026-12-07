@@ -38,7 +38,9 @@ export function inlineMaplibreWorkerInBundle(bundle: GeneratedBundle): void {
       for (const quote of ['"', "'", "`"]) {
         const literal = `${quote}${url}${quote}`;
         if (!output.code.includes(literal)) continue;
-        output.code = output.code.replaceAll(literal, dataUrlExpression);
+        // A function, not a string: the worker code may contain "$`" or "$'", which a replacement
+        // string would expand into the text around the match.
+        output.code = output.code.replaceAll(literal, () => dataUrlExpression);
         replacements++;
       }
     }
