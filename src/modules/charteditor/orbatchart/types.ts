@@ -76,11 +76,26 @@ export interface BasicUnitNode {
   parent?: BasicUnitNode;
 }
 
+/** What the chart needs of a unit's symbol: a milsymbol symbol or a custom image. */
+export interface ChartSymbol {
+  getSize(): Size;
+  getAnchor(): Point;
+  getOctagonAnchor(): Point;
+  asSVG(): string;
+}
+
+/** A scenario's custom symbol, an image drawn in place of a unit's milsymbol symbol. */
+export interface ChartCustomSymbol {
+  /** Image source URI */
+  src: string;
+  name?: string;
+}
+
 export interface UnitNodeInfo extends BasicUnitNode {
   symbolBoxSize: Size;
   anchor: Point;
   octagonAnchor: Point;
-  symb: MilSymbol;
+  symb: ChartSymbol;
   x: number;
   y: number;
   parent?: UnitNodeInfo;
@@ -192,6 +207,8 @@ export interface OrbChartOptions
   onBranchClick: OnBranchClickCallback;
   connectorOffset: number;
   symbolGenerator: SymbolGenerator;
+  /** Custom symbols by symbol ID, for units whose symbol code names one. */
+  customSymbols: Record<string, ChartCustomSymbol>;
   orientation: ChartOrientation;
   unitLevelDistance: UnitLevelDistance;
   lastLevelLayout: LevelLayout;

@@ -27,6 +27,7 @@ export interface PreparedOrbatChartExport {
 type ViewBox = { x: number; y: number; width: number; height: number };
 
 const SVG_NS = "http://www.w3.org/2000/svg";
+const XLINK_NS = "http://www.w3.org/1999/xlink";
 const MAX_EXPORT_DIMENSION = 16_384;
 const MAX_EXPORT_PIXELS = 64_000_000;
 const DEFAULT_CONTENT_PADDING = 24;
@@ -164,7 +165,8 @@ function cloneForExport(
       "sans-serif",
   );
   if (clone.querySelector("[href], [xlink\\:href]")) {
-    clone.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
+    // A namespace declaration, so the serializer writes xlink:href, not ns1:href.
+    clone.setAttributeNS("http://www.w3.org/2000/xmlns/", "xmlns:xlink", XLINK_NS);
   }
   clone.setAttribute(
     "viewBox",
@@ -192,6 +194,56 @@ function cloneForExport(
   addBackground(clone, viewBox, options.backgroundColor ?? null);
   addMetadata(clone, options, viewBox);
   return clone;
+}
+
+function blobToDataUri(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function fetchAsDataUri(url: string): Promise<string | null> {
+  try {
+    const response = await fetch(url);
+    if (!response.ok) return null;
+    return await blobToDataUri(await response.blob());
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Embeds the images a chart links to, such as custom symbols given by URL, as data
+ * URIs. An SVG drawn as an image fetches nothing, so the PNG would lose them, and an
+ * SVG file that links to them would lose them offline or when the URL goes away.
+ * Each URL is fetched once. An image that cannot be fetched keeps its URL.
+ */
+async function embedLinkedImages(svg: SVGSVGElement) {
+  const dataUris = new Map<string, Promise<string | null>>();
+  await Promise.all(
+    Array.from(svg.querySelectorAll("image[href]"), async (image) => {
+      const href = image.getAttribute("href")!;
+      if (href.startsWith("data:")) return;
+      const url = new URL(href, document.baseURI).href;
+      let dataUri = dataUris.get(url);
+      if (!dataUri) {
+        dataUri = fetchAsDataUri(url);
+        dataUris.set(url, dataUri);
+      }
+      const embedded = await dataUri;
+      if (embedded) image.setAttribute("href", embedded);
+    }),
+  );
+}
+
+/** Repeats each link as `xlink:href`, for SVG 1.1 editors that know no other. */
+function addXlinkHrefs(svg: SVGSVGElement) {
+  svg.querySelectorAll("[href]").forEach((element) => {
+    element.setAttributeNS(XLINK_NS, "xlink:href", element.getAttribute("href")!);
+  });
 }
 
 function serializeSvg(svg: SVGSVGElement) {
@@ -263,18 +315,20 @@ export function prepareOrbatChartExport(
   }
   // Cloning and serializing is deferred to render() so callers can cheaply measure an
   // export — the dialog re-measures on every option change.
-  const serialize = () =>
-    serializeSvg(cloneForExport(source, options, viewBox, width, height));
+  const serialize = async () => {
+    const clone = cloneForExport(source, options, viewBox, width, height);
+    await embedLinkedImages(clone);
+    addXlinkHrefs(clone);
+    return serializeSvg(clone);
+  };
   return {
     width,
     height,
     estimatedMemoryBytes:
       options.format === "png" ? width * height * ESTIMATED_RASTER_BYTES_PER_PIXEL : 0,
-    render: () =>
+    render: async () =>
       options.format === "svg"
-        ? Promise.resolve(
-            new Blob([serialize()], { type: "image/svg+xml;charset=utf-8" }),
-          )
-        : renderPng(serialize(), width, height),
+        ? new Blob([await serialize()], { type: "image/svg+xml;charset=utf-8" })
+        : renderPng(await serialize(), width, height),
   };
 }

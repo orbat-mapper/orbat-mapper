@@ -173,6 +173,7 @@ const menuItems = computed<MenuItemData<() => void>[]>(() => [
         :width="width"
         :height="height"
         :symbol-generator="symbolGenerator"
+        :custom-symbols="state.customSymbolMap"
         :chart-id="chartId"
         :options="options.$state"
         :specific-options="specificOptions.$state"

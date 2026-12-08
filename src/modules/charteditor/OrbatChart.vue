@@ -7,6 +7,7 @@ import {
 } from "@heroicons/vue/20/solid";
 import { OrbatChart } from "./orbatchart";
 import type {
+  ChartCustomSymbol,
   PartialOrbChartOptions,
   SpecificOptions,
   SymbolGenerator,
@@ -26,6 +27,7 @@ interface Props {
   width?: number;
   height?: number;
   symbolGenerator?: SymbolGenerator;
+  customSymbols?: Record<string, ChartCustomSymbol>;
   chartId?: string;
   enablePanZoom?: boolean;
   hideToolbar?: boolean;
@@ -76,6 +78,7 @@ watchEffect(() => {
     {
       ...props.options,
       symbolGenerator: props.symbolGenerator,
+      customSymbols: props.customSymbols,
       debug: props.debug,
       onClick,
       onLevelClick,

@@ -98,6 +98,50 @@ describe("prepareOrbatChartExport", () => {
     expect(text).not.toContain("data-export-background");
   });
 
+  it("embeds linked images as data URIs, with SVG 1.1 links", async () => {
+    const source = createChartSvg();
+    source.querySelector(".o-unit")!.insertAdjacentHTML(
+      "beforeend",
+      `<image href="https://example.com/a.png" />
+       <image href="https://example.com/a.png" />
+       <image href="data:image/png;base64,AAAA" />
+       <use href="#symbol" />`,
+    );
+    const fetchMock = vi.fn(async () => ({
+      ok: true,
+      blob: async () => new Blob(["png"], { type: "image/png" }),
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const prepared = prepareOrbatChartExport(source, { format: "svg", bounds: "page" });
+    const text = await textOf(await prepared.render());
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledWith("https://example.com/a.png");
+    expect(text).not.toContain("https://example.com/a.png");
+    expect(text.match(/ href="data:image\/png;base64,cG5n"/g)).toHaveLength(2);
+    expect(text.match(/xlink:href="data:image\/png;base64,cG5n"/g)).toHaveLength(2);
+    expect(text).toContain('xlink:href="data:image/png;base64,AAAA"');
+    expect(text).toContain('xlink:href="#symbol"');
+    expect(source.outerHTML).toContain("https://example.com/a.png");
+  });
+
+  it("keeps an image's URL when it cannot be fetched", async () => {
+    const source = createChartSvg();
+    source
+      .querySelector(".o-unit")!
+      .insertAdjacentHTML("beforeend", `<image href="https://example.com/b.png" />`);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({ ok: false })),
+    );
+
+    const prepared = prepareOrbatChartExport(source, { format: "svg", bounds: "page" });
+    const text = await textOf(await prepared.render());
+
+    expect(text).toContain(' href="https://example.com/b.png"');
+  });
+
   it("reports scaled PNG dimensions and working memory before rendering", () => {
     const prepared = prepareOrbatChartExport(createChartSvg(), {
       format: "png",

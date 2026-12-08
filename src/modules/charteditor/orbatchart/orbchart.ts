@@ -39,6 +39,7 @@ import {
 } from "./svgRender";
 import Panzoom, { type PanzoomObject } from "@panzoom/panzoom";
 import { layoutHorizontalTree, type HorizontalTreeItem } from "./horizontalTreeLayout";
+import { createCustomSymbolDefs, findCustomSymbolId } from "./customSymbol";
 
 const HORIZONTAL_MARGIN = 20;
 const MINIMUM_HORIZONTAL_GAP = 16;
@@ -240,6 +241,7 @@ class OrbatChart {
     if (elementId) svg.attr("id", elementId);
 
     svg.append("style").text(createChartStyle(this.options));
+    this._addCustomSymbolDefs(svg);
     svg.attr("width", "100%");
     svg.attr("height", "100%");
     if (this.options.debug) {
@@ -261,6 +263,19 @@ class OrbatChart {
       groupElement: (<unknown>this.wrapperGroup) as GElementSelection,
       levels: [],
     };
+  }
+
+  private _addCustomSymbolDefs(svg: SVGElementSelection) {
+    const { customSymbols } = this.options;
+    if (!customSymbols || !this.rootNode) return;
+    const symbolIds = new Set<string>();
+    walkTree(this.rootNode, (unit) => {
+      const symbolId = findCustomSymbolId(unit.sidc, customSymbols);
+      if (symbolId) symbolIds.add(symbolId);
+    });
+    if (symbolIds.size) {
+      svg.append("defs").html(createCustomSymbolDefs(symbolIds, customSymbols));
+    }
   }
 
   private _computeOrbatInfo(rootNode: ChartUnit) {
