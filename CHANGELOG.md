@@ -14,6 +14,8 @@ All notable changes to this project will be documented in this file.
 - Fixed DATE World (ODIN) JSON imports of larger force structures putting every unit at the same level. Units now import under their parent formations.
 - Fixed the labels above and below lines and arrows sliding while the map zooms and then jumping into place. They now stay the same distance from the line at every zoom.
 - Fixed holding an arrow key or +/- to move the map pausing briefly after the first step. The map now moves smoothly from the moment the key is pressed, and keys held together combine, so → and ↑ pan diagonally and → and + pan and zoom at once.
+- Fixed the Soft glow unit halo leaving custom unit symbols without a glow.
+- Fixed custom unit symbols showing as a broken symbol in ORBAT charts. Charts now show the custom symbol's image, and exported SVG and PNG charts include it, also when the image is given by URL.
 
 ## November 2026
 
