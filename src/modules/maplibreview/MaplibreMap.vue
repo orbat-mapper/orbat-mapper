@@ -67,7 +67,7 @@ const mapContainerElement = useTemplateRef("mapContainerElement");
 const formattedLocation = ref("");
 let mlMap: MlMap;
 const mapRef = shallowRef<MlMap>();
-useMapTerrain(mapRef);
+useMapTerrain(mapRef, () => props.basemapId);
 useAtlasBasemapOptions(mapRef);
 const terrainSettings = useTerrainStore();
 const elevation = ref<number | null>(null);

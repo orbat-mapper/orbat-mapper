@@ -7,6 +7,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { menuControlKeys } from "@/components/menuControlKeys";
 import { useTerrainStore } from "@/stores/terrainStore";
 import LabelledSlider from "./LabelledSlider.vue";
+import { HILLSHADE_COLORS } from "./hillshadeSettings";
 
 const SLIDERS = [
   {
@@ -26,12 +27,6 @@ const SLIDERS = [
     description: "0° north · 90° east · 180° south · 270° west",
   },
 ] as const;
-const COLORS = [
-  { key: "shadowColor", label: "Shadow color" },
-  { key: "highlightColor", label: "Highlight color" },
-  { key: "accentColor", label: "Accent color" },
-] as const;
-
 const settings = useTerrainStore();
 const id = useId();
 const panel = useTemplateRef<HTMLElement>("panel");
@@ -55,7 +50,8 @@ const keepControlKeys = menuControlKeys();
           {{ slider.display(settings.hillshadeSettings[slider.key]) }}</FieldLabel
         >
         <LabelledSlider
-          v-model="settings.hillshadeSettings[slider.key]"
+          :model-value="settings.hillshadeSettings[slider.key]"
+          @update:model-value="settings.setHillshadeSettings({ [slider.key]: $event })"
           :labelledby="`${id}-${slider.key}`"
           :min="0"
           :max="slider.max"
@@ -75,7 +71,7 @@ const keepControlKeys = menuControlKeys();
           @update:model-value="
             (value) => {
               if (value === 'map' || value === 'viewport')
-                settings.hillshadeSettings.anchor = value;
+                settings.setHillshadeSettings({ anchor: value });
             }
           "
         >
@@ -83,18 +79,48 @@ const keepControlKeys = menuControlKeys();
           <ToggleGroupItem value="viewport">Viewport</ToggleGroupItem>
         </ToggleGroup>
       </Field>
-      <Field v-for="color in COLORS" :key="color.key" orientation="horizontal">
-        <FieldLabel :for="`${id}-${color.key}`">{{ color.label }}</FieldLabel>
-        <Input
-          :id="`${id}-${color.key}`"
-          v-model="settings.hillshadeSettings[color.key]"
-          type="color"
-          class="w-16"
-        />
+      <template v-for="color in HILLSHADE_COLORS" :key="color.colorKey">
+        <Field orientation="horizontal">
+          <FieldLabel :for="`${id}-${color.colorKey}`"
+            >{{ color.label }} color</FieldLabel
+          >
+          <Input
+            :id="`${id}-${color.colorKey}`"
+            :model-value="settings.hillshadeSettings[color.colorKey]"
+            type="color"
+            class="w-16"
+            @update:model-value="
+              settings.setHillshadeSettings({ [color.colorKey]: String($event) })
+            "
+          />
+        </Field>
+        <Field>
+          <FieldLabel :id="`${id}-${color.opacityKey}`"
+            >{{ color.label }} opacity:
+            {{
+              Math.round(settings.hillshadeSettings[color.opacityKey] * 100)
+            }}%</FieldLabel
+          >
+          <LabelledSlider
+            :model-value="settings.hillshadeSettings[color.opacityKey]"
+            :labelledby="`${id}-${color.opacityKey}`"
+            :min="0"
+            :max="1"
+            :step="0.01"
+            @update:model-value="
+              settings.setHillshadeSettings({ [color.opacityKey]: $event })
+            "
+          />
+        </Field>
+      </template>
+      <Field>
+        <FieldDescription v-if="settings.hillshadeLook === 'basemap'"
+          >Following the basemap's look</FieldDescription
+        >
+        <Button variant="outline" size="sm" @click="settings.followBasemapHillshade"
+          >Use basemap look</Button
+        >
       </Field>
-      <Button variant="outline" size="sm" @click="settings.resetHillshade"
-        >Reset hillshade</Button
-      >
     </FieldGroup>
   </div>
 </template>

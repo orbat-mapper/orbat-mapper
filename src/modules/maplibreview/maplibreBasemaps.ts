@@ -3,6 +3,8 @@ import { layers as protomapsLayers, namedFlavor } from "@protomaps/basemaps";
 import { DEFAULT_MAPLIBRE_BASEMAP_ID } from "@/config/constants";
 import {
   DEFAULT_BASEMAP_FLAVOR,
+  PHOSPHOR_FLAVOR_PALETTES,
+  rasterBasemapLayerId,
   type BasemapFlavor,
   PROTOMAPS_FLAVORS,
   type ProtomapsFlavor,
@@ -62,7 +64,7 @@ function createRasterStyle(layer: MlRasterLayerConfig): StyleSpecification {
     },
     layers: [
       {
-        id: `${layer.name}-raster`,
+        id: rasterBasemapLayerId(layer.name),
         type: "raster",
         source: layer.name,
         paint: {
@@ -120,7 +122,7 @@ function createPmtilesRasterStyle(layer: MlPmtilesLayerConfig): StyleSpecificati
     },
     layers: [
       {
-        id: `${layer.name}-raster`,
+        id: rasterBasemapLayerId(layer.name),
         type: "raster",
         source: layer.name,
         paint: { "raster-opacity": layer.opacity ?? 1 },
@@ -153,8 +155,8 @@ const FLAVOR_STYLES: Record<BasemapFlavor, FlavorStyle> = {
     ProtomapsFlavor,
     FlavorStyle
   >),
-  phosphor: phosphorStyle("green"),
-  "phosphor-amber": phosphorStyle("amber"),
+  phosphor: phosphorStyle(PHOSPHOR_FLAVOR_PALETTES.phosphor),
+  "phosphor-amber": phosphorStyle(PHOSPHOR_FLAVOR_PALETTES["phosphor-amber"]),
 };
 
 /**

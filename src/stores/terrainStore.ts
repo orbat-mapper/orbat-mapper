@@ -10,7 +10,11 @@ import {
   TERRAIN_EXAGGERATION_MAX,
   type TerrainDisplay,
 } from "@/modules/maplibreview/mapTerrain";
-import type { HillshadeSettings } from "@/modules/maplibreview/hillshadeSettings";
+import {
+  DEFAULT_HILLSHADE_SETTINGS,
+  type HillshadeSettings,
+} from "@/modules/maplibreview/hillshadeSettings";
+import { isShallowEqual } from "@/utils/objects";
 import { isOnlineElevationAvailable } from "@/utils/runtimeEnvironment";
 import type { ConfigElevation } from "@/geo/mapConfig";
 import { elevationTilesSource, type ElevationTiles } from "@/geo/elevationTiles";
@@ -79,6 +83,29 @@ export type ConfigElevationState =
 export type ElevationOrigin =
   "archive" | "config" | "config-loading" | "config-failed" | "online" | "none";
 
+/** Hillshade drawn as the basemap suggests, or with the user's own settings. */
+export type HillshadeLook = "basemap" | HillshadeSettings;
+
+const LEGACY_HILLSHADE_SETTINGS_KEY = "hillshadeSettings";
+
+/**
+ * The look to start from when none is stored: settings tuned before the basemap could suggest one,
+ * else the basemap's.
+ */
+function legacyHillshadeLook(): HillshadeLook {
+  try {
+    const raw = localStorage.getItem(LEGACY_HILLSHADE_SETTINGS_KEY);
+    if (!raw) return "basemap";
+    const stored = {
+      ...DEFAULT_HILLSHADE_SETTINGS,
+      ...JSON.parse(raw),
+    } as HillshadeSettings;
+    return isShallowEqual(stored, DEFAULT_HILLSHADE_SETTINGS) ? "basemap" : stored;
+  } catch {
+    return "basemap";
+  }
+}
+
 /** Display preferences remembered between visits; never scenario content. */
 export const useTerrainStore = defineStore("terrain", () => {
   const terrainEnabled = useLocalStorage(
@@ -95,10 +122,23 @@ export const useTerrainStore = defineStore("terrain", () => {
   );
   // A stored value may predate the current bounds.
   exaggeration.value = clampExaggeration(exaggeration.value);
-  const hillshadeSettings = useLocalStorage<HillshadeSettings>(
-    "hillshadeSettings",
-    { ...DEFAULT_TERRAIN_DISPLAY.hillshadeSettings },
-    { serializer: StorageSerializers.object, mergeDefaults: true },
+  const hillshadeLook = useLocalStorage<HillshadeLook>(
+    "hillshadeLook",
+    legacyHillshadeLook(),
+    {
+      serializer: StorageSerializers.object,
+    },
+  );
+  /** The hillshade look the basemap on the map suggests, set by the map. */
+  const basemapHillshade = shallowRef<HillshadeSettings>({
+    ...DEFAULT_HILLSHADE_SETTINGS,
+  });
+  /** The hillshade on screen: the basemap's look while following it. A stored look missing a
+   *  setting, such as one saved by a later build, takes the default for it. */
+  const hillshadeSettings = computed<HillshadeSettings>(() =>
+    hillshadeLook.value === "basemap"
+      ? basemapHillshade.value
+      : { ...DEFAULT_HILLSHADE_SETTINGS, ...hillshadeLook.value },
   );
   const elevationArchive = useLocalStorage<RememberedElevationArchive | null>(
     "elevationArchive",
@@ -149,8 +189,18 @@ export const useTerrainStore = defineStore("terrain", () => {
     exaggeration.value = clampExaggeration(value);
   }
 
-  function resetHillshade() {
-    hillshadeSettings.value = { ...DEFAULT_TERRAIN_DISPLAY.hillshadeSettings };
+  /** Make the look the user's own, starting from what is on screen. */
+  function setHillshadeSettings(patch: Partial<HillshadeSettings>) {
+    hillshadeLook.value = { ...hillshadeSettings.value, ...patch };
+  }
+
+  /** Follow the basemap's suggested look again. */
+  function followBasemapHillshade() {
+    hillshadeLook.value = "basemap";
+  }
+
+  function setBasemapHillshade(look: HillshadeSettings) {
+    basemapHillshade.value = look;
   }
 
   function setArchiveSource(
@@ -250,6 +300,7 @@ export const useTerrainStore = defineStore("terrain", () => {
     hillshadeEnabled,
     exaggeration,
     hillshadeSettings,
+    hillshadeLook,
     terrainError,
     hillshadeError,
     elevationUnavailable,
@@ -270,6 +321,8 @@ export const useTerrainStore = defineStore("terrain", () => {
     clearArchive,
     beginArchiveSelection,
     setExaggeration,
-    resetHillshade,
+    setHillshadeSettings,
+    followBasemapHillshade,
+    setBasemapHillshade,
   };
 });
