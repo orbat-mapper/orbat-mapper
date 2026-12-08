@@ -39,7 +39,7 @@
     "@orbat-mapper/convert-symbology": "^2.0.0",
     "@orbat-mapper/point-symbols": "0.3.6",
     "@orbat-mapper/tactical-draw": "0.40.1",
-    "@orbat-mapper/tactical-draw-adapter-maplibre": "0.18.4",
+    "@orbat-mapper/tactical-draw-adapter-maplibre": "0.18.7",
     "@panzoom/panzoom": "^4.6.2",
     "@popperjs/core": "^2.11.8",
     "@protomaps/basemaps": "^5.7.2",

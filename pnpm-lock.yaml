@@ -56,8 +56,8 @@ importers:
         specifier: 0.40.1
         version: 0.40.1(vitest@4.1.12(@types/node@25.9.12)(jsdom@27.4.0)(vite@8.4.1(@types/node@25.9.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0)))
       '@orbat-mapper/tactical-draw-adapter-maplibre':
-        specifier: 0.18.4
-        version: 0.18.4(maplibre-gl@6.21.0(immer@11.2.14))(vitest@4.1.12(@types/node@25.9.12)(jsdom@27.4.0)(vite@8.4.1(@types/node@25.9.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0)))
+        specifier: 0.18.7
+        version: 0.18.7(maplibre-gl@6.21.0(immer@11.2.14))(vitest@4.1.12(@types/node@25.9.12)(jsdom@27.4.0)(vite@8.4.1(@types/node@25.9.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0)))
       '@panzoom/panzoom':
         specifier: ^4.6.2
         version: 4.6.2
@@ -1157,8 +1157,8 @@ packages:
     peerDependencies:
       milsymbol: '>=3.0.4 <4.0.0'
 
-  '@orbat-mapper/tactical-draw-adapter-maplibre@0.18.4':
-    resolution: {integrity: sha512-RsMHapDbsjoRycEuMQRrQS7qJesgV5Zy2PJxMUF94P6D1riUe3TmrpGHC/rprU3mlmYo2ZnwXIxjHAbkyrrrng==}
+  '@orbat-mapper/tactical-draw-adapter-maplibre@0.18.7':
+    resolution: {integrity: sha512-dSgetsW8kAOEPjgCWlXvJHa8aiEi/ZYoRMa4K35mIa24IrOzXYKnBdtwyCet1x++fOzMxFjXuJU66kkT2Po99Q==}
     peerDependencies:
       maplibre-gl: '>=5.8.0 <7.0.0'
 
@@ -5220,7 +5220,7 @@ snapshots:
     transitivePeerDependencies:
       - vitest
 
-  '@orbat-mapper/tactical-draw-adapter-maplibre@0.18.4(maplibre-gl@6.21.0(immer@11.2.14))(vitest@4.1.12(@types/node@25.9.12)(jsdom@27.4.0)(vite@8.4.1(@types/node@25.9.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0)))':
+  '@orbat-mapper/tactical-draw-adapter-maplibre@0.18.7(maplibre-gl@6.21.0(immer@11.2.14))(vitest@4.1.12(@types/node@25.9.12)(jsdom@27.4.0)(vite@8.4.1(@types/node@25.9.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0)))':
     dependencies:
       '@orbat-mapper/control-measures': 0.47.1
       '@orbat-mapper/tactical-draw': 0.40.1(vitest@4.1.12(@types/node@25.9.12)(jsdom@27.4.0)(vite@8.4.1(@types/node@25.9.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0)))
