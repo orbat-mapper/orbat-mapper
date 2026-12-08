@@ -38,7 +38,7 @@ describe("terrain menu controls", () => {
     wrapper.unmount();
   });
 
-  it("edits and resets hillshade settings", async () => {
+  it("edits hillshade settings and follows the basemap again", async () => {
     const wrapper = mount(HillshadeSettingsControl);
     const settings = useTerrainStore();
     await wrapper.findAll('[role="slider"]')[0].trigger("keydown", { key: "ArrowRight" });
@@ -50,17 +50,25 @@ describe("terrain menu controls", () => {
       .find((button) => button.text() === "Viewport")!
       .trigger("click");
     expect(settings.hillshadeSettings.anchor).toBe("viewport");
+    // Strength, direction, then an opacity after each colour: shadow opacity is the third.
+    await wrapper.findAll('[role="slider"]')[2].trigger("keydown", { key: "ArrowLeft" });
+    expect(settings.hillshadeSettings.shadowOpacity).toBeCloseTo(0.99);
+    expect(settings.hillshadeLook).not.toBe("basemap");
     await wrapper
       .findAll("button")
-      .find((button) => button.text() === "Reset hillshade")!
+      .find((button) => button.text() === "Use basemap look")!
       .trigger("click");
+    expect(settings.hillshadeLook).toBe("basemap");
     expect(settings.hillshadeSettings).toEqual({
       strength: 0.5,
       direction: 315,
       anchor: "map",
       shadowColor: "#000000",
+      shadowOpacity: 1,
       highlightColor: "#ffffff",
+      highlightOpacity: 1,
       accentColor: "#000000",
+      accentOpacity: 1,
     });
     wrapper.unmount();
   });

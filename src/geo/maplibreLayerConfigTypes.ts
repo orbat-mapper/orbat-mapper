@@ -2,6 +2,7 @@
  * Types for MapLibre basemap and elevation configuration loaded from /config/maplibreConfig.json.
  */
 import type { StyleSpecification } from "maplibre-gl";
+import type { PhosphorPaletteName } from "@/geo/phosphorBasemap/palette";
 
 interface BaseMlLayerConfig {
   /** Unique identifier. Used as the basemap id in the UI and as the MapLibre source id. */
@@ -84,6 +85,25 @@ export const BASEMAP_FLAVOR_LABELS: Record<BasemapFlavor, string> = {
 };
 
 export const DEFAULT_BASEMAP_FLAVOR: BasemapFlavor = "light";
+
+/** The Phosphor palette each Phosphor flavour draws with. */
+export const PHOSPHOR_FLAVOR_PALETTES = {
+  phosphor: "green",
+  "phosphor-amber": "amber",
+} as const satisfies Partial<Record<BasemapFlavor, PhosphorPaletteName>>;
+
+export function phosphorFlavorPalette(
+  flavor: BasemapFlavor,
+): PhosphorPaletteName | undefined {
+  return (
+    PHOSPHOR_FLAVOR_PALETTES as Partial<Record<BasemapFlavor, PhosphorPaletteName>>
+  )[flavor];
+}
+
+/** The id of the one layer a raster basemap's style draws. */
+export function rasterBasemapLayerId(name: string): string {
+  return `${name}-raster`;
+}
 
 export function isBasemapFlavor(value: unknown): value is BasemapFlavor {
   return BASEMAP_FLAVORS.includes(value as BasemapFlavor);

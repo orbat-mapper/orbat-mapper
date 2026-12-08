@@ -1,20 +1,46 @@
-import { watch, type ShallowRef } from "vue";
+import { computed, toValue, watch, type MaybeRefOrGetter, type ShallowRef } from "vue";
 import type { Map as MlMap } from "maplibre-gl";
 import { useTerrainStore } from "@/stores/terrainStore";
+import { useMaplibreLayersStore } from "@/stores/maplibreLayersStore";
 import {
   HILLSHADE_LAYER_ID,
   HILLSHADE_SOURCE_ID,
   TERRAIN_SOURCE_ID,
   syncHillshadeOrder,
   syncMapTerrain,
-  underlayAnchor,
+  type TerrainDisplay,
 } from "./mapTerrain";
+import {
+  hillshadePalette,
+  hillshadePlacement,
+  suggestedHillshadeSettings,
+} from "./basemapHillshade";
 import { installTerrainQueryCache } from "./terrainQueryCache";
 import { installTerrainRttFilter } from "./terrainRttFilter";
 
 /** The map owns listeners and sources; opening/closing Labs only edits preferences. */
-export function useMapTerrain(mapRef: ShallowRef<MlMap | undefined>) {
+export function useMapTerrain(
+  mapRef: ShallowRef<MlMap | undefined>,
+  basemapId: MaybeRefOrGetter<string>,
+) {
   const settings = useTerrainStore();
+  const layers = useMaplibreLayersStore();
+  const basemap = computed(() => layers.getLayer(toValue(basemapId)));
+  // A primitive, so a layer list change that keeps the palette rebuilds nothing downstream.
+  const palette = computed(() => hillshadePalette(basemap.value));
+  watch(
+    palette,
+    (value) => settings.setBasemapHillshade(suggestedHillshadeSettings(value)),
+    {
+      immediate: true,
+      flush: "sync",
+    },
+  );
+  const placement = computed(() => hillshadePlacement(basemap.value));
+  const display = computed<TerrainDisplay>(() => ({
+    ...settings.display,
+    hillshadePlacement: placement.value,
+  }));
   watch(
     mapRef,
     (map, _, onCleanup) => {
@@ -25,10 +51,6 @@ export function useMapTerrain(mapRef: ShallowRef<MlMap | undefined>) {
       let lastSource = settings.elevationSource;
       const uninstallRttFilter = installTerrainRttFilter(map);
       const uninstallQueryCache = installTerrainQueryCache(map);
-
-      function beforeId() {
-        return underlayAnchor(map!, basemapIds);
-      }
       function sync() {
         // MapLibre considers errored tiles loaded. Retain failures until a source
         // is replaced (style load) or explicitly retried by toggling it off/on.
@@ -40,7 +62,7 @@ export function useMapTerrain(mapRef: ShallowRef<MlMap | undefined>) {
           settings.terrainError = false;
           settings.hillshadeError = false;
         }
-        if (ready) syncMapTerrain(map!, settings.display, beforeId());
+        if (ready) syncMapTerrain(map!, display.value, basemapIds);
       }
       function onStyleLoad() {
         basemapIds = new Set(map!.getLayersOrder());
@@ -53,7 +75,7 @@ export function useMapTerrain(mapRef: ShallowRef<MlMap | undefined>) {
         if (!ready || frame !== undefined || !map!.getLayer(HILLSHADE_LAYER_ID)) return;
         frame = requestAnimationFrame(() => {
           frame = undefined;
-          if (ready) syncHillshadeOrder(map!, beforeId());
+          if (ready) syncHillshadeOrder(map!, basemapIds, placement.value);
         });
       }
       function onStyleLoading() {
@@ -69,7 +91,8 @@ export function useMapTerrain(mapRef: ShallowRef<MlMap | undefined>) {
       map.on("styledata", onStyleData);
       map.on("error", onError);
       if (map.isStyleLoaded()) onStyleLoad();
-      const stop = watch(() => settings.display, sync, { deep: true });
+      // `display` is a new object on every change, so watching it shallowly is enough.
+      const stop = watch(display, sync);
       onCleanup(() => {
         stop();
         uninstallRttFilter();
