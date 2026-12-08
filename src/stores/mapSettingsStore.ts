@@ -26,6 +26,7 @@ import {
   isSmallestPlace,
   type SmallestPlace,
 } from "@/geo/atlasStyle/places";
+import { DEFAULT_CUSTOM_ICON_SCALE } from "@/config/constants";
 
 export type MapProjection = "globe" | "mercator";
 
@@ -133,7 +134,7 @@ export const useMapSettingsStore = defineStore("mapSettings", {
       {},
       { serializer: StorageSerializers.object },
     ),
-    mapCustomIconScale: useLocalStorage("mapCustomIconScale", 1.7),
+    mapCustomIconScale: useLocalStorage("mapCustomIconScale", DEFAULT_CUSTOM_ICON_SCALE),
     mapUnitLabelBelow: useLocalStorage("mapUnitLabelBelow", false),
     // Renamed key, so users who never saw wrapping on the map start with it on.
     mapWrapUnitLabels: useLocalStorage("mapUnitLabelWrap", true),

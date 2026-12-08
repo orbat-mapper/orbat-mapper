@@ -149,3 +149,34 @@ describe("resolveToeFonts", () => {
     });
   });
 });
+
+describe("custom symbols", () => {
+  it("draws a unit's custom symbol image instead of its milsymbol symbol", () => {
+    const chart = new OrbatChart(
+      { id: "hq", name: "HQ", sidc: `custom1:${sidc}:abc` },
+      {
+        maxLevels: 1,
+        symbolSize: 20,
+        symbolGenerator: createSymbol,
+        customSymbols: { abc: { src: "tank.png", name: "Tank" } },
+      },
+    );
+    const svg = chart.toSVG(document.createElement("div"), { width: 400, height: 400 });
+    const use = svg.querySelector("g.o-unit use")!;
+    const image = svg.querySelector(`defs ${use.getAttribute("href")} image`)!;
+
+    expect(image.getAttribute("href")).toBe("tank.png");
+    expect(use.getAttribute("width")).toBe("34");
+  });
+
+  it("falls back to the symbol generator when the custom symbol is unknown", () => {
+    const chart = new OrbatChart(
+      { id: "hq", name: "HQ", sidc: `custom1:${sidc}:missing` },
+      { maxLevels: 1, symbolGenerator: createSymbol, customSymbols: {} },
+    );
+    const svg = chart.toSVG(document.createElement("div"), { width: 400, height: 400 });
+
+    expect(svg.querySelector("g.o-unit use")).toBeNull();
+    expect(svg.querySelector("defs")).toBeNull();
+  });
+});

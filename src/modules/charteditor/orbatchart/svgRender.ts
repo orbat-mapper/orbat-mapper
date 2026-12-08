@@ -18,6 +18,7 @@ import ms from "milsymbol";
 import { sortBy } from "@/utils";
 import { walkTree } from "@/modules/charteditor/orbatchart/utils";
 import { resolveToeFonts } from "./toeFonts";
+import { createCustomChartSymbol, findCustomSymbolId } from "./customSymbol";
 
 // Font sizes are in pt; SVG user units are px
 const PT_TO_PX = 4 / 3;
@@ -75,13 +76,13 @@ function convertBasicUnitNode2UnitNodeInfo(
     outlineColor: options.symbolOutlineColor,
     ...basicUnitNode.unit.symbolOptions,
   };
-  const symb = options.symbolGenerator
-    ? options.symbolGenerator(basicUnitNode.unit.sidc, symbolOptions)
-    : new ms.Symbol(
-        basicUnitNode.unit.sidc,
-        symbolOptions,
-        // {uniqueDesignation: node.shortName || node.name},
-      );
+  const { sidc } = basicUnitNode.unit;
+  const customSymbolId = findCustomSymbolId(sidc, options.customSymbols);
+  const symb = customSymbolId
+    ? createCustomChartSymbol(customSymbolId, symbolOptions.size)
+    : options.symbolGenerator
+      ? options.symbolGenerator(sidc, symbolOptions)
+      : new ms.Symbol(sidc, symbolOptions);
 
   const unitNodeInfo = basicUnitNode as UnitNodeInfo;
   unitNodeInfo.symbolBoxSize = symb.getSize();

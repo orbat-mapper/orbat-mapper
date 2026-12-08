@@ -10,7 +10,7 @@ import { useSelectedItems } from "@/stores/selectedStore.ts";
 import { hashObject, wordWrap } from "@/utils";
 import type { CustomSymbol, UnitSymbolOptions } from "@/types/scenarioModels.ts";
 import { getCustomSymbolId, getFullUnitSidc } from "@/symbology/helpers.ts";
-import { CUSTOM_SYMBOL_PREFIX } from "@/config/constants.ts";
+import { CUSTOM_SYMBOL_PREFIX, DEFAULT_CUSTOM_ICON_SCALE } from "@/config/constants.ts";
 import { useMapSettingsStore } from "@/stores/mapSettingsStore.ts";
 import {
   controlMeasuresToKml,
@@ -551,7 +551,7 @@ export function useKmlExport(scenario: TScenario) {
                     : 30) *
                   (Number.isFinite(mapSettings.mapCustomIconScale)
                     ? mapSettings.mapCustomIconScale
-                    : 1.7),
+                    : DEFAULT_CUSTOM_ICON_SCALE),
               });
               blob = rendered.blob;
               hotspotCache.set(
