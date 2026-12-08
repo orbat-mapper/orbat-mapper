@@ -1,4 +1,6 @@
+import { escape } from "es-toolkit";
 import { isValidHexColor } from "@/components/colors";
+import { customSymbolBox } from "@/symbology/helpers";
 import { toRgbaColor } from "@/utils/cssColor";
 
 /**
@@ -91,7 +93,7 @@ const TEXT_ELEMENT = /<text\b[^>]*>[\s\S]*?<\/text>/g;
 
 /** How far the glow reaches past the strokes that cast it, in px: the bloom,
  *  or the edge and its light blur (stdDeviation 1.5, about 4.5 px). */
-function glowReach({ blur, spread, edge }: SoftHaloSettings): number {
+export function softGlowReach({ blur, spread, edge }: SoftHaloSettings): number {
   return Math.ceil(Math.max(spread + blur * 3, edge > 0 ? edge + 4.5 : 0));
 }
 
@@ -114,7 +116,7 @@ export function softHaloOutlineOptions(settings: SoftHaloSettings) {
  *  milsymbol `size`, beyond the hard halo's own outline. */
 export function softHaloPadding(size: number, settings: SoftHaloSettings): number {
   const unitsPerPx = 100 / Math.max(size, 1);
-  return Math.max(0, Math.ceil(glowReach(settings) * unitsPerPx - HARD_HALO_WIDTH));
+  return Math.max(0, Math.ceil(softGlowReach(settings) * unitsPerPx - HARD_HALO_WIDTH));
 }
 
 /**
@@ -157,6 +159,41 @@ export function softGlowSvg(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">` +
     `${filter}<g filter="url(#${id})">${glowSource}</g></svg>`
   );
+}
+
+/** Where a custom symbol image of `size` CSS px goes in its glow: padded by the
+ *  glow's reach, and rounded up evenly so its anchor stays at the center. */
+export function customSymbolGlowLayout(
+  size: number,
+  anchor: readonly [number, number] | undefined,
+  settings: SoftHaloSettings,
+) {
+  const box = customSymbolBox(size, anchor, softGlowReach(settings));
+  const width = Math.ceil(box.width);
+  const height = Math.ceil(box.height);
+  return {
+    width,
+    height,
+    x: box.x + (width - box.width) / 2,
+    y: box.y + (height - box.height) / 2,
+  };
+}
+
+/**
+ * The glow alone of a custom symbol image of `size` CSS px, placed by
+ * `customSymbolGlowLayout()`. `href` must be a data URI: an SVG loaded as an image
+ * fetches nothing.
+ */
+export function customSymbolGlowSvg(
+  href: string,
+  size: number,
+  { width, height, x, y }: ReturnType<typeof customSymbolGlowLayout>,
+  settings: SoftHaloSettings,
+): string {
+  const image =
+    `<image href="${escape(href)}" x="${x}" y="${y}" ` +
+    `width="${size}" height="${size}" preserveAspectRatio="none"/>`;
+  return softGlowSvg(image, width, height, settings);
 }
 
 /** Rasterize an SVG of `width` × `height` CSS px at `pixelRatio`. */

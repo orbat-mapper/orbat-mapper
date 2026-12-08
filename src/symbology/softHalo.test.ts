@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import ms, { type Symbol as MilSymbol } from "milsymbol";
 import {
+  customSymbolGlowLayout,
+  customSymbolGlowSvg,
+  softGlowReach,
   softGlowSvg,
   HARD_HALO_WIDTH,
   normalizeSoftHaloSettings,
@@ -68,5 +71,40 @@ describe("soft unit halo", () => {
       normalizeSoftHaloSettings({ blur: 99, spread: "x", color: "red", opacity: -1 }),
     ).toEqual({ ...SOFT, blur: 30, opacity: 0 });
     expect(normalizeSoftHaloSettings({ color: "#ABCDEF" }).color).toBe("#abcdef");
+  });
+
+  it("places a custom symbol image in its glow with the anchor at the center", () => {
+    const reach = softGlowReach(SOFT);
+    const centered = customSymbolGlowLayout(40, [0.5, 0.5], SOFT);
+    expect(centered).toEqual({
+      width: 40 + 2 * reach,
+      height: 40 + 2 * reach,
+      x: reach,
+      y: reach,
+    });
+
+    // Anchored at the bottom center: the image sits above the center.
+    const bottom = customSymbolGlowLayout(40, [0.5, 1], SOFT);
+    expect(bottom).toEqual({
+      width: 40 + 2 * reach,
+      height: 80 + 2 * reach,
+      x: reach,
+      y: reach,
+    });
+
+    // A fractional size is rounded up evenly, so the anchor stays centered.
+    const odd = customSymbolGlowLayout(40.5, [0.5, 0.5], SOFT);
+    expect(odd.x + 40.5 / 2).toBeCloseTo(odd.width / 2);
+  });
+
+  it("escapes the custom symbol's data URI in the glow SVG", () => {
+    const layout = customSymbolGlowLayout(40, [0.5, 0.5], SOFT);
+    const svg = customSymbolGlowSvg(
+      'data:image/svg+xml,<svg a="1&2"/>',
+      40,
+      layout,
+      SOFT,
+    );
+    expect(svg).toContain('href="data:image/svg+xml,&lt;svg a=&quot;1&amp;2&quot;/&gt;"');
   });
 });

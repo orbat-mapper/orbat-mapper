@@ -71,6 +71,8 @@ import {
 } from "@/modules/maplibreview/symbolImageRegistry";
 import { getSpritePixelRatio } from "@/modules/maplibreview/spriteConfig";
 import {
+  customSymbolGlowLayout,
+  customSymbolGlowSvg,
   haloOutlineOptions,
   rasterizeSvg,
   softGlowSvg,
@@ -92,7 +94,7 @@ import { useSymbolSettingsStore } from "@/stores/settingsStore";
 import { useMaplibreDayNightTerminator } from "@/composables/maplibreDayNightTerminator";
 import { provideMapHoverContext, type HoverFeatureLike } from "@/geo/mapHover";
 import MapHoverFeatureTooltip from "@/components/MapHoverFeatureTooltip.vue";
-import { getCustomSymbolId } from "@/symbology/helpers";
+import { customSymbolBox, getCustomSymbolId } from "@/symbology/helpers";
 import { unitSymbolSize } from "@/symbology/echelonSize";
 import { SID_INDEX } from "@/symbology/sidc";
 import { registerMissingStyleImageResolver } from "@/modules/maplibreview/missingStyleImageResolver";
@@ -140,6 +142,8 @@ type CustomSymbolCacheEntry = {
   customSymbol: CustomSymbol;
   size: number;
   color?: string;
+  /** Set only on a soft halo's glow entry; the symbol image itself has no halo. */
+  halo?: Extract<UnitHalo, { style: "soft" }>;
 };
 
 type SymbolCacheEntry = MilSymbolCacheEntry | CustomSymbolCacheEntry;
@@ -514,15 +518,11 @@ function drawCustomSymbolCanvas(
 
   const isSelected = imageId.startsWith("sel-");
   const highlightPadding = isSelected ? Math.max(8, Math.ceil(size * 0.3)) : 0;
-  const anchor = customSymbol.anchor ?? [0.5, 0.5];
-  const anchorX = anchor[0] * size;
-  const anchorY = anchor[1] * size;
-  const halfW = Math.max(anchorX, size - anchorX);
-  const halfH = Math.max(anchorY, size - anchorY);
-  const paddedWidth = Math.ceil((2 * halfW + highlightPadding * 2) * pixelRatio);
-  const paddedHeight = Math.ceil((2 * halfH + highlightPadding * 2) * pixelRatio);
-  const drawX = Math.round((halfW - anchorX + highlightPadding) * pixelRatio);
-  const drawY = Math.round((halfH - anchorY + highlightPadding) * pixelRatio);
+  const box = customSymbolBox(size, customSymbol.anchor, highlightPadding);
+  const paddedWidth = Math.ceil(box.width * pixelRatio);
+  const paddedHeight = Math.ceil(box.height * pixelRatio);
+  const drawX = Math.round(box.x * pixelRatio);
+  const drawY = Math.round(box.y * pixelRatio);
   const drawSize = Math.round(size * pixelRatio);
 
   const canvas = document.createElement("canvas");
@@ -568,11 +568,19 @@ function drawCustomSymbolCanvas(
   return canvas;
 }
 
+function loadCustomSymbolImage(src: string): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const image = new Image();
+    image.crossOrigin = "anonymous";
+    image.onload = () => resolve(image);
+    image.onerror = () => resolve(null);
+    image.src = src;
+  });
+}
+
 function createCustomSymbolImage(imageId: string, entry: CustomSymbolCacheEntry) {
-  const image = new Image();
-  image.crossOrigin = "anonymous";
-  image.onload = () => {
-    if (mlMap.hasImage(imageId)) return;
+  void loadCustomSymbolImage(entry.customSymbol.src).then((image) => {
+    if (!image || mlMap.hasImage(imageId)) return;
     const pixelRatio = getSpritePixelRatio();
     const canvas = drawCustomSymbolCanvas(image, imageId, entry, pixelRatio);
     const ctx = canvas?.getContext("2d");
@@ -587,34 +595,26 @@ function createCustomSymbolImage(imageId: string, entry: CustomSymbolCacheEntry)
       mlMap.addImage(imageId, image);
       usedImageIds.add(imageId);
     }
-  };
-  image.onerror = () => {};
-  image.src = entry.customSymbol.src;
+  });
 }
 
 // Export variant: load and rasterize a custom symbol at an arbitrary pixel ratio,
 // resolving to the raw ImageData rather than adding it to the live map.
-function buildCustomSymbolImageData(
+async function buildCustomSymbolImageData(
   imageId: string,
   entry: CustomSymbolCacheEntry,
   pixelRatio: number,
 ): Promise<ImageData | null> {
-  return new Promise((resolve) => {
-    const image = new Image();
-    image.crossOrigin = "anonymous";
-    image.onload = () => {
-      const canvas = drawCustomSymbolCanvas(image, imageId, entry, pixelRatio);
-      const ctx = canvas?.getContext("2d");
-      if (!canvas || !ctx) return resolve(null);
-      try {
-        resolve(ctx.getImageData(0, 0, canvas.width, canvas.height));
-      } catch {
-        resolve(null);
-      }
-    };
-    image.onerror = () => resolve(null);
-    image.src = entry.customSymbol.src;
-  });
+  const image = await loadCustomSymbolImage(entry.customSymbol.src);
+  if (!image) return null;
+  const canvas = drawCustomSymbolCanvas(image, imageId, entry, pixelRatio);
+  const ctx = canvas?.getContext("2d");
+  if (!canvas || !ctx) return null;
+  try {
+    return ctx.getImageData(0, 0, canvas.width, canvas.height);
+  } catch {
+    return null;
+  }
 }
 
 function setupMapLayers() {
@@ -656,18 +656,55 @@ function getSymbolCode(imageId: string) {
   return imageId.replace(/^(sel-|glow-)/, "");
 }
 
+type SoftGlow = { width: number; height: number; svg: Promise<string | null> };
+
 // The soft halo's glow of a symbol, padded evenly on every side so it shares the
-// unpadded symbol's `iconOffset`. Null unless the symbol has a soft halo.
-function getSoftGlow(cachedSymbol: SymbolCacheEntry | undefined) {
-  if (cachedSymbol?.kind !== "milsymbol" || cachedSymbol.halo?.style !== "soft") {
-    return null;
-  }
+// unpadded symbol's `iconOffset`. Null unless the symbol has a soft halo. Its size is
+// known at once; a custom symbol's SVG waits for its image to load.
+function getSoftGlow(cachedSymbol: SymbolCacheEntry | undefined): SoftGlow | null {
+  if (cachedSymbol?.halo?.style !== "soft") return null;
   const { soft } = cachedSymbol.halo;
+  if (cachedSymbol.kind === "custom") {
+    const { customSymbol, size } = cachedSymbol;
+    const layout = customSymbolGlowLayout(size, customSymbol.anchor, soft);
+    const svg = getCustomSymbolDataUri(customSymbol.src).then(
+      (href) => href && customSymbolGlowSvg(href, size, layout, soft),
+    );
+    return { width: layout.width, height: layout.height, svg };
+  }
   const { sidc, options } = getMilSymbolArgs("", cachedSymbol);
   const padding = softHaloPadding(Number(options.size) || 100, soft);
   const symbol = symbolGenerator(sidc, { ...options, padding });
   const { width, height } = symbol.getSize();
-  return { svg: softGlowSvg(symbol.asSVG(), width, height, soft), width, height };
+  const svg = softGlowSvg(symbol.asSVG(), width, height, soft);
+  return { width, height, svg: Promise.resolve(svg) };
+}
+
+// An SVG rasterized from an image load fetches nothing, so a custom symbol's image
+// goes into the glow as a data URI. Null if it fails to load or taints the canvas.
+// Each image is fetched and encoded once, however many glows it casts.
+const customSymbolDataUris = new Map<string, Promise<string | null>>();
+
+function getCustomSymbolDataUri(src: string): Promise<string | null> {
+  if (src.startsWith("data:")) return Promise.resolve(src);
+  let dataUri = customSymbolDataUris.get(src);
+  if (!dataUri) {
+    dataUri = loadCustomSymbolImage(src).then((image) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = image?.naturalWidth || image?.width || 0;
+      canvas.height = image?.naturalHeight || image?.height || 0;
+      const ctx = canvas.getContext("2d");
+      if (!image || !ctx || !canvas.width || !canvas.height) return null;
+      ctx.drawImage(image, 0, 0);
+      try {
+        return canvas.toDataURL("image/png");
+      } catch {
+        return null;
+      }
+    });
+    customSymbolDataUris.set(src, dataUri);
+  }
+  return dataUri;
 }
 
 // A glow is a blur, which looks the same at a low resolution. Each tile copies its
@@ -679,18 +716,23 @@ const SOFT_GLOW_PIXEL_RATIO = 1;
 // The glow is an SVG filter, which only an image load can rasterize. A transparent
 // stand-in of its final size goes in at once, so MapLibre never misses the image, and
 // the glow replaces it when loaded.
-function addSoftGlowImage(
-  id: string,
-  { svg, width, height }: NonNullable<ReturnType<typeof getSoftGlow>>,
-) {
-  const placeholder = new ImageData(Math.ceil(width), Math.ceil(height));
+function addSoftGlowImage(id: string, glow: SoftGlow) {
+  const placeholder = new ImageData(Math.ceil(glow.width), Math.ceil(glow.height));
   mlMap.addImage(id, placeholder, { pixelRatio: SOFT_GLOW_PIXEL_RATIO });
   usedImageIds.add(id);
-  void rasterizeSvg(svg, width, height, SOFT_GLOW_PIXEL_RATIO).then((data) => {
+  void rasterizeSoftGlow(glow, SOFT_GLOW_PIXEL_RATIO).then((data) => {
     // Pruned, or the style reloaded, while it loaded.
     if (!data || !usedImageIds.has(id) || !mlMap.hasImage(id)) return;
     mlMap.updateImage(id, data);
   });
+}
+
+async function rasterizeSoftGlow(
+  { svg, width, height }: SoftGlow,
+  pixelRatio: number,
+): Promise<ImageData | null> {
+  const source = await svg;
+  return source ? rasterizeSvg(source, width, height, pixelRatio) : null;
 }
 
 function buildMilSymbolImageData(
@@ -739,7 +781,7 @@ async function buildSymbolImageData(
   const cachedSymbol = symbolCache.get(getSymbolCode(imageId));
   if (imageId.startsWith(GLOW_IMAGE_PREFIX)) {
     const glow = getSoftGlow(cachedSymbol);
-    return glow ? rasterizeSvg(glow.svg, glow.width, glow.height, pixelRatio) : null;
+    return glow ? rasterizeSoftGlow(glow, pixelRatio) : null;
   }
   if (cachedSymbol?.kind === "custom") {
     return buildCustomSymbolImageData(imageId, cachedSymbol, pixelRatio);
@@ -755,13 +797,13 @@ function resolveMissingStyleImage(id: string) {
   // placeholder would stick to the key once the symbol is in use again, so leave the
   // image out. MapLibre asks again when a later layout uses it.
   if (!cachedSymbol) return;
-  if (cachedSymbol.kind === "custom") {
-    createCustomSymbolImage(id, cachedSymbol);
-    return;
-  }
   if (id.startsWith(GLOW_IMAGE_PREFIX)) {
     const glow = getSoftGlow(cachedSymbol);
     if (glow) addSoftGlowImage(id, glow);
+    return;
+  }
+  if (cachedSymbol.kind === "custom") {
+    createCustomSymbolImage(id, cachedSymbol);
     return;
   }
 
@@ -1664,17 +1706,30 @@ function getUnitHalo(): Pick<MilSymbolCacheEntry, "halo"> {
   return {};
 }
 
-// A soft halo's glow is cast by the frame and icon only, so it is built from the
-// symbol without its text: units that share an icon share a glow image, and the
-// image is not widened by text it leaves out. It has its own offset to match.
+// A soft halo's glow, in its own cache entry so its settings never change the symbol
+// image's key. A milsymbol glow is cast by the frame and icon only, so it is built
+// from the symbol without its text: units that share an icon share a glow image, and
+// the image is not widened by text it leaves out. A custom symbol's glow is cast by
+// its image's alpha, whatever its tint. Each has its own offset to match.
+function getGlowCacheEntry(symbolData: SymbolCacheEntry): SymbolCacheEntry | null {
+  if (symbolData.kind === "custom") {
+    const { halo } = getUnitHalo();
+    if (halo?.style !== "soft") return null;
+    const { customSymbol, size } = symbolData;
+    return { kind: "custom", customSymbol, size, halo };
+  }
+  if (symbolData.halo?.style !== "soft") return null;
+  return { ...symbolData, uniqueDesignation: "", textAmplifiers: {} };
+}
+
 function getUnitGlowProperties(symbolData: SymbolCacheEntry) {
-  if (symbolData.kind !== "milsymbol" || symbolData.halo?.style !== "soft") return {};
-  const glowData = { ...symbolData, uniqueDesignation: "", textAmplifiers: {} };
+  const glowData = getGlowCacheEntry(symbolData);
+  if (!glowData) return {};
   const glowSymbolKey = hashObject(glowData);
   if (!symbolCache.has(glowSymbolKey)) symbolCache.set(glowSymbolKey, glowData);
   return {
     glowKey: `${GLOW_IMAGE_PREFIX}${glowSymbolKey}`,
-    glowOffset: getMilSymbolMetrics(glowSymbolKey, glowData).iconOffset,
+    glowOffset: getUnitIconOffset(glowSymbolKey, glowData),
   };
 }
 

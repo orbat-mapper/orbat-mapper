@@ -93,3 +93,20 @@ export function setStatus(sidc: string, status: string): string {
   const index = offset + STATUS_INDEX;
   return sidc[index] === status ? sidc : setCharAt(sidc, index, status);
 }
+
+/**
+ * The box a custom symbol image of `size` CSS px is drawn in, with `padding` on every
+ * side: centered on the image's `anchor` (fractions of the image), as MapLibre centers
+ * an icon on its point. Gives the box's size and where the image's top left goes.
+ */
+export function customSymbolBox(
+  size: number,
+  anchor: readonly [number, number] = [0.5, 0.5],
+  padding = 0,
+) {
+  const anchorX = anchor[0] * size;
+  const anchorY = anchor[1] * size;
+  const halfW = Math.max(anchorX, size - anchorX) + padding;
+  const halfH = Math.max(anchorY, size - anchorY) + padding;
+  return { width: 2 * halfW, height: 2 * halfH, x: halfW - anchorX, y: halfH - anchorY };
+}
