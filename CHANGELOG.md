@@ -9,6 +9,7 @@ All notable changes to this project will be documented in this file.
 - Added Unit halo to the View menu and the map context menu. It sets how unit symbols stand out from the base map: None, Hard outline (the white outline used until now, and still the default) or Soft glow. With Soft glow, the menu also offers its color, blur, spread, opacity, edge, text halo and text halo opacity, and a reset to the defaults. The choices belong to this device, and image exports include the glow.
 - Custom unit symbols now get the Hard outline unit halo too: a white outline around the image's shape, as wide as on the other unit symbols.
 - Added width, color and opacity settings for the Hard outline unit halo, in the Unit halo menu. They apply to the outline of every unit symbol and to the outline of its text.
+- Text to ORBAT now keeps the hierarchy of text pasted from Word, Word for the web, Google Docs and web pages. List levels and paragraph indents become indentation, and the bullets and numbers are left out.
 - Text to ORBAT can now indent many lines at once. Ctrl+click (⌘+click on a Mac) puts a cursor on more lines, also lines that are not next to each other, Alt+drag puts one on each line of a block, and Ctrl+D (⌘+D) selects the next place the selected word occurs. Tab and Shift+Tab then indent or outdent all these lines in one step. Tab now indents the whole line wherever the cursor is in it.
 
 ### Fixed

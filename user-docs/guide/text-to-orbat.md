@@ -161,6 +161,14 @@ A, Alpha Company [armor]
 
 ## Editor functions
 
+### Paste from Word and other documents
+
+When you paste from Microsoft Word, Word for the web, Google Docs or a web page, the editor keeps the hierarchy. Bulleted
+and numbered list levels and paragraph indents become indentation, and the bullets and numbers are left out. Paste
+under an indented line, and the pasted units go in at that level.
+
+If the copied text has no indentation, it is pasted as plain text.
+
 ### Indent many lines at once
 
 Press <kbd>Tab</kbd> to indent the line with the cursor one level, and <kbd>Shift</kbd>+<kbd>Tab</kbd> to outdent it.
