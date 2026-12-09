@@ -8,6 +8,7 @@ import {
 import { ECHELON_UNSPECIFIED } from "./echelonRegistry";
 import {
   getEchelonFromSidc,
+  getIconLabel,
   inferSymbol,
   parseTextToUnits,
   toUnits,
@@ -119,7 +120,7 @@ export function createTextToOrbat(options: TextToOrbatOptions = {}): TextToOrbat
             : {
                 sidc: iconSidc,
                 entityCode,
-                label: mappings.iconCodeToName[iconSidc] ?? entityCode,
+                label: getIconLabel(iconSidc, mappings) ?? entityCode,
               },
       };
     },
@@ -128,7 +129,7 @@ export function createTextToOrbat(options: TextToOrbatOptions = {}): TextToOrbat
       const iconTemplate = buildIconSidc(extractEntityCode(sidc), extractSymbolSet(sidc));
       return {
         echelon: mappings.echelonCodeToName[getEchelonFromSidc(sidc)],
-        icon: mappings.iconCodeToName[iconTemplate],
+        icon: getIconLabel(iconTemplate, mappings),
       };
     },
 

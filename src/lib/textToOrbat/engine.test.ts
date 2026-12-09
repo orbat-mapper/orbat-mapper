@@ -46,6 +46,15 @@ describe("classify", () => {
     expect(result.sidc.substring(8, 10)).toBe("16");
   });
 
+  it("labels a unit type given the airborne modifier", () => {
+    const engine = createTextToOrbat();
+    expect(engine.classify("Airborne Engineer Company").icon?.label).toBe(
+      "Airborne Engineer",
+    );
+    const [unit] = engine.parse("Airborne Engineer Company");
+    expect(engine.describe(unit.sidc).icon).toBe("Airborne Engineer");
+  });
+
   it("returns null matches but still a SIDC for unknown names", () => {
     const result = createTextToOrbat().classify("Zebra", { standardIdentity: "6" });
 

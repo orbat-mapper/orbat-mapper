@@ -458,6 +458,22 @@ describe("buildSidc with icon detection", () => {
     expect(entityCode).toBe(ICON_ARTILLERY);
   });
 
+  it("gives other land unit types the airborne modifier", () => {
+    const entity = (name: string) => buildSidc(0, name).substring(10, 20);
+    expect(entity("Airborne Engineer Battalion")).toBe("1407000001");
+    expect(entity("1st Para Engineer Squadron")).toBe("1407000001");
+    expect(entity("Engineer Bn (Airborne)")).toBe("1407000001");
+    expect(entity("Abn Artillery Bty")).toBe("1303000001");
+    expect(entity("Airborne Medical Company")).toBe("1613000001");
+  });
+
+  it("keeps the airborne infantry icons when no other unit type is named", () => {
+    const entity = (name: string) => buildSidc(0, name).substring(10, 20);
+    expect(entity("1st Airborne Division")).toBe("1211000001");
+    expect(entity("Parachute Regiment")).toBe("1211000001");
+    expect(entity("Airborne Infantry Battalion")).toBe("1211004700");
+  });
+
   it("returns unspecified when no icon detected and no parent icon", () => {
     const sidc = buildSidc(0, "Alpha");
     const entityCode = sidc.substring(10, 20);

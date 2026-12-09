@@ -6,6 +6,8 @@
 import { nanoid } from "nanoid";
 import { normalizeInput, type MappingRegistry } from "./mappingRegistry";
 import {
+  AIRBORNE_MODIFIER,
+  ICON_AIRBORNE,
   ICON_UNSPECIFIED,
   buildIconSidc,
   extractEntityCode,
@@ -173,18 +175,52 @@ export function getEchelonCode(
 
 /**
  * Detect symbol icon and return a full 20-char template SIDC from unit name.
+ * "Airborne" with another land unit type, as in "airborne engineer", gives
+ * that type's icon with the Airborne modifier.
  */
 export function getIconMatchFromName(
   name: string,
   registry: MappingRegistry,
 ): { sidc: string } {
   const normalized = normalizeInput(name);
-  for (const { pattern, code } of registry.iconPatterns) {
-    if (pattern.test(normalized)) {
-      return { sidc: code };
+  const match = registry.iconPatterns.find(({ pattern }) => pattern.test(normalized));
+  if (!match) return { sidc: buildIconSidc(ICON_UNSPECIFIED) };
+  if (match.code === ICON_AIRBORNE) {
+    const rest = normalized.replace(match.pattern, " ");
+    const unit = registry.iconPatterns.find(
+      ({ pattern, code }) => code !== ICON_AIRBORNE && pattern.test(rest),
+    );
+    if (unit && canTakeAirborne(unit.code)) {
+      return { sidc: unit.code.slice(0, 18) + AIRBORNE_MODIFIER };
     }
   }
-  return { sidc: buildIconSidc(ICON_UNSPECIFIED) };
+  return { sidc: match.code };
+}
+
+/** A land unit icon without a sector 2 modifier of its own. */
+function canTakeAirborne(sidc: string): boolean {
+  return extractSymbolSet(sidc) === LAND_UNIT_SYMBOL_SET && sidc.endsWith("00");
+}
+
+/**
+ * Label of a template SIDC from {@link getIconMatchFromName}: the registry's
+ * label, or "Airborne" and the base icon's label for an icon given the
+ * Airborne modifier.
+ */
+export function getIconLabel(
+  sidc: string,
+  registry: MappingRegistry,
+): string | undefined {
+  const label = registry.iconCodeToName[sidc];
+  if (
+    label ||
+    !sidc.endsWith(AIRBORNE_MODIFIER) ||
+    !canTakeAirborne(sidc.slice(0, 18) + "00")
+  ) {
+    return label;
+  }
+  const base = registry.iconCodeToName[sidc.slice(0, 18) + "00"];
+  return base && `Airborne ${base}`;
 }
 
 // ---------------------------------------------------------------------------
