@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { reactive, useId, watch } from "vue";
+import { computed, ref, useId, watch } from "vue";
 import { Button } from "@/components/ui/button";
 import {
   ContextMenuLabel,
@@ -24,15 +24,18 @@ import { Input } from "@/components/ui/input";
 import { menuControlKeys } from "@/components/menuControlKeys";
 import { useMapSettingsStore } from "@/stores/mapSettingsStore";
 import {
+  HARD_HALO_DEFAULTS,
+  HARD_HALO_RANGES,
+  normalizeHardHaloSettings,
+  normalizeSoftHaloSettings,
   SOFT_HALO_DEFAULTS,
   SOFT_HALO_RANGES,
-  type SoftHaloSettings,
   type UnitHaloStyle,
-} from "@/symbology/softHalo";
+} from "@/symbology/unitHalo";
 import LabelledSlider from "./LabelledSlider.vue";
 
-// How unit symbols on the map are set off from the basemap, and the soft glow's
-// settings. The items keep the menu open, so the effect can be judged on the map
+// How unit symbols on the map are set off from the basemap, and the settings of the
+// hard outline or soft glow. The items keep the menu open, so the effect can be judged on the map
 // while adjusting. Glow lengths are in screen pixels.
 // The map context menu and the main menu need their own menu family's items, but
 // the items take the same props, so one template serves both.
@@ -77,52 +80,109 @@ const STYLES: Record<UnitHaloStyle, string> = {
   soft: "Soft glow",
 };
 
-type SliderKey = keyof typeof SOFT_HALO_RANGES;
-const SLIDERS: { key: SliderKey; label: string; percent?: boolean }[] = [
-  { key: "blur", label: "Blur" },
-  { key: "spread", label: "Spread" },
-  { key: "opacity", label: "Opacity", percent: true },
-  { key: "edge", label: "Edge" },
-  { key: "textHalo", label: "Text halo" },
-  { key: "textHaloOpacity", label: "Text halo opacity", percent: true },
-];
+type Slider = {
+  key: string;
+  label: string;
+  percent?: boolean;
+  min: number;
+  max: number;
+  step: number;
+};
+type HaloSettings = { color: string } & Record<string, string | number>;
+
+// The adjustable styles: their settings, how a draft is saved, and the sliders that
+// set them besides the color. A save assigns new settings: the map rebuilds the unit
+// images when the settings object changes, not its fields.
+const PANELS = {
+  hard: {
+    label: "Outline settings",
+    read: (): HaloSettings => mapSettings.mapHardHalo,
+    save: (draft: HaloSettings) => {
+      mapSettings.mapHardHalo = normalizeHardHaloSettings(draft);
+    },
+    defaults: HARD_HALO_DEFAULTS,
+    sliders: [
+      { key: "width", label: "Width", ...HARD_HALO_RANGES.width },
+      { key: "opacity", label: "Opacity", percent: true, ...HARD_HALO_RANGES.opacity },
+    ],
+  },
+  soft: {
+    label: "Glow settings",
+    read: (): HaloSettings => mapSettings.mapSoftHalo,
+    save: (draft: HaloSettings) => {
+      mapSettings.mapSoftHalo = normalizeSoftHaloSettings(draft);
+    },
+    defaults: SOFT_HALO_DEFAULTS,
+    sliders: [
+      { key: "blur", label: "Blur", ...SOFT_HALO_RANGES.blur },
+      { key: "spread", label: "Spread", ...SOFT_HALO_RANGES.spread },
+      { key: "opacity", label: "Opacity", percent: true, ...SOFT_HALO_RANGES.opacity },
+      { key: "edge", label: "Edge", ...SOFT_HALO_RANGES.edge },
+      { key: "textHalo", label: "Text halo", ...SOFT_HALO_RANGES.textHalo },
+      {
+        key: "textHaloOpacity",
+        label: "Text halo opacity",
+        percent: true,
+        ...SOFT_HALO_RANGES.textHaloOpacity,
+      },
+    ],
+  },
+} satisfies Record<
+  Exclude<UnitHaloStyle, "none">,
+  {
+    label: string;
+    read: () => HaloSettings;
+    save: (draft: HaloSettings) => void;
+    defaults: Readonly<HaloSettings>;
+    sliders: Slider[];
+  }
+>;
+
+const panel = computed(() => {
+  const style = mapSettings.mapUnitHaloStyle;
+  return style === "none" ? undefined : PANELS[style];
+});
 
 // Every change gives each unit new symbol images, so the controls preview locally
 // and apply on release.
-const draft = reactive<SoftHaloSettings>({ ...mapSettings.mapSoftHalo });
+const draft = ref<HaloSettings>({ color: "" });
 watch(
-  () => mapSettings.mapSoftHalo,
-  (settings) => Object.assign(draft, settings),
+  () => panel.value?.read(),
+  (settings) => settings && (draft.value = { ...settings }),
+  { immediate: true },
 );
 
 function apply() {
   // An unchanged commit, such as a click on the slider's thumb, would still rebuild
   // every unit feature.
-  if (JSON.stringify(draft) === JSON.stringify(mapSettings.mapSoftHalo)) return;
-  mapSettings.mapSoftHalo = { ...draft };
+  if (!panel.value || JSON.stringify(draft.value) === JSON.stringify(panel.value.read()))
+    return;
+  panel.value.save(draft.value);
 }
 
 // Reka commits a keyboard step before it updates the model, so take the committed
 // value rather than the draft.
-function commit(key: SliderKey, value: number | undefined) {
+function commit(key: string, value: number | undefined) {
   if (value === undefined) return;
-  draft[key] = value;
+  draft.value[key] = value;
   apply();
 }
 
 // Input passes its value on after a tick, so take the picked color from the event.
 function commitColor(event: Event) {
-  draft.color = (event.target as HTMLInputElement).value;
+  draft.value.color = (event.target as HTMLInputElement).value;
   apply();
 }
 
 function reset() {
-  Object.assign(draft, SOFT_HALO_DEFAULTS);
+  if (!panel.value) return;
+  draft.value = { ...panel.value.defaults };
   apply();
 }
 
-function readout(key: SliderKey, percent?: boolean) {
-  return percent ? `${Math.round(draft[key] * 100)}%` : String(draft[key]);
+function readout({ key, percent }: Slider) {
+  const value = Number(draft.value[key]);
+  return percent ? `${Math.round(value * 100)}%` : String(value);
 }
 
 // Several controls in one panel, so Tab stays inside to move between them.
@@ -143,9 +203,9 @@ const keepControlKeys = menuControlKeys();
           >{{ label }}
         </component>
       </component>
-      <template v-if="mapSettings.mapUnitHaloStyle === 'soft'">
+      <template v-if="panel">
         <component :is="Separator" />
-        <component :is="MenuLabel" inset>Glow settings</component>
+        <component :is="MenuLabel" inset>{{ panel.label }}</component>
         <FieldGroup
           class="w-64 gap-4 p-3 pt-1"
           @keydown="keepControlKeys"
@@ -164,16 +224,17 @@ const keepControlKeys = menuControlKeys();
               @change="commitColor"
             />
           </Field>
-          <Field v-for="slider in SLIDERS" :key="slider.key">
+          <Field v-for="slider in panel.sliders" :key="slider.key">
             <FieldLabel :id="`${id}-${slider.key}`"
-              >{{ slider.label }}: {{ readout(slider.key, slider.percent) }}</FieldLabel
+              >{{ slider.label }}: {{ readout(slider) }}</FieldLabel
             >
             <LabelledSlider
-              v-model="draft[slider.key]"
+              :model-value="Number(draft[slider.key])"
+              @update:model-value="(v: number) => (draft[slider.key] = v)"
               :labelledby="`${id}-${slider.key}`"
-              :min="SOFT_HALO_RANGES[slider.key].min"
-              :max="SOFT_HALO_RANGES[slider.key].max"
-              :step="SOFT_HALO_RANGES[slider.key].step"
+              :min="slider.min"
+              :max="slider.max"
+              :step="slider.step"
               @value-commit="(v: number[]) => commit(slider.key, v[0])"
             />
           </Field>

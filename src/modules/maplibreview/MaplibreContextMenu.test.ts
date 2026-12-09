@@ -322,6 +322,7 @@ describe("MaplibreContextMenu", () => {
           MilitarySymbol: true,
           UnitSymbol: true,
           TerrainMenu: true,
+          UnitHaloMenu: true,
         },
       },
     });

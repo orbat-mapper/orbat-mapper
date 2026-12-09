@@ -7,6 +7,8 @@ All notable changes to this project will be documented in this file.
 ### Added
 
 - Added Unit halo to the View menu and the map context menu. It sets how unit symbols stand out from the base map: None, Hard outline (the white outline used until now, and still the default) or Soft glow. With Soft glow, the menu also offers its color, blur, spread, opacity, edge, text halo and text halo opacity, and a reset to the defaults. The choices belong to this device, and image exports include the glow.
+- Custom unit symbols now get the Hard outline unit halo too: a white outline around the image's shape, as wide as on the other unit symbols.
+- Added width, color and opacity settings for the Hard outline unit halo, in the Unit halo menu. They apply to the outline of every unit symbol and to the outline of its text.
 
 ### Fixed
 

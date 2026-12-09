@@ -17,18 +17,58 @@ export function isUnitHaloStyle(value: unknown): value is UnitHaloStyle {
   return value === "none" || value === "hard" || value === "soft";
 }
 
-/** A unit symbol's halo, unset for the hard halo. */
-export type UnitHalo = { style: "none" } | { style: "soft"; soft: SoftHaloSettings };
+/** A unit symbol's halo; unset draws the hard halo with its default settings. */
+export type UnitHalo =
+  | { style: "none" }
+  | { style: "hard"; hard: HardHaloSettings }
+  | { style: "soft"; soft: SoftHaloSettings };
 
-/** The hard halo's outline width, which the soft halo keeps (transparent) so
- *  both measure the same. */
+/** The hard halo's default outline width, which the soft halo keeps (transparent)
+ *  so both measure the same. */
 export const HARD_HALO_WIDTH = 7;
+
+/** The hard halo's width in CSS px, as far as milsymbol's outline of `width` units
+ *  reaches past a symbol of milsymbol `size`. A custom symbol's hard halo is drawn
+ *  this wide. */
+export function hardHaloWidthPx(size: number, width: number): number {
+  return (width * size) / 100;
+}
+
+/** The hard halo's adjustable settings. */
+export type HardHaloSettings = {
+  /** Outline width in milsymbol units, so it grows with the symbol. */
+  width: number;
+  /** Outline and text outline color, as `#rrggbb`. */
+  color: string;
+  opacity: number;
+};
+
+export const HARD_HALO_DEFAULTS: Readonly<HardHaloSettings> = {
+  width: HARD_HALO_WIDTH,
+  color: "#ffffff",
+  opacity: 1,
+};
+
+export const HARD_HALO_RANGES = {
+  width: { min: 0.5, max: 20, step: 0.5 },
+  opacity: { min: 0, max: 1, step: 0.05 },
+} as const satisfies Record<
+  Exclude<keyof HardHaloSettings, "color">,
+  { min: number; max: number; step: number }
+>;
+
+/** The hard halo's color as a CSS color, its opacity included. */
+function hardHaloColor({ color, opacity }: HardHaloSettings): string {
+  return toRgbaColor(color, opacity, HARD_HALO_DEFAULTS.color);
+}
 
 /** The milsymbol outline options that draw `halo`. */
 export function haloOutlineOptions(halo: UnitHalo | undefined) {
   if (halo?.style === "soft") return softHaloOutlineOptions(halo.soft);
   if (halo?.style === "none") return { outlineWidth: 0, infoOutlineWidth: 0 };
-  return { outlineWidth: HARD_HALO_WIDTH, outlineColor: "white" };
+  const hard = halo?.hard ?? HARD_HALO_DEFAULTS;
+  const color = hardHaloColor(hard);
+  return { outlineWidth: hard.width, outlineColor: color, infoOutlineColor: color };
 }
 
 /** The soft halo's adjustable settings. Lengths are in CSS px. */
@@ -70,22 +110,34 @@ export const SOFT_HALO_RANGES = {
 >;
 
 /** Stored settings made whole and in range: a missing or bad value is its default. */
-export function normalizeSoftHaloSettings(value: unknown): SoftHaloSettings {
+function normalizeHaloSettings<T extends { color: string }>(
+  value: unknown,
+  defaults: Readonly<T>,
+  ranges: Record<string, { min: number; max: number }>,
+): T {
   const stored = (value && typeof value === "object" ? value : {}) as Record<
     string,
     unknown
   >;
-  const settings = { ...SOFT_HALO_DEFAULTS };
-  for (const [key, { min, max }] of Object.entries(SOFT_HALO_RANGES)) {
+  const settings: Record<string, unknown> = { ...defaults };
+  for (const [key, { min, max }] of Object.entries(ranges)) {
     const n = stored[key];
     if (typeof n === "number" && Number.isFinite(n)) {
-      settings[key as keyof typeof SOFT_HALO_RANGES] = Math.min(max, Math.max(min, n));
+      settings[key] = Math.min(max, Math.max(min, n));
     }
   }
   if (typeof stored.color === "string" && isValidHexColor(stored.color)) {
     settings.color = stored.color.toLowerCase();
   }
-  return settings;
+  return settings as T;
+}
+
+export function normalizeSoftHaloSettings(value: unknown): SoftHaloSettings {
+  return normalizeHaloSettings(value, SOFT_HALO_DEFAULTS, SOFT_HALO_RANGES);
+}
+
+export function normalizeHardHaloSettings(value: unknown): HardHaloSettings {
+  return normalizeHaloSettings(value, HARD_HALO_DEFAULTS, HARD_HALO_RANGES);
 }
 
 const TRANSPARENT = "rgba(0,0,0,0)";
