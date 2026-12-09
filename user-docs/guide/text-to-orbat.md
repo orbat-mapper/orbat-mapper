@@ -161,6 +161,20 @@ A, Alpha Company [armor]
 
 ## Editor functions
 
+### Indent many lines at once
+
+Press <kbd>Tab</kbd> to indent the line with the cursor one level, and <kbd>Shift</kbd>+<kbd>Tab</kbd> to outdent it.
+Both act on every line that has a cursor or a selection, so you can give a flat pasted list its hierarchy quickly:
+
+- Hold <kbd>Ctrl</kbd> (<kbd>⌘</kbd> on a Mac) and click to put a cursor on more lines, also lines that are not next
+  to each other.
+- Hold <kbd>Alt</kbd> and drag to put a cursor on each line in a block.
+- Press <kbd>Ctrl</kbd>+<kbd>D</kbd> (<kbd>⌘</kbd>+<kbd>D</kbd> on a Mac) to select the word at the cursor. Press it
+  again to add the next place the word occurs. For example, select "Battalion" and press it until all the battalions
+  are selected, then press <kbd>Tab</kbd>.
+
+Press <kbd>Esc</kbd> to go back to one cursor.
+
 ### Autocomplete
 
 When **Autocomplete** is on in the Settings menu, the editor gives suggestions for the icon and echelon keywords while

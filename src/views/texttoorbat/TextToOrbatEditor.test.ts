@@ -1,6 +1,7 @@
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { nextTick } from "vue";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { EditorSelection } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
 import TextToOrbatEditor from "@/views/texttoorbat/TextToOrbatEditor.vue";
 import { createTextToOrbat, INDENT_SIZE } from "@/lib/textToOrbat";
@@ -135,6 +136,36 @@ describe("TextToOrbatEditor", () => {
     await pressKey(view, "Tab");
 
     expect(getLastEmission(wrapper)).toEqual([`${" ".repeat(INDENT_SIZE)}Alpha`]);
+  });
+
+  it("indents the lines of every cursor on Tab", async () => {
+    const wrapper = trackWrapper(
+      mount(TextToOrbatEditor, {
+        attachTo: document.body,
+        props: {
+          engine: createTextToOrbat(),
+          modelValue: "Alpha\nBravo\nCharlie",
+        },
+      }),
+    );
+    await nextTick();
+
+    const view = getEditorView(wrapper);
+    if (!view) {
+      throw new Error("Expected editor view to exist");
+    }
+
+    view.dispatch({
+      selection: EditorSelection.create([
+        EditorSelection.cursor(2),
+        EditorSelection.cursor(view.state.doc.line(3).from),
+      ]),
+    });
+    await pressKey(view, "Tab");
+
+    const indent = " ".repeat(INDENT_SIZE);
+    expect(getLastEmission(wrapper)).toEqual([`${indent}Alpha\nBravo\n${indent}Charlie`]);
+    expect(view.state.selection.ranges).toHaveLength(2);
   });
 
   it("removes one indent level on Shift-Tab", async () => {

@@ -1,7 +1,8 @@
 /**
- * CodeMirror 6 support for the text format: indentation keys, metadata and
- * comment highlighting, and autocompletion of icon and echelon words with
- * symbol previews.
+ * CodeMirror 6 support for the text format: indentation keys that act on
+ * every selection range, metadata and comment highlighting, and autocompletion
+ * of icon and echelon words with symbol previews. Multiple selections are the
+ * host's choice; {@link selectNextOccurrence} is there to bind if wanted.
  *
  * ```ts
  * new EditorView({
@@ -19,19 +20,15 @@ import {
   EditorView,
   keymap,
   ViewPlugin,
-  type Command,
   type ViewUpdate,
 } from "@codemirror/view";
 import type { TextToOrbat } from "../engine";
 import { analyzeLine } from "../lineSyntax";
 import { INDENT_SIZE } from "../parser";
-import {
-  applyIndentedNewline,
-  applyShiftTabOutdent,
-  applyTabIndent,
-  type TextEditorCommandResult,
-} from "./commands";
+import { indentLines, insertIndentedNewline, outdentLines } from "./commands";
 import { completeUnitTypes, type TextToOrbatCompletion } from "./completion";
+
+export { selectNextOccurrence } from "./commands";
 
 export const TEXT_TO_ORBAT_CLASSES = {
   /** Mark on `[...]`, `// ...` and `|...|` metadata. */
@@ -85,38 +82,10 @@ const highlighting = ViewPlugin.fromClass(
   { decorations: (value) => value.decorations },
 );
 
-function wholeDocumentCommand(
-  handler: (value: string, from: number, to: number) => TextEditorCommandResult,
-): Command {
-  return ({ state, dispatch }) => {
-    const selection = state.selection.main;
-    const result = handler(state.doc.toString(), selection.from, selection.to);
-    dispatch(
-      state.update({
-        changes: { from: 0, to: state.doc.length, insert: result.value },
-        selection: {
-          anchor: Math.max(0, Math.min(result.selectionStart, result.value.length)),
-          head: Math.max(0, Math.min(result.selectionEnd, result.value.length)),
-        },
-        scrollIntoView: true,
-      }),
-    );
-    return true;
-  };
-}
-
 const indentKeymap = keymap.of([
-  {
-    key: "Tab",
-    run: wholeDocumentCommand((v, from, to) => applyTabIndent(v, from, to, INDENT_SIZE)),
-  },
-  {
-    key: "Shift-Tab",
-    run: wholeDocumentCommand((v, from, to) =>
-      applyShiftTabOutdent(v, from, to, INDENT_SIZE),
-    ),
-  },
-  { key: "Enter", run: wholeDocumentCommand(applyIndentedNewline) },
+  { key: "Tab", run: indentLines(INDENT_SIZE) },
+  { key: "Shift-Tab", run: outdentLines(INDENT_SIZE) },
+  { key: "Enter", run: insertIndentedNewline },
   { key: "Ctrl-Space", run: startCompletion },
 ]);
 
