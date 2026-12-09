@@ -1,161 +1,154 @@
-export interface TextEditorCommandResult {
-  value: string;
-  selectionStart: number;
-  selectionEnd: number;
-}
+/**
+ * Editing commands for the text format. Each acts on every selection range, so
+ * when the host allows multiple selections, lines picked with Ctrl/Cmd-click,
+ * Alt-drag or {@link selectNextOccurrence} are indented, outdented or split
+ * together in one undoable step.
+ */
 
-const NEWLINE = "\n";
+import {
+  EditorSelection,
+  type ChangeSpec,
+  type EditorState,
+  type Line,
+  type Transaction,
+} from "@codemirror/state";
+import type { Command } from "@codemirror/view";
 
-function clampSelection(value: string, position: number) {
-  return Math.max(0, Math.min(position, value.length));
-}
-
-export function applyTabIndent(
-  value: string,
-  selectionStart: number,
-  selectionEnd: number,
-  indentSize: number,
-): TextEditorCommandResult {
-  const indent = " ".repeat(indentSize);
-
-  if (selectionStart === selectionEnd) {
-    const nextValue =
-      value.substring(0, selectionStart) + indent + value.substring(selectionEnd);
-    const cursor = selectionStart + indent.length;
-    return {
-      value: nextValue,
-      selectionStart: cursor,
-      selectionEnd: cursor,
-    };
-  }
-
-  const lineStart =
-    value.lastIndexOf(NEWLINE, selectionStart - 1) === -1
-      ? 0
-      : value.lastIndexOf(NEWLINE, selectionStart - 1) + 1;
-  const adjustedSelectionEnd =
-    selectionEnd > selectionStart &&
-    value.slice(selectionEnd - 1, selectionEnd) === NEWLINE
-      ? selectionEnd - 1
-      : selectionEnd;
-  let lineEnd = value.indexOf(NEWLINE, adjustedSelectionEnd);
-  if (lineEnd === -1) {
-    lineEnd = value.length;
-  }
-
-  const middle = value.substring(lineStart, lineEnd);
-  const lines = middle.split(NEWLINE);
-  const indentedMiddle = lines.map((line) => indent + line).join(NEWLINE);
-  const nextValue =
-    value.substring(0, lineStart) + indentedMiddle + value.substring(lineEnd);
-  const addedChars = indent.length * lines.length;
-
-  return {
-    value: nextValue,
-    selectionStart: selectionStart + indent.length,
-    selectionEnd: selectionEnd + addedChars,
-  };
-}
-
-export function applyIndentedNewline(
-  value: string,
-  selectionStart: number,
-  selectionEnd: number,
-): TextEditorCommandResult {
-  const lastNewline = value.lastIndexOf(NEWLINE, selectionStart - 1);
-  const lineStart = lastNewline === -1 ? 0 : lastNewline + 1;
-  const lineSlice = value.substring(lineStart, selectionStart);
-  const indentMatch = lineSlice.match(/^[\t ]*/);
-  const indent = indentMatch ? indentMatch[0] : "";
-
-  const nextValue =
-    value.substring(0, selectionStart) + NEWLINE + indent + value.substring(selectionEnd);
-  const cursor = selectionStart + 1 + indent.length;
-
-  return {
-    value: nextValue,
-    selectionStart: cursor,
-    selectionEnd: cursor,
-  };
-}
-
-export function applyShiftTabOutdent(
-  value: string,
-  selectionStart: number,
-  selectionEnd: number,
-  indentSize: number,
-): TextEditorCommandResult {
-  const lineStart =
-    value.lastIndexOf(NEWLINE, selectionStart - 1) === -1
-      ? 0
-      : value.lastIndexOf(NEWLINE, selectionStart - 1) + 1;
-  const adjustedSelectionEnd =
-    selectionEnd > selectionStart &&
-    value.slice(selectionEnd - 1, selectionEnd) === NEWLINE
-      ? selectionEnd - 1
-      : selectionEnd;
-  let lineEnd = value.indexOf(NEWLINE, adjustedSelectionEnd);
-  if (lineEnd === -1) {
-    lineEnd = value.length;
-  }
-
-  const middle = value.substring(lineStart, lineEnd);
-  const lines = middle.split(NEWLINE);
-
-  const removedPerLine: number[] = [];
-  const nextLines = lines.map((line, index) => {
-    if (line.length === 0) {
-      removedPerLine[index] = 0;
-      return line;
+/**
+ * Change each line the selection touches, once per line. A non-empty range
+ * that ends at the start of a line leaves that line out, as after selecting
+ * whole lines by dragging. Cursors at a line start move past inserted text.
+ */
+function changeBySelectedLine(
+  state: EditorState,
+  dispatch: (transaction: Transaction) => void,
+  userEvent: string,
+  change: (line: Line) => ChangeSpec | null,
+) {
+  const changes: ChangeSpec[] = [];
+  let atLine = -1;
+  for (const range of state.selection.ranges) {
+    for (let pos = range.from; pos <= range.to;) {
+      const line = state.doc.lineAt(pos);
+      if (line.number > atLine && (range.empty || range.to > line.from)) {
+        const spec = change(line);
+        if (spec) changes.push(spec);
+        atLine = line.number;
+      }
+      pos = line.to + 1;
     }
-
-    if (line.startsWith("\t")) {
-      removedPerLine[index] = 1;
-      return line.substring(1);
-    }
-
-    const match = line.match(/^[ ]*/);
-    const leadingSpaces = match ? match[0].length : 0;
-    const remove = Math.min(leadingSpaces, indentSize);
-    removedPerLine[index] = remove;
-    return line.substring(remove);
-  });
-
-  const nextMiddle = nextLines.join(NEWLINE);
-  const nextValue = value.substring(0, lineStart) + nextMiddle + value.substring(lineEnd);
-
-  const selectionOffset = selectionStart - lineStart;
-  let traversed = 0;
-  let cursorLine = lines.length - 1;
-  let cursorColumn = 0;
-
-  for (let index = 0; index < lines.length; index += 1) {
-    const lineLength = lines[index].length;
-    if (selectionOffset <= traversed + lineLength) {
-      cursorLine = index;
-      cursorColumn = selectionOffset - traversed;
-      break;
-    }
-    traversed += lineLength + 1;
   }
-
-  const removedBeforeCursor =
-    removedPerLine.slice(0, cursorLine).reduce((total, removed) => total + removed, 0) +
-    Math.min(removedPerLine[cursorLine] ?? 0, cursorColumn);
-  const totalRemoved = removedPerLine.reduce((total, removed) => total + removed, 0);
-
-  const nextSelectionStart = clampSelection(
-    nextValue,
-    selectionStart - removedBeforeCursor,
+  if (changes.length === 0) return;
+  const changeSet = state.changes(changes);
+  dispatch(
+    state.update({
+      changes: changeSet,
+      selection: state.selection.map(changeSet, 1),
+      scrollIntoView: true,
+      userEvent,
+    }),
   );
-  const nextSelectionEnd = clampSelection(
-    nextValue,
-    Math.max(nextSelectionStart, selectionEnd - totalRemoved),
-  );
+}
 
-  return {
-    value: nextValue,
-    selectionStart: nextSelectionStart,
-    selectionEnd: nextSelectionEnd,
+/** Indent every selected line by `indentSize` spaces. */
+export function indentLines(indentSize: number): Command {
+  const insert = " ".repeat(indentSize);
+  return ({ state, dispatch }) => {
+    if (state.readOnly) return false;
+    changeBySelectedLine(state, dispatch, "input.indent", (line) => ({
+      from: line.from,
+      insert,
+    }));
+    return true;
   };
 }
+
+/**
+ * Outdent every selected line: one leading tab, or up to `indentSize` leading
+ * spaces.
+ */
+export function outdentLines(indentSize: number): Command {
+  return ({ state, dispatch }) => {
+    if (state.readOnly) return false;
+    changeBySelectedLine(state, dispatch, "delete.dedent", (line) => {
+      const remove = line.text.startsWith("\t")
+        ? 1
+        : Math.min(/^ */.exec(line.text)![0].length, indentSize);
+      return remove > 0 ? { from: line.from, to: line.from + remove } : null;
+    });
+    return true;
+  };
+}
+
+/** Start a new line at each range, keeping the indentation before it. */
+export const insertIndentedNewline: Command = ({ state, dispatch }) => {
+  if (state.readOnly) return false;
+  dispatch(
+    state.update(
+      state.changeByRange((range) => {
+        const line = state.doc.lineAt(range.from);
+        const indent = /^[\t ]*/.exec(line.text.slice(0, range.from - line.from))![0];
+        const insert = `\n${indent}`;
+        return {
+          changes: { from: range.from, to: range.to, insert },
+          range: EditorSelection.cursor(range.from + insert.length),
+        };
+      }),
+      { scrollIntoView: true, userEvent: "input" },
+    ),
+  );
+  return true;
+};
+
+/**
+ * Select the word at each cursor; when text is selected, add the next
+ * occurrence of the main selection's text, wrapping at the end. After a word
+ * was selected this way, only whole words match. Repeat it to pick every
+ * "Battalion" line, then indent them all at once.
+ */
+export const selectNextOccurrence: Command = ({ state, dispatch }) => {
+  const { ranges, main } = state.selection;
+
+  if (ranges.every((range) => range.empty)) {
+    const words = ranges.map((range) => state.wordAt(range.head) ?? range);
+    if (words.every((range) => range.empty)) return false;
+    dispatch(
+      state.update({
+        selection: EditorSelection.create(words, state.selection.mainIndex),
+      }),
+    );
+    return true;
+  }
+
+  const query = state.sliceDoc(main.from, main.to);
+  if (!query) return false;
+  const isWord = (from: number, to: number) => {
+    const word = state.wordAt(from);
+    return word !== null && word.from === from && word.to === to;
+  };
+  const wholeWords = ranges.every((range) => isWord(range.from, range.to));
+  const isCandidate = (from: number) =>
+    !ranges.some((range) => range.from === from && range.to === from + query.length) &&
+    (!wholeWords || isWord(from, from + query.length));
+
+  const text = state.doc.toString();
+  const findFrom = (start: number) => {
+    let from = text.indexOf(query, start);
+    while (from !== -1 && !isCandidate(from)) from = text.indexOf(query, from + 1);
+    return from;
+  };
+  let from = findFrom(ranges[ranges.length - 1].to);
+  if (from === -1) from = findFrom(0);
+  if (from === -1) return false;
+
+  dispatch(
+    state.update({
+      selection: state.selection.addRange(
+        EditorSelection.range(from, from + query.length),
+      ),
+      scrollIntoView: true,
+      userEvent: "select.search",
+    }),
+  );
+  return true;
+};

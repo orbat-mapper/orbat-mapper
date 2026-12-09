@@ -2,13 +2,16 @@
 import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
 import { Compartment, EditorState, type Extension } from "@codemirror/state";
 import {
+  crosshairCursor,
+  drawSelection,
   EditorView,
   keymap,
   placeholder as placeholderExtension,
+  rectangularSelection,
 } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import { unitsToText, type TextToOrbat } from "@/lib/textToOrbat";
-import { textToOrbatEditing } from "@/lib/textToOrbat/codemirror";
+import { selectNextOccurrence, textToOrbatEditing } from "@/lib/textToOrbat/codemirror";
 import type { Unit } from "@/types/scenarioModels";
 import { symbolGenerator } from "@/symbology/milsymbwrapper";
 
@@ -80,9 +83,18 @@ onMounted(() => {
 
   const extensions: Extension[] = [
     history(),
+    // Ctrl/Cmd-click, Alt-drag and Mod-D pick several lines to indent at once
+    EditorState.allowMultipleSelections.of(true),
+    drawSelection(),
+    rectangularSelection(),
+    crosshairCursor(),
     EditorView.lineWrapping,
     editingCompartment.of(createEditingExtension()),
-    keymap.of([...historyKeymap, ...defaultKeymap]),
+    keymap.of([
+      { key: "Mod-d", run: selectNextOccurrence, preventDefault: true },
+      ...historyKeymap,
+      ...defaultKeymap,
+    ]),
     EditorView.updateListener.of((update) => {
       if (update.docChanged) {
         emit("update:modelValue", update.state.doc.toString());
