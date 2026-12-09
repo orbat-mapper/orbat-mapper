@@ -73,6 +73,19 @@ ${item(1, "7th Armoured Brigade")}${item(2, "1st Battalion")}${item(2, "2nd Batt
     expect(htmlToIndentedText(html, 2)).toBe(ORBAT);
   });
 
+  it("reads tabs typed before the text in Google Docs", () => {
+    const tab = `<span><span class="Apple-tab-span" style="white-space:pre;">\t</span></span>`;
+    const p = (tabs: number, text: string) =>
+      `<p dir="ltr" style="line-height:1.38;margin-top:0pt;margin-bottom:0pt;">${tab.repeat(tabs)}<span style="font-size:11pt;white-space:pre;white-space:pre-wrap;">${text}</span></p>`;
+    const html = `<meta charset="utf-8"><b style="font-weight:normal;" id="docs-internal-guid-1">${p(0, "1st Armoured Division")}${p(1, "7th Armoured Brigade")}${p(2, "1st Battalion")}${p(2, "2nd Battalion")}${p(1, "12th Brigade")}${p(2, "3rd Battalion")}</b><br class="Apple-interchange-newline">`;
+    expect(htmlToIndentedText(html, 2)).toBe(ORBAT);
+  });
+
+  it("ignores tabs that only format the HTML source", () => {
+    const html = `<p>Div</p>\n\t<p>\n\t\tBde</p>`;
+    expect(htmlToIndentedText(html, 2)).toBeNull();
+  });
+
   it("reads nested HTML lists", () => {
     const html = `<ul><li>1st Armoured Division<ul>
 <li>7th Armoured Brigade<ul><li>1st Battalion</li><li>2nd Battalion</li></ul></li>

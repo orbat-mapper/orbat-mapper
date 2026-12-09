@@ -20,6 +20,7 @@ All notable changes to this project will be documented in this file.
 - Fixed holding an arrow key or +/- to move the map pausing briefly after the first step. The map now moves smoothly from the moment the key is pressed, and keys held together combine, so → and ↑ pan diagonally and → and + pan and zoom at once.
 - Fixed the Soft glow unit halo leaving custom unit symbols without a glow.
 - Fixed custom unit symbols showing as a broken symbol in ORBAT charts. Charts now show the custom symbol's image, and exported SVG and PNG charts include it, also when the image is given by URL.
+- Fixed Text to ORBAT dropping the indentation of paragraphs indented with the Tab key in Google Docs when the pasted text also held a list. Each typed tab before the text is now one level.
 
 ## November 2026
 

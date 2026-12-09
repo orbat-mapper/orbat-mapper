@@ -112,7 +112,24 @@ function leftPosition(block: Element, leadingTabs: number): number {
   return position;
 }
 
-/** Text and leading Word tabs of each block, in document order. */
+/**
+ * Whether the browser keeps the whitespace of text in `element`, as in the
+ * tab spans of Google Docs and Safari, so a tab in it is a typed tab and not
+ * source formatting.
+ */
+function keepsWhitespace(element: Element | null, block: Element): boolean {
+  for (; element; element = element.parentElement) {
+    if (element.tagName === "PRE" || element.classList.contains("Apple-tab-span")) {
+      return true;
+    }
+    const whiteSpace = (element as HTMLElement).style?.getPropertyValue("white-space");
+    if (whiteSpace) return whiteSpace.startsWith("pre") || whiteSpace === "break-spaces";
+    if (element === block) break;
+  }
+  return false;
+}
+
+/** Text and leading typed tabs of each block, in document order. */
 function collectBlocks(body: HTMLElement) {
   const blocks = new Map<Element, { text: string; tabs: number }>();
   const walker = body.ownerDocument.createTreeWalker(
@@ -148,8 +165,13 @@ function collectBlocks(body: HTMLElement) {
       block.tabs += tabCount;
       continue;
     }
+    const text = node.textContent ?? "";
+    // Google Docs: tabs typed before the text, as tab characters in kept whitespace
+    if (!block.text.trim() && keepsWhitespace(parent, container)) {
+      block.tabs += (text.match(/^\s*/)![0].match(/\t/g) ?? []).length;
+    }
     // Source line breaks are whitespace; only <br> starts a new line
-    block.text += (node.textContent ?? "").replace(/\s+/g, " ");
+    block.text += text.replace(/\s+/g, " ");
   }
   return blocks;
 }
