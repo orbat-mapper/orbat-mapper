@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EditorState } from "@codemirror/state";
+import { EditorState, type Extension } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { htmlToIndentedText, pasteWithIndentation } from "./paste";
 
@@ -12,20 +12,10 @@ const ORBAT = [
   "    3rd Battalion",
 ].join("\n");
 
-/** The parts of Word desktop's clipboard HTML around the copied paragraphs. */
+/** Word desktop's clipboard HTML around the copied paragraphs. */
 function wordDocument(body: string) {
-  return `<html xmlns:o="urn:schemas-microsoft-com:office:office"
-xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
-<head><meta name=Generator content="Microsoft Word 15">
-<style><!--
-p.MsoListParagraph, li.MsoListParagraph {margin-left:36.0pt; font-size:11.0pt;}
-@list l0:level1 {mso-level-number-format:bullet;}
---></style></head>
-<body lang=EN-US style='tab-interval:36.0pt'>
-<!--StartFragment-->
-${body}
-<!--EndFragment-->
-</body></html>`;
+  return `<html xmlns:o="urn:schemas-microsoft-com:office:office"><body lang=EN-US>
+<!--StartFragment-->${body}<!--EndFragment--></body></html>`;
 }
 
 function wordBullet(level: number, text: string, cls = "MsoListParagraphCxSpMiddle") {
@@ -62,7 +52,7 @@ ${wordBullet(2, "3rd Battalion", "MsoListParagraphCxSpLast")}`);
     const html = wordDocument(`
 <p class=MsoNormal>1st Armoured Division<o:p></o:p></p>
 <p class=MsoNormal style='text-indent:36.0pt'>7th Armoured Brigade<o:p></o:p></p>
-<p class=MsoNormal><span style='mso-tab-count:2'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span>1st Battalion<o:p></o:p></p>`);
+<p class=MsoNormal><span style='mso-tab-count:2'>&nbsp; </span>1st Battalion<o:p></o:p></p>`);
     expect(htmlToIndentedText(html, 2)).toBe(
       "1st Armoured Division\n  7th Armoured Brigade\n    1st Battalion",
     );
@@ -96,6 +86,16 @@ ${item(1, "7th Armoured Brigade")}${item(2, "1st Battalion")}${item(2, "2nd Batt
     expect(htmlToIndentedText(html, 2)).toBe("Div\n  Bde\n  Bde 2\n    Bn");
   });
 
+  it("reads shorthand margins", () => {
+    const html = `<p>Div</p><p style="margin: 0 0 0 36pt">Bde</p><p style="padding: 0 0 0 6em">Bn</p>`;
+    expect(htmlToIndentedText(html, 2)).toBe("Div\n  Bde\n    Bn");
+  });
+
+  it("places a list inside an indented container past the container's indent", () => {
+    const html = `<p>Div</p><p style="margin-left:36pt">Bde</p><div style="margin-left:36pt"><ul><li>Bn</li></ul></div>`;
+    expect(htmlToIndentedText(html, 2)).toBe("Div\n  Bde\n    Bn");
+  });
+
   it("indents nested blockquotes", () => {
     const html = `<div>Div</div><blockquote><div>Bde</div><blockquote><div>Bn</div></blockquote></blockquote>`;
     expect(htmlToIndentedText(html, 2)).toBe("Div\n  Bde\n    Bn");
@@ -113,9 +113,7 @@ ${item(1, "7th Armoured Brigade")}${item(2, "1st Battalion")}${item(2, "2nd Batt
       htmlToIndentedText("<table><tr><td>Div</td><td>Bde</td></tr></table>", 2),
     ).toBeNull();
   });
-});
 
-describe("htmlToIndentedText with wrapped source", () => {
   it("keeps a name whole when the HTML source wraps inside it", () => {
     const html = `<p class=MsoNormal>1st Armoured<o:p></o:p></p>
 <p class=MsoNormal style='margin-left:36.0pt'>7th Armoured
@@ -125,12 +123,17 @@ Brigade<o:p></o:p></p>`;
 });
 
 describe("pasteWithIndentation", () => {
-  function paste(doc: string, cursor: number, data: Record<string, string>) {
+  function paste(
+    doc: string,
+    cursor: number,
+    data: Record<string, string>,
+    extensions: Extension = [],
+  ) {
     const view = new EditorView({
       state: EditorState.create({
         doc,
         selection: { anchor: cursor },
-        extensions: pasteWithIndentation(2),
+        extensions: [pasteWithIndentation(2), extensions],
       }),
       parent: document.body,
     });
@@ -141,24 +144,27 @@ describe("pasteWithIndentation", () => {
     view.contentDOM.dispatchEvent(event);
     const text = view.state.doc.toString();
     view.destroy();
-    return { text };
+    return text;
   }
 
   const html = `<p>Bde</p><p style="margin-left:36pt">1 Bn</p><p style="margin-left:36pt">2 Bn</p>`;
 
   it("pastes the HTML's levels under an indented cursor", () => {
-    expect(
-      paste("Div\n  ", 6, { "text/html": html, "text/plain": "Bde\n1 Bn\n2 Bn" }),
-    ).toEqual({
-      text: "Div\n  Bde\n    1 Bn\n    2 Bn",
-    });
+    expect(paste("Div\n  ", 6, { "text/html": html })).toBe(
+      "Div\n  Bde\n    1 Bn\n    2 Bn",
+    );
+  });
+
+  it("runs the text through the host's clipboard input filters", () => {
+    const upper = EditorView.clipboardInputFilter.of((text) => text.toUpperCase());
+    expect(paste("", 0, { "text/html": html }, upper)).toBe("BDE\n  1 BN\n  2 BN");
   });
 
   it("leaves HTML without indentation to the plain-text paste", () => {
     const plain = "Bde\n\tBn";
     expect(
-      paste("", 0, { "text/html": "<p>Bde</p><p>Bn</p>", "text/plain": plain }).text,
+      paste("", 0, { "text/html": "<p>Bde</p><p>Bn</p>", "text/plain": plain }),
     ).toBe(plain);
-    expect(paste("", 0, { "text/plain": plain }).text).toBe(plain);
+    expect(paste("", 0, { "text/plain": plain })).toBe(plain);
   });
 });

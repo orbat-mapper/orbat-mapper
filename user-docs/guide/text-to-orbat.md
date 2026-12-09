@@ -163,7 +163,8 @@ A, Alpha Company [armor]
 
 ### Paste from Word and other documents
 
-When you paste from Microsoft Word, Word for the web, Google Docs or a web page, the editor keeps the hierarchy. Bulleted
+When you paste or drag text from Microsoft Word, Word for the web, Google Docs or a web page, the editor keeps the
+hierarchy. Bulleted
 and numbered list levels and paragraph indents become indentation, and the bullets and numbers are left out. Paste
 under an indented line, and the pasted units go in at that level.
 

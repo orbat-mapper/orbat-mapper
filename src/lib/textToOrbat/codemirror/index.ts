@@ -1,8 +1,8 @@
 /**
  * CodeMirror 6 support for the text format: indentation keys that act on
  * every selection range, metadata and comment highlighting, and autocompletion
- * of icon and echelon words with symbol previews. Text pasted from Word and
- * web pages keeps its indentation and list levels. Multiple selections are the
+ * of icon and echelon words with symbol previews. Text pasted or dropped from
+ * Word and web pages keeps its indentation and list levels. Multiple selections are the
  * host's choice; {@link selectNextOccurrence} is there to bind if wanted.
  *
  * ```ts
@@ -31,7 +31,6 @@ import { completeUnitTypes, type TextToOrbatCompletion } from "./completion";
 import { pasteWithIndentation } from "./paste";
 
 export { selectNextOccurrence } from "./commands";
-export { htmlToIndentedText } from "./paste";
 
 export const TEXT_TO_ORBAT_CLASSES = {
   /** Mark on `[...]`, `// ...` and `|...|` metadata. */
@@ -50,8 +49,8 @@ export interface TextToOrbatEditingOptions {
   /** Draw the symbol shown next to a completion. Without it, none is shown. */
   renderSymbol?: (sidc: string) => Node | null;
   /**
-   * Keep the indentation and list levels of text pasted from Word, Google
-   * Docs and web pages. Default true.
+   * Keep the indentation and list levels of text pasted or dropped from Word,
+   * Google Docs and web pages. Default true.
    */
   pasteWithIndentation?: boolean;
   /** Extra CodeMirror autocompletion config, merged over the defaults. */
