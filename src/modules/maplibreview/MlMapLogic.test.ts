@@ -298,6 +298,49 @@ function createHoverScenario(
   } as any;
 }
 
+/** A scenario with one unit drawn with a custom symbol, at map symbol size 30. */
+function createCustomSymbolScenario() {
+  return {
+    store: {
+      getMutationCount: () => 0,
+      state: {
+        id: "scenario-maplibre-custom-symbol-scale",
+        currentTime: 0,
+        featureStateCounter: 0,
+        customSymbolMap: {
+          "custom-1": {
+            id: "custom-1",
+            name: "Custom",
+            src: "data:image/png;base64,custom",
+            sidc: "10031000000000000000",
+          },
+        },
+      },
+    },
+    unitActions: {
+      isUnitHidden: vi.fn(() => false),
+      getCombinedSymbolOptions: vi.fn(() => ({})),
+    },
+    geo: {
+      everyVisibleUnit: computed(() => [
+        {
+          id: "unit-custom-scale",
+          sidc: "custom1:10031000000000000000:custom-1",
+          shortName: "C1",
+          name: "Custom 1",
+          style: { mapSymbolSize: 30 },
+          _state: {
+            location: [10, 20],
+          },
+        },
+      ]),
+    },
+    time: {
+      setCurrentTime: vi.fn(),
+    },
+  } as any;
+}
+
 function mountMlMapLogic({
   mockMap,
   activeScenario,
@@ -1001,45 +1044,8 @@ describe("MlMapLogic", () => {
     const mapSettings = useMapSettingsStore(pinia);
     mapSettings.mapIconSize = 40;
     mapSettings.mapCustomIconScale = 2;
-    const activeScenario = {
-      store: {
-        getMutationCount: () => 0,
-        state: {
-          id: "scenario-maplibre-custom-symbol-scale",
-          currentTime: 0,
-          featureStateCounter: 0,
-          customSymbolMap: {
-            "custom-1": {
-              id: "custom-1",
-              name: "Custom",
-              src: "data:image/png;base64,custom",
-              sidc: "10031000000000000000",
-            },
-          },
-        },
-      },
-      unitActions: {
-        isUnitHidden: vi.fn(() => false),
-        getCombinedSymbolOptions: vi.fn(() => ({})),
-      },
-      geo: {
-        everyVisibleUnit: computed(() => [
-          {
-            id: "unit-custom-scale",
-            sidc: "custom1:10031000000000000000:custom-1",
-            shortName: "C1",
-            name: "Custom 1",
-            style: { mapSymbolSize: 30 },
-            _state: {
-              location: [10, 20],
-            },
-          },
-        ]),
-      },
-      time: {
-        setCurrentTime: vi.fn(),
-      },
-    } as any;
+    mapSettings.mapUnitHaloStyle = "none";
+    const activeScenario = createCustomSymbolScenario();
 
     mountMlMapLogic({ mockMap, activeScenario, pinia });
 
@@ -1063,6 +1069,41 @@ describe("MlMapLogic", () => {
     expect(source?.setData.mock.calls.length).toBeGreaterThan(initialCallCount);
     restoreImage();
   });
+
+  it.each([
+    ["hard", 129],
+    ["soft", 120],
+  ] as const)(
+    "pads a custom symbol image for a %s halo to %i px",
+    async (style, expectedSize) => {
+      const restoreImage = mockLoadedImage();
+      const mockMap = createMockMap();
+      const pinia = createPinia();
+      setActivePinia(pinia);
+      const mapSettings = useMapSettingsStore(pinia);
+      mapSettings.mapIconSize = 40;
+      mapSettings.mapCustomIconScale = 2;
+      mapSettings.mapUnitHaloStyle = style;
+      const activeScenario = createCustomSymbolScenario();
+
+      mountMlMapLogic({ mockMap, activeScenario, pinia });
+
+      const source = mockMap.getSource("unitSource");
+      const setDataCalls = source?.setData.mock.calls ?? [];
+      const unitData = setDataCalls[setDataCalls.length - 1]?.[0];
+      const symbolKey = unitData.features[0].properties.symbolKey;
+      mockMap.resolveMissingImage(symbolKey);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      const addImageCalls = mockMap.map.addImage.mock.calls;
+      // The 60 px image at pixel ratio 2, with a 2.1 px hard halo on each side.
+      expect(addImageCalls[addImageCalls.length - 1]?.[1]).toMatchObject({
+        width: expectedSize,
+        height: expectedSize,
+      });
+      restoreImage();
+    },
+  );
 
   it("scales MapLibre unit label offset with custom icon scale", () => {
     const mockMap = createMockMap();

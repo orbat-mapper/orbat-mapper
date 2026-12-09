@@ -6,16 +6,62 @@ import {
   softGlowReach,
   softGlowSvg,
   HARD_HALO_WIDTH,
+  hardHaloWidthPx,
+  haloOutlineOptions,
+  normalizeHardHaloSettings,
+  HARD_HALO_DEFAULTS,
   normalizeSoftHaloSettings,
   SOFT_HALO_DEFAULTS,
   softHaloOutlineOptions,
   softHaloPadding,
-} from "@/symbology/softHalo";
+} from "@/symbology/unitHalo";
 
 const SOFT = SOFT_HALO_DEFAULTS;
 
 const SIDC = "10031000151211000000";
 const BASE = { size: 25, uniqueDesignation: "1/2" };
+
+describe("hard unit halo", () => {
+  it.each([HARD_HALO_WIDTH, 15])(
+    "reaches as far past a custom symbol as milsymbol's outline %i wide does",
+    (width) => {
+      const plain = new ms.Symbol(SIDC, { ...BASE, outlineWidth: 0 });
+      const hard = new ms.Symbol(SIDC, {
+        ...BASE,
+        ...haloOutlineOptions({ style: "hard", hard: { ...HARD_HALO_DEFAULTS, width } }),
+      });
+      const reach = (hard.getSize().width - plain.getSize().width) / 2;
+      expect(hardHaloWidthPx(BASE.size, width)).toBeCloseTo(reach, 1);
+    },
+  );
+
+  it("draws the outline and text outline in its color and opacity", () => {
+    expect(haloOutlineOptions(undefined)).toMatchObject({
+      outlineColor: "rgba(255, 255, 255, 1)",
+      infoOutlineColor: "rgba(255, 255, 255, 1)",
+    });
+    expect(
+      haloOutlineOptions({
+        style: "hard",
+        hard: { width: 12, color: "#000000", opacity: 0.5 },
+      }),
+    ).toEqual({
+      outlineWidth: 12,
+      outlineColor: "rgba(0, 0, 0, 0.5)",
+      infoOutlineColor: "rgba(0, 0, 0, 0.5)",
+    });
+  });
+
+  it("keeps stored settings whole and in range", () => {
+    expect(normalizeHardHaloSettings(undefined)).toEqual(HARD_HALO_DEFAULTS);
+    expect(
+      normalizeHardHaloSettings({ width: 99, color: "#ABCDEF", opacity: 3 }),
+    ).toEqual({ width: 20, color: "#abcdef", opacity: 1 });
+    expect(normalizeHardHaloSettings({ color: "red", opacity: "x" })).toEqual(
+      HARD_HALO_DEFAULTS,
+    );
+  });
+});
 
 describe("soft unit halo", () => {
   it("measures the symbol as the hard halo does, and pads it evenly for the glow", () => {

@@ -74,11 +74,13 @@ import {
   customSymbolGlowLayout,
   customSymbolGlowSvg,
   haloOutlineOptions,
+  hardHaloWidthPx,
+  type HardHaloSettings,
   rasterizeSvg,
   softGlowSvg,
   softHaloPadding,
   type UnitHalo,
-} from "@/symbology/softHalo";
+} from "@/symbology/unitHalo";
 import { TAB_TOOLS } from "@/types/constants";
 import { storeToRefs } from "pinia";
 import { useUnitSettingsStore } from "@/stores/geoStore";
@@ -133,7 +135,6 @@ type MilSymbolCacheEntry = {
   symbolOptions: ReturnType<typeof unitActions.getCombinedSymbolOptions>;
   textAmplifiers: Omit<TextAmplifiers, "uniqueDesignation">;
   uniqueDesignation: string;
-  /** Unset for the hard halo, so its image ids stay as they were. */
   halo?: UnitHalo;
 };
 
@@ -142,7 +143,10 @@ type CustomSymbolCacheEntry = {
   customSymbol: CustomSymbol;
   size: number;
   color?: string;
-  /** Set only on a soft halo's glow entry; the symbol image itself has no halo. */
+  /** The hard halo, drawn around the image's alpha `widthPx` CSS px wide; unset for
+   *  none. */
+  hardHalo?: HardHaloSettings & { widthPx: number };
+  /** Set only on a soft halo's glow entry; the symbol image itself has no soft halo. */
   halo?: Extract<UnitHalo, { style: "soft" }>;
 };
 
@@ -503,13 +507,48 @@ function getUnitLabelOffsetY(
   return (bottom + UNIT_LABEL_GAP) / getUnitLabelTextSize();
 }
 
-// Rasterize a loaded custom-symbol image (with optional selection highlight and
-// color tint) to a canvas at the given pixel ratio. Pure draw step shared by the
-// live map and the export, which differ only in the target pixel ratio.
+// Draw `source`'s silhouette in `color` at `opacity`, grown by `radius` px: a crisp
+// outline once `source` is drawn over it. Stamped over the disk in rings a pixel
+// apart, so thin and small marks are outlined all round. Growing it step by step
+// from the grown shape would be cheaper, but the antialiased edges then add up and
+// it grows too far. The stamps overlap, so they go down opaque, are colored once,
+// and are faded as a whole.
+function drawSilhouetteOutline(
+  ctx: CanvasRenderingContext2D,
+  source: HTMLCanvasElement,
+  x: number,
+  y: number,
+  { radius, color, opacity }: { radius: number; color: string; opacity: number },
+) {
+  const pad = Math.ceil(radius);
+  const outline = document.createElement("canvas");
+  outline.width = source.width + 2 * pad;
+  outline.height = source.height + 2 * pad;
+  const outlineCtx = outline.getContext("2d");
+  if (!outlineCtx) return;
+  for (let ring = 1; ring <= pad; ring++) {
+    const r = Math.min(ring, radius);
+    const steps = Math.max(8, Math.ceil(2 * Math.PI * r));
+    for (let step = 0; step < steps; step++) {
+      const angle = (2 * Math.PI * step) / steps;
+      outlineCtx.drawImage(source, pad + r * Math.cos(angle), pad + r * Math.sin(angle));
+    }
+  }
+  outlineCtx.globalCompositeOperation = "source-in";
+  outlineCtx.fillStyle = color;
+  outlineCtx.fillRect(0, 0, outline.width, outline.height);
+  ctx.globalAlpha = opacity;
+  ctx.drawImage(outline, x - pad, y - pad);
+  ctx.globalAlpha = 1;
+}
+
+// Rasterize a loaded custom-symbol image (with optional selection highlight, hard
+// halo and color tint) to a canvas at the given pixel ratio. Pure draw step shared by
+// the live map and the export, which differ only in the target pixel ratio.
 function drawCustomSymbolCanvas(
   image: HTMLImageElement,
   imageId: string,
-  { customSymbol, size, color }: CustomSymbolCacheEntry,
+  { customSymbol, size, color, hardHalo }: CustomSymbolCacheEntry,
   pixelRatio: number,
 ): HTMLCanvasElement | null {
   const width = image.naturalWidth || image.width;
@@ -517,8 +556,14 @@ function drawCustomSymbolCanvas(
   if (!(width > 0 && height > 0)) return null;
 
   const isSelected = imageId.startsWith("sel-");
+  // The selection outline takes the hard halo's place, as it does on milsymbols.
+  const halo = isSelected ? undefined : hardHalo;
   const highlightPadding = isSelected ? Math.max(8, Math.ceil(size * 0.3)) : 0;
-  const box = customSymbolBox(size, customSymbol.anchor, highlightPadding);
+  const box = customSymbolBox(
+    size,
+    customSymbol.anchor,
+    highlightPadding + (halo?.widthPx ?? 0),
+  );
   const paddedWidth = Math.ceil(box.width * pixelRatio);
   const paddedHeight = Math.ceil(box.height * pixelRatio);
   const drawX = Math.round(box.x * pixelRatio);
@@ -530,41 +575,35 @@ function drawCustomSymbolCanvas(
   canvas.height = paddedHeight;
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
+  // The image, tinted on its own so the tint stays off the halo.
+  const symbol = document.createElement("canvas");
+  symbol.width = drawSize;
+  symbol.height = drawSize;
+  const symbolCtx = symbol.getContext("2d");
+  if (!symbolCtx) return null;
+  symbolCtx.drawImage(image, 0, 0, drawSize, drawSize);
+  if (color) {
+    symbolCtx.globalCompositeOperation = "source-atop";
+    symbolCtx.fillStyle = color;
+    symbolCtx.fillRect(0, 0, drawSize, drawSize);
+  }
+  if (halo && halo.widthPx > 0) {
+    drawSilhouetteOutline(ctx, symbol, drawX, drawY, {
+      radius: halo.widthPx * pixelRatio,
+      color: halo.color,
+      opacity: halo.opacity,
+    });
+  }
   if (isSelected) {
-    const outlineCanvas = document.createElement("canvas");
-    outlineCanvas.width = drawSize;
-    outlineCanvas.height = drawSize;
-    const outlineCtx = outlineCanvas.getContext("2d");
-    if (outlineCtx) {
-      outlineCtx.drawImage(image, 0, 0, drawSize, drawSize);
-      outlineCtx.globalCompositeOperation = "source-in";
-      outlineCtx.fillStyle = "yellow";
-      outlineCtx.fillRect(0, 0, drawSize, drawSize);
-      const outlineWidth = Math.max(4, Math.round(size * 0.12 * pixelRatio));
-      for (const [offsetX, offsetY] of [
-        [-outlineWidth, 0],
-        [outlineWidth, 0],
-        [0, -outlineWidth],
-        [0, outlineWidth],
-        [-outlineWidth, -outlineWidth],
-        [outlineWidth, -outlineWidth],
-        [-outlineWidth, outlineWidth],
-        [outlineWidth, outlineWidth],
-      ]) {
-        ctx.drawImage(outlineCanvas, drawX + offsetX, drawY + offsetY);
-      }
-    }
+    drawSilhouetteOutline(ctx, symbol, drawX, drawY, {
+      radius: Math.max(4, Math.round(size * 0.12 * pixelRatio)),
+      color: "yellow",
+      opacity: 1,
+    });
     ctx.shadowColor = "yellow";
     ctx.shadowBlur = Math.max(10, Math.round(size * 0.35));
   }
-  ctx.drawImage(image, drawX, drawY, drawSize, drawSize);
-  ctx.shadowBlur = 0;
-  if (color && typeof ctx.fillRect === "function") {
-    ctx.globalCompositeOperation = "source-atop";
-    ctx.fillStyle = color;
-    ctx.fillRect(drawX, drawY, drawSize, drawSize);
-    ctx.globalCompositeOperation = "source-over";
-  }
+  ctx.drawImage(symbol, drawX, drawY);
   return canvas;
 }
 
@@ -1518,6 +1557,7 @@ watch(
     () => mapSettings.mapWrapLabelWidth,
     () => mapSettings.mapUnitHaloStyle,
     () => mapSettings.mapSoftHalo,
+    () => mapSettings.mapHardHalo,
   ],
   () => addUnits(),
 );
@@ -1703,7 +1743,7 @@ function getUnitHalo(): Pick<MilSymbolCacheEntry, "halo"> {
   const style = mapSettings.mapUnitHaloStyle;
   if (style === "soft") return { halo: { style, soft: { ...mapSettings.mapSoftHalo } } };
   if (style === "none") return { halo: { style } };
-  return {};
+  return { halo: { style, hard: { ...mapSettings.mapHardHalo } } };
 }
 
 // A soft halo's glow, in its own cache entry so its settings never change the symbol
@@ -1772,6 +1812,15 @@ function buildUnitFeature(
           customSymbol,
           size: renderedSymbolSize,
           color: combinedSymbolOptions.fillColor,
+          // As wide as a milsymbol's hard halo at the size it would be drawn.
+          ...(mapSettings.mapUnitHaloStyle === "hard"
+            ? {
+                hardHalo: {
+                  ...mapSettings.mapHardHalo,
+                  widthPx: hardHaloWidthPx(baseSymbolSize, mapSettings.mapHardHalo.width),
+                },
+              }
+            : {}),
         }
       : {
           kind: "milsymbol",

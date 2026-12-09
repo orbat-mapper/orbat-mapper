@@ -16,11 +16,14 @@ import {
 } from "@/geo/atlasStyle/layerGroups";
 import {
   isUnitHaloStyle,
+  normalizeHardHaloSettings,
   normalizeSoftHaloSettings,
+  HARD_HALO_DEFAULTS,
   SOFT_HALO_DEFAULTS,
+  type HardHaloSettings,
   type SoftHaloSettings,
   type UnitHaloStyle,
-} from "@/symbology/softHalo";
+} from "@/symbology/unitHalo";
 import {
   DEFAULT_SMALLEST_PLACE,
   isSmallestPlace,
@@ -65,6 +68,21 @@ function migrateLegacyRememberedArchive(): RememberedBasemapArchive[] {
   } catch {
     return [];
   }
+}
+
+/** Stored JSON settings read through `normalize`, which makes a missing or bad
+ *  value its default. */
+function normalizedJsonSerializer<T>(normalize: (value: unknown) => T) {
+  return {
+    read: (value: string): T => {
+      try {
+        return normalize(JSON.parse(value));
+      } catch {
+        return normalize(undefined);
+      }
+    },
+    write: (value: T) => JSON.stringify(value),
+  };
 }
 
 export const useMapSettingsStore = defineStore("mapSettings", {
@@ -148,21 +166,15 @@ export const useMapSettingsStore = defineStore("mapSettings", {
         write: (value) => value,
       },
     }),
+    mapHardHalo: useLocalStorage<HardHaloSettings>(
+      "mapHardHalo",
+      { ...HARD_HALO_DEFAULTS },
+      { serializer: normalizedJsonSerializer(normalizeHardHaloSettings) },
+    ),
     mapSoftHalo: useLocalStorage<SoftHaloSettings>(
       "mapSoftHalo",
       { ...SOFT_HALO_DEFAULTS },
-      {
-        serializer: {
-          read: (value) => {
-            try {
-              return normalizeSoftHaloSettings(JSON.parse(value));
-            } catch {
-              return { ...SOFT_HALO_DEFAULTS };
-            }
-          },
-          write: (value) => JSON.stringify(value),
-        },
-      },
+      { serializer: normalizedJsonSerializer(normalizeSoftHaloSettings) },
     ),
     mapProjection: useLocalStorage<MapProjection>("mapProjection", "globe"),
     mapLibreUnitRotationMode: useLocalStorage<MapLibreUnitRotationMode>(
