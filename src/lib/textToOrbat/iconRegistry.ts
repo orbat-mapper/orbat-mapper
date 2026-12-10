@@ -835,3 +835,13 @@ export const BUILTIN_ICON_DEFINITIONS: IconDefinition[] = [
 // ---------------------------------------------------------------------------
 
 export const ICON_UNSPECIFIED = "0000000000";
+
+/**
+ * Template SIDC of the generic airborne entry: infantry with the Airborne
+ * modifier. A name that also matches another land unit icon gets that icon
+ * with the Airborne modifier instead, as in "airborne engineer".
+ */
+export const ICON_AIRBORNE = "10001000001211000001";
+
+/** Sector 2 modifier code for Airborne (land units). */
+export const AIRBORNE_MODIFIER = "01";
