@@ -187,6 +187,15 @@ function controlMeasureAmplifiers(
   return Object.keys(result).length ? result : undefined;
 }
 
+/** An MSS corridor's `Width` (meters) as an air corridor's true width. */
+function corridorWidth(
+  kind: ControlMeasureKind,
+  { Width: width }: Record<string, number>,
+) {
+  const corridor = getControlMeasureMetadata(kind).drawRule === "Corridor1";
+  return corridor && width > 0 ? { width } : {};
+}
+
 function controlMeasureItem(
   graphic: MilXGraphic,
   resolution: Extract<Resolution, { type: "control-measure" }>,
@@ -205,6 +214,7 @@ function controlMeasureItem(
     options: {
       ...(getDefaultOptions(kind) as Record<string, unknown>),
       ...resolution.options,
+      ...corridorWidth(kind, graphic.locationAttributes),
       ...appearance?.options,
     },
     ...(graphic.name ? { name: graphic.name } : {}),

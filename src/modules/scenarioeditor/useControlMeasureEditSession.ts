@@ -25,7 +25,7 @@ import type { Position } from "geojson";
 import {
   canReverseControlMeasure,
   getControlMeasureModifierDrag,
-  getControlMeasureVertexAlignedOptions,
+  getControlMeasureVertexWidthOptions,
   hasControlMeasureDetailHandles,
   reverseControlMeasure,
 } from "@orbat-mapper/control-measures";
@@ -237,6 +237,7 @@ export function useControlMeasureEditSession(
       kind: graphic.kind,
       controlPoints: session.controlPoints,
       options: graphic.options ?? {},
+      amplifierPlacements: graphic.amplifierPlacements,
     });
   }
 
@@ -248,6 +249,9 @@ export function useControlMeasureEditSession(
       ...graphic,
       controlPoints: edit.controlPoints,
       options: edit.options,
+      // A corridor's segment labels are renumbered with its points, so a moved
+      // label stays on its segment in the same undo step.
+      ...(edit.amplifierPlacements && { amplifierPlacements: edit.amplifierPlacements }),
     }));
   }
 
@@ -451,7 +455,7 @@ export function useControlMeasureEditSession(
         const editSession = asControlMeasureEditSession(opened);
         if (!editSession) return;
         adopt(editSession);
-        widthKeys = getControlMeasureVertexAlignedOptions(startMeasure.kind);
+        widthKeys = getControlMeasureVertexWidthOptions(startMeasure.kind);
         flowWidths = startMeasure.kind === "flow-arrow";
         supportsWidthGrips.value = hasControlMeasureDetailHandles(startMeasure.kind);
         canAddFlow.value = getControlMeasureModifierDrag(startMeasure.kind) !== null;
