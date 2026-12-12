@@ -2,7 +2,7 @@ import { mount } from "@vue/test-utils";
 import { defineComponent, ref } from "vue";
 import { describe, expect, it } from "vitest";
 import { activeScenarioKey } from "@/components/injects";
-import type { UnitSearchResult } from "@/components/types";
+import type { ControlMeasureSearchResult, UnitSearchResult } from "@/components/types";
 import { useActionSearch, useScenarioSearch } from "./searching";
 
 const SearchHarness = defineComponent({
@@ -119,5 +119,82 @@ describe("useScenarioSearch", () => {
 
     expect(hit.highlight).not.toContain("<");
     expect(hit.highlight).toContain("img src=x");
+  });
+});
+
+describe("ranking scenario items against catalogue items", () => {
+  const units = {
+    "unit-1": {
+      id: "unit-1",
+      name: "Phase Line Recon Team",
+      sidc: "10031000000000000000",
+    },
+    "unit-2": {
+      id: "unit-2",
+      name: "Phalanx Lines Battery",
+      sidc: "10031000000000000000",
+    },
+  };
+
+  // A catalogue entry with a short name scores better than a scenario item matching
+  // just as well, because fuzzysort penalizes longer targets.
+  function catalogueHit(name: string, score: number): ControlMeasureSearchResult {
+    return {
+      category: "Control measures",
+      id: "phase-line",
+      index: 0,
+      name,
+      entity: "Maneuver Lines",
+      qualifier: "",
+      highlight: name,
+      score,
+    };
+  }
+
+  function groupOrder(
+    unitMap: Record<string, any>,
+    query: string,
+    catalogue: ControlMeasureSearchResult[],
+  ) {
+    const Harness = defineComponent({
+      setup: () => useScenarioSearch(undefined, () => catalogue),
+      template: "<div />",
+    });
+    const wrapper = mount(Harness, {
+      global: {
+        provide: {
+          [activeScenarioKey as symbol]: {
+            unitActions: {
+              units: ref(Object.values(unitMap)),
+              getCombinedSymbolOptions: () => ({}),
+            },
+            store: { state: { events: [], eventMap: {} } },
+            geo: { itemsInfo: ref([]), mapLayers: ref([]) },
+            helpers: { getUnitById: (id: string) => unitMap[id] },
+          },
+        },
+      },
+    });
+    const { groups } = (
+      wrapper.vm as unknown as {
+        search: (q: string) => { groups: Map<string, unknown[]> };
+      }
+    ).search(query);
+    return [...groups.keys()];
+  }
+
+  it("puts a well-matching scenario item before a better-scoring catalogue item", () => {
+    expect(groupOrder(units, "phase line", [catalogueHit("Phase line", 0)])).toEqual([
+      "Units",
+      "Control measures",
+    ]);
+  });
+
+  it("lets a good catalogue match beat scenario items that barely match", () => {
+    const weakOnly = { "unit-2": units["unit-2"] };
+    expect(groupOrder(weakOnly, "phase", [catalogueHit("Phase line", -5)])).toEqual([
+      "Control measures",
+      "Units",
+    ]);
   });
 });

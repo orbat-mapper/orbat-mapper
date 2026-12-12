@@ -17,6 +17,7 @@ import {
   ShareIcon,
   TableCellsIcon as TableIcon,
 } from "@heroicons/vue/24/outline";
+import type { ControlMeasureId } from "@orbat-mapper/control-measures";
 import { inputEventFilter } from "@/components/helpers";
 import { useRoute, useRouter } from "vue-router";
 import { useUiStore } from "@/stores/uiStore";
@@ -159,6 +160,8 @@ const onFeatureSelectHook = createEventHook<{
 const onEventSelectHook = createEventHook<EventSearchResult>();
 const onPlaceSelectHook = createEventHook<PhotonSearchResult>();
 const onScenarioActionHook = createEventHook<{ action: ScenarioActions }>();
+const onControlMeasureSelectHook = createEventHook<{ kind: ControlMeasureId }>();
+const controlMeasureSearchEnabled = ref(false);
 provide(searchActionsKey, {
   onUnitSelectHook,
   onLayerSelectHook,
@@ -167,6 +170,8 @@ provide(searchActionsKey, {
   onPlaceSelectHook,
   onImageLayerSelectHook,
   onScenarioActionHook,
+  onControlMeasureSelectHook,
+  controlMeasureSearchEnabled,
 });
 
 const { state, undo, redo, canRedo, canUndo } = props.activeScenario.store;
@@ -680,6 +685,7 @@ if (firstOverlayLayerId) {
       @select-event="onEventSelect"
       @select-place="onPlaceSelectHook.trigger($event)"
       @select-action="onScenarioAction"
+      @select-control-measure="onControlMeasureSelectHook.trigger({ kind: $event })"
     />
     <LoadScenarioDialog
       v-if="showLoadModal"
