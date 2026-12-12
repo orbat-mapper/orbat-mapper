@@ -4,6 +4,7 @@ import type { ScenarioActions, SideAction, UnitAction } from "@/types/constants"
 import type { InjectionKey } from "vue";
 import type { CurrentState, UnitSymbolOptions } from "@/types/scenarioModels";
 import type { DropTarget, EntityId } from "@/types/base";
+import type { ControlMeasureId } from "@orbat-mapper/control-measures";
 
 export interface ButtonGroupItem {
   label: string;
@@ -30,7 +31,14 @@ export interface NewSelectItem<T = string | number> {
 }
 
 export interface SearchResult {
-  category: "Units" | "Features" | "Events" | "Places" | "Actions" | "Map layers";
+  category:
+    | "Units"
+    | "Features"
+    | "Events"
+    | "Places"
+    | "Actions"
+    | "Map layers"
+    | "Control measures";
   index: number;
   id: string | number;
   score: number;
@@ -70,6 +78,13 @@ export interface ActionSearchResult extends SearchResult {
   category: "Actions";
   action: ScenarioActions;
   icon?: string;
+}
+
+export interface ControlMeasureSearchResult extends SearchResult {
+  category: "Control measures";
+  id: ControlMeasureId;
+  entity: string;
+  qualifier: string;
 }
 
 export type CloneTarget = "end" | "above" | "below";

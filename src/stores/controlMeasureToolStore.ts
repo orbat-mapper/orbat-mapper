@@ -87,6 +87,14 @@ export const useControlMeasureToolStore = defineStore("controlMeasureTool", {
         ...this.pinnedKinds.filter((pinned) => pinned !== kind),
       ].slice(0, MAX_PINNED_CONTROL_MEASURE_KINDS);
     },
+    /**
+     * A kind picked to draw: remembered for the defaults popover and pinned, so the
+     * kinds actually drawn end up one click away on the toolbar.
+     */
+    pickKind(kind: ControlMeasureId) {
+      this.lastKind = kind;
+      this.pinKind(kind);
+    },
     unpinKind(kind: ControlMeasureId) {
       this.pinnedKinds = this.pinnedKinds.filter((pinned) => pinned !== kind);
     },

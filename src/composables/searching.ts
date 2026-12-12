@@ -4,6 +4,7 @@ import { groupBy, htmlTagEscape, injectStrict } from "@/utils";
 import { activeScenarioKey } from "@/components/injects";
 import type {
   ActionSearchResult,
+  ControlMeasureSearchResult,
   EventSearchResult,
   MapLayerSearchResult,
   LayerFeatureSearchResult,
@@ -11,8 +12,28 @@ import type {
 } from "@/components/types";
 import type { ScenarioActions } from "@/types/constants";
 
+// fuzzysort (v2) scores a real match within a few hundred of 0 (a perfect match);
+// a query matched only through scattered letters scores in the tens of thousands.
+const WEAK_MATCH_SCORE = -1000;
+
+// Groups that are the same in every scenario, as opposed to the scenario's own items.
+const CATALOGUE_CATEGORIES = new Set(["Actions", "Control measures"]);
+
+/**
+ * Where a result group ranks in the palette, lowest first: the scenario's own items
+ * when they match properly, then the app-wide catalogues, then anything matching only
+ * weakly. Raw scores alone would put catalogue entries first, since fuzzysort
+ * penalizes longer targets and catalogue names are short.
+ */
+function groupTier(group: readonly { score: number; category: string }[]): number {
+  const top = group[0];
+  if (!top || top.score <= WEAK_MATCH_SCORE) return 2;
+  return CATALOGUE_CATEGORIES.has(top.category) ? 1 : 0;
+}
+
 export function useScenarioSearch(
   searchActions?: (query: string) => ActionSearchResult[],
+  searchControlMeasures?: (query: string) => ControlMeasureSearchResult[],
 ) {
   const {
     unitActions,
@@ -135,38 +156,31 @@ export function useScenarioSearch(
       | EventSearchResult[]
       | MapLayerSearchResult[]
       | ActionSearchResult[]
+      | ControlMeasureSearchResult[]
     )[],
   ) {
-    const combinedHits = hits.sort((a, b) => {
-      const scoreA = a[0]?.score ?? 1000;
-      const scoreB = b[0]?.score ?? 1000;
-      return scoreB - scoreA;
+    const combinedHits = [...hits].sort((a, b) => {
+      const tierA = groupTier(a);
+      const tierB = groupTier(b);
+      if (tierA !== tierB) return tierA - tierB;
+      return (b[0]?.score ?? -Infinity) - (a[0]?.score ?? -Infinity);
     });
-    return [...combinedHits.flat()].map((e, index) => ({
+    return combinedHits.flat().map((e, index) => ({
       ...e,
       index,
     }));
   }
 
   function search(query: string) {
-    const unitHits = searchUnits(query);
-    const featureHits = searchLayerFeatures(query);
-    const imageLayerHits = searchImageLayers(query);
-    const eventHits = searchEvents(query);
-    const actionHits = searchActions ? searchActions(query) : [];
     const allHits = combineHits([
-      unitHits,
-      featureHits,
-      eventHits,
-      imageLayerHits,
-      actionHits,
+      searchUnits(query),
+      searchLayerFeatures(query),
+      searchEvents(query),
+      searchImageLayers(query),
+      searchActions?.(query) ?? [],
+      searchControlMeasures?.(query) ?? [],
     ]);
-    const numberOfHits =
-      unitHits.length +
-      featureHits.length +
-      eventHits.length +
-      imageLayerHits.length +
-      actionHits.length;
+    const numberOfHits = allHits.length;
     return { numberOfHits, groups: groupBy(allHits, "category") };
   }
 

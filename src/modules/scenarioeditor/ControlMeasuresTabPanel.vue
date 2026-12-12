@@ -108,10 +108,7 @@ function arm(entry: ControlMeasureCatalogueEntry) {
     return;
   }
   const kind: ControlMeasureId = placement.graphicKind;
-  // As the toolbar's picker does: remember the kind for the defaults popover, and pin
-  // it so the kinds actually drawn end up one click away on the toolbar.
-  toolStore.lastKind = kind;
-  toolStore.pinKind(kind);
+  toolStore.pickKind(kind);
   scenarioDraw.arm({ kind: "cmDraw", graphicKind: kind });
 }
 

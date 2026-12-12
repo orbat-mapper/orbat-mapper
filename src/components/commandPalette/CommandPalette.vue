@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch, watchEffect } from "vue";
+import { computed, defineAsyncComponent, ref, shallowRef, watch, watchEffect } from "vue";
 import {
   ListboxContent,
   ListboxGroup,
@@ -14,6 +14,7 @@ import CommandPaletteUnitItem from "@/components/commandPalette/CommandPaletteUn
 import CommandPaletteLayerFeatureItem from "@/components/commandPalette/CommandPaletteLayerFeatureItem.vue";
 import type {
   ActionSearchResult,
+  ControlMeasureSearchResult,
   EventSearchResult,
   LayerFeatureSearchResult,
   MapLayerSearchResult,
@@ -31,6 +32,12 @@ import CommandPaletteDialog from "@/components/commandPalette/CommandPaletteDial
 import CommandPaletteInput from "@/components/commandPalette/CommandPaletteInput.vue";
 import CommandPaletteFooter from "@/components/commandPalette/CommandPaletteFooter.vue";
 import { isGeoSearchAvailable } from "@/utils/runtimeEnvironment";
+import { searchActionsKey } from "@/components/injects";
+import { injectStrict } from "@/utils";
+
+const loadControlMeasureItem = () =>
+  import("@/components/commandPalette/CommandPaletteControlMeasureItem.vue");
+const CommandPaletteControlMeasureItem = defineAsyncComponent(loadControlMeasureItem);
 
 const emit = defineEmits([
   "select-unit",
@@ -40,13 +47,38 @@ const emit = defineEmits([
   "select-event",
   "select-action",
   "select-image-layer",
+  "select-control-measure",
 ]);
 
 const geoStore = useGeoStore();
 const uiStore = useUiStore();
 const { photonSearch } = useGeoSearch();
 const { searchActions, actionItems } = useActionSearch();
+const { controlMeasureSearchEnabled } = injectStrict(searchActionsKey);
 const open = defineModel<boolean>({ default: false });
+
+// Control-measure search is fetched the first time the palette opens where a picked
+// kind can be drawn, together with its row component.
+type ControlMeasureSearchModule =
+  typeof import("@/components/commandPalette/controlMeasureSearch");
+const controlMeasureSearch = shallowRef<ControlMeasureSearchModule>();
+let controlMeasureSearchLoad: Promise<void> | undefined;
+watchEffect(() => {
+  if (!open.value || !controlMeasureSearchEnabled.value) return;
+  controlMeasureSearchLoad ??= Promise.all([
+    import("@/components/commandPalette/controlMeasureSearch"),
+    loadControlMeasureItem(),
+  ]).then(
+    ([module]) => void (controlMeasureSearch.value = module),
+    // Let the next open retry, e.g. after a dropped connection.
+    () => void (controlMeasureSearchLoad = undefined),
+  );
+});
+
+function searchControlMeasures(q: string): ControlMeasureSearchResult[] {
+  if (!controlMeasureSearchEnabled.value) return [];
+  return controlMeasureSearch.value?.searchControlMeasures(q) ?? [];
+}
 
 const rawQuery = ref("");
 const query = computed(() => rawQuery.value.replace(/^[#@>]/, ""));
@@ -64,7 +96,7 @@ const isActionSearch = computed(
 
 const debouncedQuery = useDebounce(query, 200);
 const geoDebouncedQuery = useDebounce(query, 500);
-const { search } = useScenarioSearch(searchActions);
+const { search } = useScenarioSearch(searchActions, searchControlMeasures);
 
 interface ExtendedPhotonSearchResult extends PhotonSearchResult {
   category: "Places";
@@ -90,7 +122,13 @@ watch(open, (isOpen) => {
 });
 
 watchEffect(() => {
-  if (isGeoSearch.value || isActionSearch.value || !debouncedQuery.value.trim()) return;
+  if (
+    !open.value ||
+    isGeoSearch.value ||
+    isActionSearch.value ||
+    !debouncedQuery.value.trim()
+  )
+    return;
   const { numberOfHits, groups } = search(debouncedQuery.value);
   hitCount.value = numberOfHits;
   groupedHits.value = groups;
@@ -121,7 +159,8 @@ type SearchHit =
   | EventSearchResult
   | ExtendedPhotonSearchResult
   | ActionSearchResult
-  | MapLayerSearchResult;
+  | MapLayerSearchResult
+  | ControlMeasureSearchResult;
 
 function onSelect(value: unknown) {
   const item = value as SearchHit | null;
@@ -141,6 +180,8 @@ function onSelect(value: unknown) {
     emit("select-place", item);
   } else if (item.category === "Actions") {
     emit("select-action", item.action);
+  } else if (item.category === "Control measures") {
+    emit("select-control-measure", item.id);
   }
   open.value = false;
 }
@@ -195,6 +236,10 @@ function onSelect(value: unknown) {
                 :center="mapCenter"
               />
               <CommandPaletteActionItem v-else-if="item.category === 'Actions'" :item />
+              <CommandPaletteControlMeasureItem
+                v-else-if="item.category === 'Control measures'"
+                :item
+              />
               <p v-else>{{ item }}</p>
             </ListboxItem>
           </ListboxGroup>

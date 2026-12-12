@@ -1,6 +1,10 @@
 <script setup lang="ts">
+import { onUnmounted, watchEffect } from "vue";
 import type { Map as MlMap } from "maplibre-gl";
 import type { Feature } from "geojson";
+import { scenarioDrawKey, searchActionsKey } from "@/components/injects";
+import { useControlMeasureToolStore } from "@/stores/controlMeasureToolStore";
+import { injectStrict } from "@/utils";
 import { useGeoStore } from "@/stores/geoStore";
 import { useScenarioMapSearchActions } from "@/modules/scenarioeditor/useScenarioMapSearchActions";
 import type { PhotonSearchResult } from "@/composables/geosearching";
@@ -108,6 +112,26 @@ useScenarioMapSearchActions({
   showLeftPanelOnLayerSelect: true,
   showLeftPanelOnImageLayerSelect: true,
   showLeftPanelOnAddLayer: true,
+});
+
+// Control measures picked in the command palette are armed here, where the draw owner
+// lives.
+const { arm, canControlMeasures } = injectStrict(scenarioDrawKey);
+const { onControlMeasureSelectHook, controlMeasureSearchEnabled } =
+  injectStrict(searchActionsKey);
+const controlMeasureStore = useControlMeasureToolStore();
+
+watchEffect(() => {
+  controlMeasureSearchEnabled.value = canControlMeasures.value;
+});
+onUnmounted(() => {
+  controlMeasureSearchEnabled.value = false;
+});
+
+onControlMeasureSelectHook.on(({ kind }) => {
+  if (!canControlMeasures.value) return;
+  controlMeasureStore.pickKind(kind);
+  arm({ kind: "cmDraw", graphicKind: kind });
 });
 </script>
 
