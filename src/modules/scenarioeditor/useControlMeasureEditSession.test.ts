@@ -337,6 +337,19 @@ describe("width grips", () => {
     expect(edit.supportsWidthGrips.value).toBe(false);
     scope.stop();
   });
+  it("leaves a corridor's anchor points alone: they are not widths", () => {
+    const { edit, fake, scope } = setup({ graphicKind: "air-corridor" });
+    edit.start("cm-1");
+    expect(edit.supportsWidthGrips.value).toBe(false);
+    const session = fake.editSession!.session;
+    session.setOptions({ anchorPoints: [null, { kind: "ccp" }] });
+    expect(edit.canResetVertexWidths.value).toBe(false);
+    edit.resetVertexWidths();
+    expect(session.workingGraphic.options).toMatchObject({
+      anchorPoints: [null, { kind: "ccp" }],
+    });
+    scope.stop();
+  });
 });
 
 describe("reverse direction", () => {
@@ -354,6 +367,30 @@ describe("reverse direction", () => {
     edit.stop();
     expect(storedControlPoints(scenario)).toEqual(session.workingGraphic.controlPoints);
     expect(edit.canReverse.value).toBe(false);
+    scope.stop();
+  });
+
+  it("keeps a corridor's moved segment labels on their segments", () => {
+    const { edit, fake, scenario, scope } = setup({ graphicKind: "air-corridor" });
+    edit.start("cm-1");
+    const session = fake.editSession!.session;
+    session.updateGraphic((graphic) => ({
+      ...graphic,
+      controlPoints: [
+        [10, 60],
+        [11, 60],
+        [12, 60],
+      ],
+      amplifierPlacements: { "segment:0": [10.5, 60.1], T: [10, 61] },
+    }));
+    edit.reverse();
+    const moved = { "segment:1": [10.5, 60.1], T: [10, 61] };
+    expect(session.workingGraphic.amplifierPlacements).toEqual(moved);
+    edit.stop();
+    expect(
+      (scenario.store.state.layerItemMap["cm-1"] as NTacticalGraphicLayerItem)
+        .amplifierPlacements,
+    ).toEqual(moved);
     scope.stop();
   });
 

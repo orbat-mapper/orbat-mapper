@@ -61,15 +61,15 @@ describe("map.army tactical graphics gallery", () => {
 
   it("imports every graphic with an equivalent and reports the rest", () => {
     const { entries, summary } = convertMilX(document);
-    expect(entries.filter((e) => e.type === "graphic")).toHaveLength(82);
+    expect(entries.filter((e) => e.type === "graphic")).toHaveLength(87);
     expect(entries.filter((e) => e.type === "unit")).toHaveLength(17);
     expect(summary).toMatchObject({
-      unsupported: 22,
+      unsupported: 17,
       skipped: 0,
       omittedLayers: 0,
     });
     expect(summaryCaveats(summary)[0]).toContain(
-      "22 graphics without an ORBAT Mapper equivalent skipped (077 Trip Wire",
+      "17 graphics without an ORBAT Mapper equivalent skipped (077 Trip Wire",
     );
   });
 
@@ -85,6 +85,11 @@ describe("map.army tactical graphics gallery", () => {
     });
     expect(graphicItem(list, "055 Forward Line").graphicKind).toBe("flot");
     expect(graphicItem(list, "112 Bridge").graphicKind).toBe("bridge-or-gap");
+    // An MSS corridor's Width (meters) becomes the air corridor's true width.
+    expect(graphicItem(list, "105 Air Corridor")).toMatchObject({
+      graphicKind: "air-corridor",
+      options: expect.objectContaining({ width: 5040.00020027161 }),
+    });
     expect(graphicItem(list, "079 Minefields").options).toMatchObject({
       mineType: "antitank",
     });

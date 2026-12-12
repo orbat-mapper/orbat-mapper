@@ -11,6 +11,7 @@ All notable changes to this project will be documented in this file.
 - Added width, color and opacity settings for the Hard outline unit halo, in the Unit halo menu. They apply to the outline of every unit symbol and to the outline of its text.
 - Text to ORBAT now keeps the hierarchy of text pasted or dragged from Word, Word for the web, Google Docs and web pages. List levels and paragraph indents become indentation, and the bullets and numbers are left out.
 - Text to ORBAT can now indent many lines at once. Ctrl+click (⌘+click on a Mac) puts a cursor on more lines, also lines that are not next to each other, Alt+drag puts one on each line of a block, and Ctrl+D (⌘+D) selects the next place the selected word occurs. Tab and Shift+Tab then indent or outdent all these lines in one step. Tab now indents the whole line wherever the cursor is in it.
+- Added airspace corridors to the control measures: Air Corridor, Low-Level Transit Route, Minimum-Risk Route, Safe Lane, Standard Use Army Aircraft Flight Route, Transit Corridor and Special Corridor. A corridor runs through its anchor points at a true ground width, with an ACP circle at each point, a label on every segment and a Name/Width/Min Alt/Max Alt/DTG box. A new corridor starts at a width that suits the zoom it is drawn at. The Amplifiers tab edits the width and the minimum and maximum altitudes in feet or meters, each altitude with its AGL/MSL datum, and turns the anchor points and the information box on or off. Air corridors in MilX files now import at their width.
 
 ### Fixed
 
@@ -21,6 +22,7 @@ All notable changes to this project will be documented in this file.
 - Fixed the Soft glow unit halo leaving custom unit symbols without a glow.
 - Fixed custom unit symbols showing as a broken symbol in ORBAT charts. Charts now show the custom symbol's image, and exported SVG and PNG charts include it, also when the image is given by URL.
 - Fixed Text to ORBAT dropping the indentation of paragraphs indented with the Tab key in Google Docs when the pasted text also held a list. Each typed tab before the text is now one level.
+- Fixed control measures that cross the antimeridian drawing the long way around the world.
 
 ## November 2026
 

@@ -44,20 +44,20 @@ importers:
         specifier: ^1.88.0
         version: 1.88.0(vue@3.5.47(typescript@5.9.3))
       '@orbat-mapper/control-measures':
-        specifier: 0.47.1
-        version: 0.47.1
+        specifier: 0.49.0
+        version: 0.49.0
       '@orbat-mapper/convert-symbology':
         specifier: ^2.0.0
         version: 2.0.0
       '@orbat-mapper/point-symbols':
-        specifier: 0.3.6
-        version: 0.3.6(milsymbol@3.0.4)(vitest@4.1.12(@types/node@25.9.12)(jsdom@27.4.0)(vite@8.4.1(@types/node@25.9.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0)))
+        specifier: 0.3.9
+        version: 0.3.9(milsymbol@3.0.4)(vitest@4.1.12(@types/node@25.9.12)(jsdom@27.4.0)(vite@8.4.1(@types/node@25.9.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0)))
       '@orbat-mapper/tactical-draw':
-        specifier: 0.40.1
-        version: 0.40.1(vitest@4.1.12(@types/node@25.9.12)(jsdom@27.4.0)(vite@8.4.1(@types/node@25.9.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0)))
+        specifier: 0.42.1
+        version: 0.42.1(vitest@4.1.12(@types/node@25.9.12)(jsdom@27.4.0)(vite@8.4.1(@types/node@25.9.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0)))
       '@orbat-mapper/tactical-draw-adapter-maplibre':
-        specifier: 0.18.7
-        version: 0.18.7(maplibre-gl@6.21.0(immer@11.2.14))(vitest@4.1.12(@types/node@25.9.12)(jsdom@27.4.0)(vite@8.4.1(@types/node@25.9.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0)))
+        specifier: 0.18.10
+        version: 0.18.10(maplibre-gl@6.21.0(immer@11.2.14))(vitest@4.1.12(@types/node@25.9.12)(jsdom@27.4.0)(vite@8.4.1(@types/node@25.9.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0)))
       '@panzoom/panzoom':
         specifier: ^4.6.2
         version: 4.6.2
@@ -1146,24 +1146,24 @@ packages:
   '@one-ini/wasm@0.2.1':
     resolution: {integrity: sha512-TUqERXGNTifZ9y2g3wPxQrw3HpHv/02DsW3D90T9x0hhonrL1ZqpSmNrU2XkoIq0fP1N6gZfVQzy2Fw1ZvGBNg==}
 
-  '@orbat-mapper/control-measures@0.47.1':
-    resolution: {integrity: sha512-GXuiq6xDX6xvPM4mCj63Uz7BmI3AoHfwu9QaeElFO0hmRxv4Ob4cqIaDyBWucGgncYZNoXcY62PssSwCLdi4zg==}
+  '@orbat-mapper/control-measures@0.49.0':
+    resolution: {integrity: sha512-CSx6/JFraR1C/glHpUInkiuhBwmvC9VTFavob3hfxhd/b/G2A1fWD+dOS4B42WRCoHVloNOQ6K15xNYivXNjqA==}
 
   '@orbat-mapper/convert-symbology@2.0.0':
     resolution: {integrity: sha512-TkVgQ8ymPxqVxP3dekzrJ4cB1G1mtnamYsxT/c07nu4DfSCf9TFGle3tPhZmlnfX/JxdT4iK148A2OXz14dJYw==}
 
-  '@orbat-mapper/point-symbols@0.3.6':
-    resolution: {integrity: sha512-DTuUV7GVY32YIQ3jwPHZwoXXYOtFRjdQB9RjF0OfnqLPlmhSP9QS93RujWk+ccOTss15tvP76bQwrJRs5nj/Fw==}
+  '@orbat-mapper/point-symbols@0.3.9':
+    resolution: {integrity: sha512-BnPkAvUtt9vK2c31XMku5Qa/f3hjhVBKbyThErB80D1RiO5UP/h1mQOA8oU0YAc6CJCEr68X2Q8Lmx9HX6ieGQ==}
     peerDependencies:
       milsymbol: '>=3.0.4 <4.0.0'
 
-  '@orbat-mapper/tactical-draw-adapter-maplibre@0.18.7':
-    resolution: {integrity: sha512-dSgetsW8kAOEPjgCWlXvJHa8aiEi/ZYoRMa4K35mIa24IrOzXYKnBdtwyCet1x++fOzMxFjXuJU66kkT2Po99Q==}
+  '@orbat-mapper/tactical-draw-adapter-maplibre@0.18.10':
+    resolution: {integrity: sha512-qsYAizPeBnMSCOffWCNoKPAPhjZSuTAITUP1Okr2EoHITo4wKYcUVfM+eyM5QcIdiwnsgBHHXX2ZpC/XZYj9ZQ==}
     peerDependencies:
       maplibre-gl: '>=5.8.0 <7.0.0'
 
-  '@orbat-mapper/tactical-draw@0.40.1':
-    resolution: {integrity: sha512-bh+ZdbSNKsiEzcFeCuF+AeS9jQLhVhOgAhMnkwg5l1bBVFxzJrS89rMbE4rxme975dUzqghVV2STbVkLN4wdag==}
+  '@orbat-mapper/tactical-draw@0.42.1':
+    resolution: {integrity: sha512-R1o++LnIimMlo1LuR2zEDDanuub+LCKSi32SMXM3PZ49kWe9CJMbceRNEPb6EufngN6xFNTOPTgYH4JIw/nzbA==}
     peerDependencies:
       vitest: '>=4.0.0'
     peerDependenciesMeta:
@@ -5206,31 +5206,31 @@ snapshots:
 
   '@one-ini/wasm@0.2.1': {}
 
-  '@orbat-mapper/control-measures@0.47.1':
+  '@orbat-mapper/control-measures@0.49.0':
     dependencies:
       polygon-clipping: 0.15.7
 
   '@orbat-mapper/convert-symbology@2.0.0': {}
 
-  '@orbat-mapper/point-symbols@0.3.6(milsymbol@3.0.4)(vitest@4.1.12(@types/node@25.9.12)(jsdom@27.4.0)(vite@8.4.1(@types/node@25.9.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0)))':
+  '@orbat-mapper/point-symbols@0.3.9(milsymbol@3.0.4)(vitest@4.1.12(@types/node@25.9.12)(jsdom@27.4.0)(vite@8.4.1(@types/node@25.9.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0)))':
     dependencies:
-      '@orbat-mapper/control-measures': 0.47.1
-      '@orbat-mapper/tactical-draw': 0.40.1(vitest@4.1.12(@types/node@25.9.12)(jsdom@27.4.0)(vite@8.4.1(@types/node@25.9.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0)))
+      '@orbat-mapper/control-measures': 0.49.0
+      '@orbat-mapper/tactical-draw': 0.42.1(vitest@4.1.12(@types/node@25.9.12)(jsdom@27.4.0)(vite@8.4.1(@types/node@25.9.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0)))
       milsymbol: 3.0.4
     transitivePeerDependencies:
       - vitest
 
-  '@orbat-mapper/tactical-draw-adapter-maplibre@0.18.7(maplibre-gl@6.21.0(immer@11.2.14))(vitest@4.1.12(@types/node@25.9.12)(jsdom@27.4.0)(vite@8.4.1(@types/node@25.9.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0)))':
+  '@orbat-mapper/tactical-draw-adapter-maplibre@0.18.10(maplibre-gl@6.21.0(immer@11.2.14))(vitest@4.1.12(@types/node@25.9.12)(jsdom@27.4.0)(vite@8.4.1(@types/node@25.9.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0)))':
     dependencies:
-      '@orbat-mapper/control-measures': 0.47.1
-      '@orbat-mapper/tactical-draw': 0.40.1(vitest@4.1.12(@types/node@25.9.12)(jsdom@27.4.0)(vite@8.4.1(@types/node@25.9.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0)))
+      '@orbat-mapper/control-measures': 0.49.0
+      '@orbat-mapper/tactical-draw': 0.42.1(vitest@4.1.12(@types/node@25.9.12)(jsdom@27.4.0)(vite@8.4.1(@types/node@25.9.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0)))
       maplibre-gl: 6.21.0(immer@11.2.14)
     transitivePeerDependencies:
       - vitest
 
-  '@orbat-mapper/tactical-draw@0.40.1(vitest@4.1.12(@types/node@25.9.12)(jsdom@27.4.0)(vite@8.4.1(@types/node@25.9.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0)))':
+  '@orbat-mapper/tactical-draw@0.42.1(vitest@4.1.12(@types/node@25.9.12)(jsdom@27.4.0)(vite@8.4.1(@types/node@25.9.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0)))':
     dependencies:
-      '@orbat-mapper/control-measures': 0.47.1
+      '@orbat-mapper/control-measures': 0.49.0
     optionalDependencies:
       vitest: 4.1.12(@types/node@25.9.12)(jsdom@27.4.0)(vite@8.4.1(@types/node@25.9.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0))
 

@@ -85,19 +85,49 @@ export function effectiveControlMeasureOptions(
  * The doctrinal generator parameters a kind offers, already narrowed by the descriptor's
  * own `visibleWhen`. Both the amplifier panel and its empty-state check read this, so the
  * section and its "nothing here" message can never disagree.
+ *
+ * `includeContent` adds the content parameters that are not free text (such as an air
+ * corridor's units and information box switch). The draw-defaults toolbar leaves them
+ * out, since `newControlMeasureDefaults` does not carry them to the next graphic.
  */
 export function doctrinalControlMeasureParams(
   kind: ControlMeasureKind | undefined,
   options: TacticalGraphicOptions | undefined,
-  { includeText = false }: { includeText?: boolean } = {},
+  {
+    includeText = false,
+    includeContent = false,
+  }: { includeText?: boolean; includeContent?: boolean } = {},
 ): readonly ParamDescriptor[] {
   const effective = effectiveControlMeasureOptions(kind, options);
-  return (metadataFor(kind)?.params ?? []).filter(
-    (parameter) =>
-      (includeText || parameter.type !== "text") &&
-      resolveParameterSemanticRole(parameter) === "doctrinal" &&
-      (parameter.visibleWhen?.(effective) ?? true),
-  );
+  return (metadataFor(kind)?.params ?? []).filter((parameter) => {
+    const role = resolveParameterSemanticRole(parameter);
+    const shown =
+      role === "doctrinal"
+        ? includeText || parameter.type !== "text"
+        : includeContent && role === "content" && parameter.type !== "text";
+    return shown && (parameter.visibleWhen?.(effective) ?? true);
+  });
+}
+
+/**
+ * Lengths stored in meters but shown in the unit a sibling option picks: an air
+ * corridor's width (Field AM) and altitudes (Fields X, X1) are edited in the unit its
+ * information box uses.
+ */
+const LENGTH_UNIT_OPTION: Readonly<Record<string, string>> = {
+  width: "widthUnit",
+  minAltitude: "altitudeUnit",
+  maxAltitude: "altitudeUnit",
+};
+
+/** The unit a meter-valued number parameter is edited in, when an option picks one. */
+export function parameterLengthUnit(
+  parameter: ParamDescriptor,
+  effective: Record<string, unknown>,
+): "ft" | "m" | undefined {
+  if (parameter.type !== "number" || parameter.unit !== "m") return undefined;
+  const unit = effective[LENGTH_UNIT_OPTION[parameter.key] ?? ""];
+  return unit === "ft" || unit === "m" ? unit : undefined;
 }
 
 /**

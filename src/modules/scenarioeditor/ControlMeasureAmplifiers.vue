@@ -52,6 +52,7 @@ const hasDoctrinalParameters = computed(
   () =>
     doctrinalControlMeasureParams(props.graphicKind, props.options, {
       includeText: true,
+      includeContent: true,
     }).length > 0,
 );
 const previewAmplifiers = computed<TextAmplifiers>(() =>
@@ -146,6 +147,7 @@ function commitGenericText() {
       :graphic-kind="graphicKind"
       :options="options"
       include-text
+      include-content
       field-layout
       @update="emit('update-options', $event)"
     />
