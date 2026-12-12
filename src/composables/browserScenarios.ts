@@ -8,10 +8,7 @@ import { nanoid } from "@/utils";
 import { useRouter } from "vue-router";
 import { useClipboard } from "@vueuse/core";
 import { useNotifications } from "@/composables/notifications";
-import {
-  type LoadableScenario,
-  upgradeScenarioIfNecessary,
-} from "@/scenariostore/upgrade";
+import type { LoadableScenario } from "@/scenariostore/upgrade";
 
 interface UseBrowserScenariosOptions {
   routeName?: string;
@@ -167,6 +164,9 @@ export function useBrowserScenarios(options: UseBrowserScenariosOptions = {}) {
     routeName = MAP_EDIT_MODE_ROUTE,
   ) {
     const { addScenario, getScenarioInfo, putScenario } = await useIndexedDb();
+    // Loaded on demand: the upgrade path pulls in the control measures library, which the
+    // landing page has no use for until a scenario is opened.
+    const { upgradeScenarioIfNecessary } = await import("@/scenariostore/upgrade");
     const scenario = upgradeScenarioIfNecessary(v);
 
     const existingScenarioInfo = await getScenarioInfo(scenario.id ?? nanoid());
