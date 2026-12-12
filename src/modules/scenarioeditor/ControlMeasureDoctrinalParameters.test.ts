@@ -35,6 +35,8 @@ describe("content parameters", () => {
     expect(keys({ includeContent: true })).toEqual(
       expect.arrayContaining(["width", "widthUnit", "showInfoBox"]),
     );
+    // The information box switch leads the list.
+    expect(keys({ includeContent: true })[0]).toBe("showInfoBox");
     expect(
       doctrinalControlMeasureParams(
         "text",
