@@ -99,15 +99,26 @@ export function doctrinalControlMeasureParams(
   }: { includeText?: boolean; includeContent?: boolean } = {},
 ): readonly ParamDescriptor[] {
   const effective = effectiveControlMeasureOptions(kind, options);
-  return (metadataFor(kind)?.params ?? []).filter((parameter) => {
+  const shown = (metadataFor(kind)?.params ?? []).filter((parameter) => {
     const role = resolveParameterSemanticRole(parameter);
-    const shown =
+    const offered =
       role === "doctrinal"
         ? includeText || parameter.type !== "text"
         : includeContent && role === "content" && parameter.type !== "text";
-    return shown && (parameter.visibleWhen?.(effective) ?? true);
+    return offered && (parameter.visibleWhen?.(effective) ?? true);
   });
+  return [
+    ...shown.filter(({ key }) => SHOWN_FIRST.has(key)),
+    ...shown.filter(({ key }) => !SHOWN_FIRST.has(key)),
+  ];
 }
+
+/**
+ * Parameters listed before the kind's own order: switches that turn a whole part of
+ * the graphic on or off, such as an air corridor's information box. A stopgap until
+ * the library orders its parameters this way itself.
+ */
+const SHOWN_FIRST: ReadonlySet<string> = new Set(["showInfoBox"]);
 
 /**
  * Lengths stored in meters but shown in the unit a sibling option picks: an air
