@@ -14,6 +14,12 @@ All notable changes to this project will be documented in this file.
 - Added airspace corridors to the control measures: Air Corridor, Low-Level Transit Route, Minimum-Risk Route, Safe Lane, Standard Use Army Aircraft Flight Route, Transit Corridor and Special Corridor. A corridor runs through its anchor points at a true ground width, with an ACP circle at each point, a label on every segment and a Name/Width/Min Alt/Max Alt/DTG box. A new corridor starts at a width that suits the zoom it is drawn at. The Amplifiers tab edits the width and the minimum and maximum altitudes in feet or meters, each altitude with its AGL/MSL datum, and turns the anchor points and the information box on or off. Air corridors in MilX files now import at their width.
 - The command palette now finds control measures. Picking one starts drawing it, and the scenario's own units and items are listed before control measures and actions unless they only match weakly.
 
+### Changed
+
+- Hillshading now lies under the base map's lines and labels instead of over the whole base map, so steep slopes no longer dim roads, borders, coastlines and labels. On Esri World Imagery the imagery keeps its colour over the shading.
+- Each hillshade colour now has its own opacity, and a base map can suggest its own hillshade look: Phosphor and Phosphor amber shade relief in their dim line colour. The map follows the base map's look until the hillshade settings are changed, and "Use basemap look" replaces "Reset hillshade". Settings changed in an earlier version are kept.
+- The start page loads faster: the control measures library is now loaded only when a scenario is opened.
+
 ### Fixed
 
 - Fixed importing force structures from DATE World (ODIN), whose new spreadsheet export no longer imported. Export the force structure with IOA Data Only and import the JSON file it downloads. Spreadsheets in the earlier DRAGON format still import.
