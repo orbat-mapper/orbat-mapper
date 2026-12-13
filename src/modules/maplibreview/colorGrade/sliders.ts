@@ -75,6 +75,8 @@ export const SLIDER_GROUPS: readonly {
     sliders: [
       slider("glitch", "Glitch", { hint: "Animated torn bands and flashes; for show" }),
       slider("wobble", "Wobble", { hint: "Animated heat-haze shimmer; for show" }),
+      slider("paper", "Old paper"),
+      slider("vhs", "VHS", { hint: "Animated tracking band and tape noise; for show" }),
     ],
   },
 ];

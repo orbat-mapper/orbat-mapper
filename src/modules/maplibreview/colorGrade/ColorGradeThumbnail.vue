@@ -33,6 +33,16 @@ const filter = computed(
       :style="{ opacity: grade.halftone * 0.8 }"
     />
     <span
+      v-if="grade.paper > 0"
+      class="paper absolute inset-0"
+      :style="{ opacity: grade.paper }"
+    />
+    <span
+      v-if="grade.vhs > 0"
+      class="vhs absolute inset-0"
+      :style="{ opacity: grade.vhs }"
+    />
+    <span
       v-if="grade.glitch > 0"
       class="glitch absolute inset-0"
       :style="{ opacity: grade.glitch }"
@@ -73,6 +83,21 @@ const filter = computed(
 .halftone {
   background: radial-gradient(circle, rgb(20 20 20 / 70%) 0 1.4px, transparent 1.6px) 0
     0 / 5px 5px;
+}
+
+.paper {
+  background:
+    radial-gradient(ellipse at center, transparent 50%, rgb(120 70 30 / 70%) 100%),
+    radial-gradient(circle at 35% 40%, rgb(120 90 50 / 25%) 0 18%, transparent 30%),
+    #e8d3a8;
+  mix-blend-mode: multiply;
+}
+
+.vhs {
+  background:
+    linear-gradient(transparent 0 58%, rgb(255 255 255 / 55%) 60% 63%, transparent 65%),
+    linear-gradient(90deg, rgb(255 0 80 / 18%), transparent 30% 70%, rgb(0 200 255 / 18%));
+  mix-blend-mode: screen;
 }
 
 .glitch {

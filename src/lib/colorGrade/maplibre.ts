@@ -16,8 +16,8 @@ export interface AttachColorGradeOptions {
    * the grade is graded; everything above draws afterwards and is not.
    */
   placement: (order: readonly string[]) => string | undefined | null;
-  /** A fixed time in seconds, for a still image: grain, glitch and wobble
-   *  then hold one frame and the map is not kept redrawing. Omitted, they
+  /** A fixed time in seconds, for a still image: the animated settings
+   *  (`ANIMATED_SETTINGS`) then hold one frame and the map is not kept redrawing. Omitted, they
    *  animate. */
   time?: number;
 }

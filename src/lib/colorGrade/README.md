@@ -6,8 +6,8 @@ the map has already drawn:
 - **Grade:** brightness, contrast, saturation, gamma, and a tint.
 - **Effects:** sharpen, vignette, grain, thermal (white-hot false color), CRT,
   and halftone.
-- **Fun effects:** glitch and wobble. They move the image, so under symbols
-  that stay put they are for show.
+- **Fun effects:** old paper, VHS, glitch and wobble. VHS, glitch and wobble
+  move the image, so under symbols that stay put they are for show.
 
 It is the future `@orbat-mapper/color-grade` package. It imports nothing from
 the app, Vue or Pinia, and takes only types from MapLibre. ESLint enforces

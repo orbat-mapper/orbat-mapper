@@ -42,7 +42,8 @@ describe("a color grade", () => {
     expect(isAnimatedColorGrade({ ...night, grain: 0.2 })).toBe(true);
     expect(isAnimatedColorGrade({ ...night, glitch: 0.2 })).toBe(true);
     expect(isAnimatedColorGrade({ ...night, wobble: 0.2 })).toBe(true);
-    expect(isAnimatedColorGrade({ ...night, halftone: 1, crt: 1 })).toBe(false);
+    expect(isAnimatedColorGrade({ ...night, vhs: 0.5 })).toBe(true);
+    expect(isAnimatedColorGrade({ ...night, halftone: 1, crt: 1, paper: 1 })).toBe(false);
   });
 });
 
@@ -67,6 +68,7 @@ describe("reading a color grade", () => {
   it("keeps each setting within its range", () => {
     const read = readColorGrade({ brightness: 4, gamma: 0, vignette: -1, tintAmount: 2 });
     expect(read).toMatchObject({ brightness: 1, gamma: 0.3, vignette: 0, tintAmount: 1 });
+    expect(readColorGrade({ paper: 3 })?.paper).toBe(1);
   });
 
   it("reads a tint as a lowercase hex color, or none", () => {
@@ -91,6 +93,15 @@ describe("the color grade presets", () => {
   it("are told apart from one another", () => {
     for (const preset of COLOR_GRADE_PRESETS)
       expect(colorGradePreset(preset.grade)?.id).toBe(preset.id);
+  });
+
+  it.each([
+    ["old-paper", "paper"],
+    ["vhs", "vhs"],
+  ] as const)("offer the %s look, built on its own effect", (id, setting) => {
+    const look = COLOR_GRADE_PRESETS.find((preset) => preset.id === id);
+    expect(look?.kind).toBe("fun");
+    expect(look?.grade[setting]).toBeGreaterThan(0);
   });
 
   it("name no preset for a grade tuned by hand", () => {

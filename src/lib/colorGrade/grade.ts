@@ -25,6 +25,10 @@ export interface ColorGrade {
   crt: number;
   /** 0 to 1: comic-book halftone ink dots. */
   halftone: number;
+  /** 0 to 1: an old printed map, sepia ink on stained paper. */
+  paper: number;
+  /** 0 to 1: a worn videotape, smeared color and a rolling tracking band. */
+  vhs: number;
   /** 0 to 1: animated torn bands, split color and flashes. Moves the image. */
   glitch: number;
   /** 0 to 1: an animated heat-haze shimmer. Moves the image. */
@@ -48,6 +52,8 @@ export const COLOR_GRADE_RANGES: Readonly<
   thermal: [0, 1],
   crt: [0, 1],
   halftone: [0, 1],
+  paper: [0, 1],
+  vhs: [0, 1],
   glitch: [0, 1],
   wobble: [0, 1],
 };
@@ -65,6 +71,8 @@ export const NEUTRAL_COLOR_GRADE: Readonly<ColorGrade> = Object.freeze({
   thermal: 0,
   crt: 0,
   halftone: 0,
+  paper: 0,
+  vhs: 0,
   glitch: 0,
   wobble: 0,
 });
@@ -87,9 +95,18 @@ export function isNeutralColorGrade(grade: ColorGrade): boolean {
   return sameColorGrade(grade, NEUTRAL_COLOR_GRADE);
 }
 
+/** The settings that change the image over time: any of them on keeps the map
+ *  redrawing. */
+export const ANIMATED_SETTINGS = [
+  "grain",
+  "glitch",
+  "wobble",
+  "vhs",
+] as const satisfies readonly NumericSetting[];
+
 /** Whether the grade changes over time, so the map must keep redrawing. */
 export function isAnimatedColorGrade(grade: ColorGrade): boolean {
-  return grade.grain > 0 || grade.glitch > 0 || grade.wobble > 0;
+  return ANIMATED_SETTINGS.some((key) => grade[key] > 0);
 }
 
 /**
