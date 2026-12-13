@@ -7,6 +7,7 @@
  * App code imports only this file.
  */
 export {
+  ANIMATED_SETTINGS,
   COLOR_GRADE_RANGES,
   NEUTRAL_COLOR_GRADE,
   isAnimatedColorGrade,

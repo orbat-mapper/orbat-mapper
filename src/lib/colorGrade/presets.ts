@@ -148,6 +148,28 @@ export const COLOR_GRADE_PRESETS: readonly ColorGradePreset[] = [
     },
   ),
   preset(
+    "old-paper",
+    "Old paper",
+    "An old printed map: sepia ink on stained paper",
+    "fun",
+    {
+      contrast: 0.15,
+      paper: 1,
+    },
+  ),
+  preset(
+    "vhs",
+    "VHS",
+    "A worn videotape: smeared color and a rolling tracking band",
+    "fun",
+    {
+      contrast: -0.05,
+      saturation: 0.2,
+      vignette: 0.2,
+      vhs: 1,
+    },
+  ),
+  preset(
     "glitch",
     "Glitch",
     "A hacked feed: torn bands, split color and flashes",
