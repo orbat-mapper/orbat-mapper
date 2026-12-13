@@ -66,6 +66,7 @@ import {
 } from "@/modules/scenarioeditor/scenarioMapViewSnapshot";
 import { useMapOrbit } from "@/modules/maplibreview/useMapOrbit";
 import { useMapViewshed } from "@/modules/maplibreview/useMapViewshed";
+import { useMapColorGrade } from "@/modules/maplibreview/useMapColorGrade";
 import { useHellfire } from "@/modules/maplibreview/useHellfire";
 import { useScenarioRouting } from "@/modules/scenarioeditor/useScenarioRouting";
 import { useMapLibreRoutingPreview } from "@/geo/routing/mapLibreRoutingPreview";
@@ -107,6 +108,7 @@ const {
 
 const mlMap = shallowRef<MlMap>();
 useMapViewshed(mlMap);
+useMapColorGrade(mlMap);
 const viewshed = useViewshedStore();
 // Loaded on first use: the deck shows only while the Labs viewshed is on.
 const ViewshedDeck = defineAsyncComponent(

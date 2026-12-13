@@ -15,6 +15,8 @@ import { useH3HexGrid } from "@/modules/maplibreview/h3grid";
 import { useTerrainStore } from "@/stores/terrainStore";
 import { useViewshedStore } from "@/stores/viewshedStore";
 import { useMapSettingsStore } from "@/stores/mapSettingsStore";
+import { useMapColorGradeStore } from "@/stores/mapColorGradeStore";
+import MapColorGradeSection from "@/modules/maplibreview/colorGrade/MapColorGradeSection.vue";
 
 const props = defineProps<{ mlMap?: MlMap | null }>();
 
@@ -114,6 +116,7 @@ const showViewshed = computed({
 });
 
 const mapSettings = useMapSettingsStore();
+const colorGrade = useMapColorGradeStore();
 const popoverOpen = ref(false);
 const echelonSizesOpen = ref(false);
 
@@ -128,7 +131,8 @@ const activeCount = computed(
   () =>
     Number(showHexGrid.value) +
     Number(viewshed.active) +
-    Number(mapSettings.mapSizeUnitsByEchelon),
+    Number(mapSettings.mapSizeUnitsByEchelon) +
+    Number(colorGrade.active),
 );
 </script>
 
@@ -216,6 +220,7 @@ const activeCount = computed(
             </Button>
           </div>
         </section>
+        <MapColorGradeSection />
         <section class="rounded-md border">
           <div class="flex items-center justify-between gap-2 px-3 py-2">
             <div class="flex items-center gap-2">
