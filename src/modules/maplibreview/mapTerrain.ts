@@ -30,9 +30,17 @@ export const HILLSHADE_LAYER_ID = "orbat-hillshade";
 /** The flat ground under shading blended into imagery, which neither lightens nor darkens it. */
 export const HILLSHADE_GROUND_LAYER_ID = "orbat-hillshade-ground";
 
-/** The app's own layers among the basemap's: the shading and, when blended, its ground. */
+/** The Labs map color's layer; it places itself, so other layers are placed as if it were not there. */
+export const COLOR_GRADE_LAYER_ID = "color-grade";
+
+/**
+ * The app's own layers among the basemap's: the shading and, when blended, its ground, and the
+ * map color grade over them.
+ */
 const isShadingLayer = (id: string) =>
-  id === HILLSHADE_LAYER_ID || id === HILLSHADE_GROUND_LAYER_ID;
+  id === HILLSHADE_LAYER_ID ||
+  id === HILLSHADE_GROUND_LAYER_ID ||
+  id === COLOR_GRADE_LAYER_ID;
 
 /** Prefix of the analysis overlays, such as viewsheds, drawn over the shading and under the scenario. */
 export const ANALYSIS_LAYER_PREFIX = "orbat-analysis-";
@@ -175,7 +183,8 @@ export function syncHillshadeOrder(
   placement?: HillshadePlacement,
 ): void {
   if (!map.getLayer(HILLSHADE_LAYER_ID)) return;
-  const ids = map.getLayersOrder();
+  // The map color grade places itself next to the shading, so it does not count as a neighbour.
+  const ids = map.getLayersOrder().filter((id) => id !== COLOR_GRADE_LAYER_ID);
   const { before, blendInto: raster } = placeShading(map, ids, basemapIds, placement);
   const at = ids.indexOf(HILLSHADE_LAYER_ID);
   const moved = ids[at + 1] !== before;

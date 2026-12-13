@@ -167,6 +167,9 @@ vi.mock("@/modules/maplibreview/useMapOrbit", () => ({
 vi.mock("@/modules/maplibreview/useMapViewshed", () => ({
   useMapViewshed: vi.fn(),
 }));
+vi.mock("@/modules/maplibreview/useMapColorGrade", () => ({
+  useMapColorGrade: vi.fn(),
+}));
 
 vi.mock("@/modules/maplibreview/MaplibreMap.vue", () => ({
   default: defineComponent({
