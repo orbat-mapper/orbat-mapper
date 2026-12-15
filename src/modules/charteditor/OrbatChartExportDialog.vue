@@ -121,10 +121,11 @@ async function onExport() {
     const prepared = prepareExport();
     const blob = await prepared.render();
     const name = outputFileName();
-    await saveBlobToLocalFile(blob, name, {
+    const saved = await saveBlobToLocalFile(blob, name, {
       extensions: [`.${format.value}`],
       mimeTypes: [blob.type],
     });
+    if (!saved) return;
     send({ message: `Exported ${name}`, type: "success" });
     open.value = false;
   } catch (error) {

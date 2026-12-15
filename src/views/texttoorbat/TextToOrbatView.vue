@@ -265,10 +265,11 @@ async function handleDownloadSpatialIllusions() {
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: "application/json",
     });
-    await saveBlobToLocalFile(blob, "spatial-illusions-orbat.json", {
+    const saved = await saveBlobToLocalFile(blob, "spatial-illusions-orbat.json", {
       mimeTypes: ["application/json"],
       extensions: [".json"],
     });
+    if (!saved) return;
     sendNotification({ message: "Spatial Illusions JSON ready for download" });
   } catch (error) {
     sendNotification({
@@ -289,10 +290,11 @@ async function handleDownloadOrbatMapperScenario() {
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: "application/json",
     });
-    await saveBlobToLocalFile(blob, "orbat-mapper-scenario.json", {
+    const saved = await saveBlobToLocalFile(blob, "orbat-mapper-scenario.json", {
       mimeTypes: ["application/json"],
       extensions: [".json"],
     });
+    if (!saved) return;
     sendNotification({ message: "ORBAT Mapper scenario ready for download" });
   } catch (error) {
     sendNotification({

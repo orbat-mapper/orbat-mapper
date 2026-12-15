@@ -799,15 +799,12 @@ async function handleExportJson() {
   const blob = new Blob([JSON.stringify(data, null, 2)], {
     type: "application/json",
   });
-  try {
-    await saveBlobToLocalFile(blob, "text-to-orbat-mappings.json", {
-      mimeTypes: ["application/json"],
-      extensions: [".json"],
-    });
-    sendNotification({ message: "Mappings exported as JSON" });
-  } catch {
-    // user cancelled
-  }
+  const saved = await saveBlobToLocalFile(blob, "text-to-orbat-mappings.json", {
+    mimeTypes: ["application/json"],
+    extensions: [".json"],
+  });
+  if (!saved) return;
+  sendNotification({ message: "Mappings exported as JSON" });
 }
 
 async function handleExportXlsx() {
@@ -867,7 +864,7 @@ async function handleExportXlsx() {
   const buf = xlsxWrite(wb, { type: "array", bookType: "xlsx" }) as ArrayBuffer;
   const patched = applyWrapTextToReadmeSheet(new Uint8Array(buf), unzipSync, zipSync);
 
-  await saveBlobToLocalFile(
+  const saved = await saveBlobToLocalFile(
     new Blob([patched as unknown as ArrayBuffer], {
       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     }),
@@ -877,6 +874,7 @@ async function handleExportXlsx() {
       extensions: [".xlsx"],
     },
   );
+  if (!saved) return;
   sendNotification({ message: "Mappings exported as XLSX" });
 }
 
