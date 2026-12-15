@@ -35,12 +35,13 @@ async function onDownload() {
     const { default: filenamify } = await import("filenamify/browser");
     const filename = filenamify(scenario.name || "scenario");
 
-    await saveBlobToLocalFile(
+    const saved = await saveBlobToLocalFile(
       new Blob([JSON.stringify(encrypted, null, 2)], {
         type: "application/json",
       }),
       `${filename}.json`,
     );
+    if (!saved) return;
 
     send({ message: "Encrypted scenario downloaded" });
     open.value = false;
