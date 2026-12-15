@@ -3,6 +3,7 @@ import type { TScenario } from "@/scenariostore";
 import type { EncryptedScenario, Scenario } from "@/types/scenarioModels";
 import { SHARE_HISTORY_LOCALSTORAGE_KEY } from "@/config/constants";
 import type { LoadableScenario } from "@/scenariostore/upgrade";
+import { encryptScenario } from "@/utils/crypto";
 import {
   buildShareFragment,
   decryptShareBlob,
@@ -11,14 +12,27 @@ import {
 
 const SHARE_API_URL = "/share";
 
+export interface UploadSharedScenarioOptions {
+  /** Adds an inner password layer, so the link alone is not enough. */
+  password?: string;
+  /** Shown before the password is entered. Readable by anyone with the link. */
+  description?: string;
+}
+
 /**
- * Encrypts the payload with a fresh link key, uploads the ciphertext and
+ * Encrypts the scenario with a fresh link key, uploads the ciphertext and
  * returns the share URL. The key is only placed in the URL fragment.
  */
 export async function uploadSharedScenario(
-  payload: Scenario | EncryptedScenario,
+  scenario: Scenario,
+  { password, description = "" }: UploadSharedScenarioOptions = {},
 ): Promise<{ id: string; url: string }> {
-  const { blob, key } = await encryptShareBlob(payload);
+  const { blob, key } = password
+    ? await encryptShareBlob(
+        await encryptScenario(scenario, password, { header: { description } }),
+        { compress: false },
+      )
+    : await encryptShareBlob(scenario);
   const response = await fetch(SHARE_API_URL, {
     method: "POST",
     headers: {

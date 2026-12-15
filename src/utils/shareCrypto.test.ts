@@ -3,9 +3,9 @@ import {
   buildShareFragment,
   decryptShareBlob,
   encryptShareBlob,
-  isShareBlob,
   parseShareFragment,
 } from "./shareCrypto";
+import { isShareBlob } from "./shareFormat";
 import { decryptScenario, encryptScenario } from "./crypto";
 import type { Scenario } from "@/types/scenarioModels";
 
@@ -68,7 +68,7 @@ describe("shareCrypto", () => {
 
   it("wraps a password-encrypted scenario as the inner layer", async () => {
     const inner = await encryptScenario(scenario, "pw");
-    const { blob, key } = await encryptShareBlob(inner);
+    const { blob, key } = await encryptShareBlob(inner, { compress: false });
     const outer = await decryptShareBlob(blob, key);
     expect(outer).toEqual(inner);
     await expect(decryptScenario(inner, "pw")).resolves.toEqual(scenario);

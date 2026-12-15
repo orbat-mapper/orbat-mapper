@@ -1,37 +1,11 @@
 import { KVNamespace, R2Bucket, PagesFunction } from "@cloudflare/workers-types";
+import { nanoid } from "nanoid";
+import { isShareBlob } from "../src/utils/shareFormat";
 
 interface Env {
   ORBAT_SCENARIO_BUCKET: R2Bucket;
   LIMITER_KV: KVNamespace;
   UPLOAD_SECRET: string;
-}
-
-/**
- * Shared scenarios are encrypted in the browser (see src/utils/shareCrypto.ts).
- * Blob layout: "OMS1" magic (4) | IV (12) | AES-GCM ciphertext + tag (>= 16).
- * The server cannot verify encryption, but it refuses anything that does not
- * carry the prefix, which rules out plaintext JSON uploads.
- */
-const SHARE_BLOB_MAGIC = [0x4f, 0x4d, 0x53, 0x31];
-const SHARE_BLOB_MIN_LENGTH = 4 + 12 + 16;
-
-function isShareBlob(bytes: Uint8Array): boolean {
-  if (bytes.length < SHARE_BLOB_MIN_LENGTH) return false;
-  return SHARE_BLOB_MAGIC.every((b, i) => bytes[i] === b);
-}
-
-const ID_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-";
-const ID_LENGTH = 21;
-
-/**
- * Creates a URL-safe random ID (21 chars, 126 bits). The alphabet has 64
- * symbols, so masking each random byte to 6 bits keeps the output uniform.
- */
-export function createShareId(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(ID_LENGTH));
-  let id = "";
-  for (const b of bytes) id += ID_ALPHABET[b & 63];
-  return id;
 }
 
 /**
@@ -112,12 +86,15 @@ export const onRequest: PagesFunction<Env> = async (context) => {
       });
     }
 
-    const contentType = request.headers.get("content-type") || "";
-    if (!contentType.startsWith("application/octet-stream")) {
-      return new Response("Only encrypted scenarios can be shared.", {
+    // Only browser-encrypted blobs are accepted (see src/utils/shareFormat.ts).
+    const rejectUnencrypted = () =>
+      new Response("Only encrypted scenarios can be shared.", {
         status: 415,
         headers: corsHeaders,
       });
+    const contentType = request.headers.get("content-type") || "";
+    if (!contentType.startsWith("application/octet-stream")) {
+      return rejectUnencrypted();
     }
 
     try {
@@ -136,13 +113,10 @@ export const onRequest: PagesFunction<Env> = async (context) => {
       }
 
       if (!isShareBlob(new Uint8Array(bodyBuffer))) {
-        return new Response("Only encrypted scenarios can be shared.", {
-          status: 415,
-          headers: corsHeaders,
-        });
+        return rejectUnencrypted();
       }
 
-      const uniqueId = createShareId();
+      const uniqueId = nanoid();
 
       // Store the ciphertext in R2 as-is
       await env.ORBAT_SCENARIO_BUCKET.put(uniqueId, bodyBuffer, {

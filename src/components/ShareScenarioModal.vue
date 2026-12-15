@@ -9,7 +9,6 @@ import InputGroup from "@/components/InputGroup.vue";
 import ToggleField from "@/components/ToggleField.vue";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ClipboardCopyIcon, LoaderCircleIcon, TriangleAlertIcon } from "@lucide/vue";
-import { encryptScenario } from "@/utils/crypto";
 
 const open = defineModel<boolean>({ default: false });
 
@@ -31,16 +30,12 @@ async function generateLink() {
   isLoading.value = true;
   error.value = "";
   try {
-    const scenarioData = activeScenario.io.serializeToObject();
-    // The scenario is always encrypted with a random link key before upload.
-    // A password adds an inner layer, so the link alone is not enough.
-    const payload = usePassword.value
-      ? await encryptScenario(scenarioData, password.value, {
-          header: { description: description.value },
-        })
-      : scenarioData;
-
-    const { id, url } = await uploadSharedScenario(payload);
+    const { id, url } = await uploadSharedScenario(
+      activeScenario.io.serializeToObject(),
+      usePassword.value
+        ? { password: password.value, description: description.value }
+        : {},
+    );
     generatedUrl.value = url;
     addToHistory({
       id,

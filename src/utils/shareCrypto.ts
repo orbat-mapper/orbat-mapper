@@ -4,45 +4,39 @@
  * Every shared scenario is encrypted in the browser with a fresh random key
  * before upload. The key travels only in the URL fragment (`#id=...&key=...`),
  * which browsers never send to the server, so the server stores ciphertext it
- * cannot read.
- *
- * Blob layout: MAGIC (4 bytes) | IV (12 bytes) | AES-GCM ciphertext + tag.
- * The payload is JSON, compressed with zlib before encryption.
+ * cannot read. The blob layout is defined in ./shareFormat.ts. The payload is
+ * JSON, compressed with zlib before encryption.
  */
+import { base64ToUint8Array, bufferToBase64 } from "@/utils/crypto";
+import { isShareBlob, SHARE_BLOB_IV_LENGTH, SHARE_BLOB_MAGIC } from "@/utils/shareFormat";
 
-/** "OMS1": ORBAT Mapper Share, format version 1. The server checks this prefix. */
-export const SHARE_BLOB_MAGIC = new Uint8Array([0x4f, 0x4d, 0x53, 0x31]);
-const IV_LENGTH = 12;
-const TAG_LENGTH = 16;
 const KEY_BITS = 256;
-export const SHARE_BLOB_MIN_LENGTH = SHARE_BLOB_MAGIC.length + IV_LENGTH + TAG_LENGTH;
 
-export interface EncryptedShareBlob {
-  blob: Uint8Array<ArrayBuffer>;
-  /** The AES key, base64url encoded. Goes in the URL fragment only. */
-  key: string;
-}
-
-export interface ShareLink {
+interface ShareLink {
   id: string;
   key: string;
 }
 
-export function isShareBlob(bytes: Uint8Array): boolean {
-  if (bytes.length < SHARE_BLOB_MIN_LENGTH) return false;
-  return SHARE_BLOB_MAGIC.every((b, i) => bytes[i] === b);
+export interface EncryptShareBlobOptions {
+  /** Skip compression for payloads that are already encrypted and won't shrink. */
+  compress?: boolean;
 }
 
-export async function encryptShareBlob(payload: unknown): Promise<EncryptedShareBlob> {
+export async function encryptShareBlob(
+  payload: unknown,
+  { compress = true }: EncryptShareBlobOptions = {},
+): Promise<{ blob: Uint8Array<ArrayBuffer>; key: string }> {
   const { strToU8, zlibSync } = await import("fflate");
-  const plaintext = zlibSync(strToU8(JSON.stringify(payload)), { level: 9 });
+  const plaintext = zlibSync(strToU8(JSON.stringify(payload)), {
+    level: compress ? 6 : 0,
+  });
 
   const cryptoKey = await crypto.subtle.generateKey(
     { name: "AES-GCM", length: KEY_BITS },
     true,
     ["encrypt"],
   );
-  const iv = crypto.getRandomValues(new Uint8Array(IV_LENGTH));
+  const iv = crypto.getRandomValues(new Uint8Array(SHARE_BLOB_IV_LENGTH));
   const ciphertext = new Uint8Array(
     await crypto.subtle.encrypt(
       { name: "AES-GCM", iv, additionalData: SHARE_BLOB_MAGIC },
@@ -51,22 +45,25 @@ export async function encryptShareBlob(payload: unknown): Promise<EncryptedShare
     ),
   );
 
-  const blob = new Uint8Array(SHARE_BLOB_MAGIC.length + IV_LENGTH + ciphertext.length);
+  const blob = new Uint8Array(SHARE_BLOB_MAGIC.length + iv.length + ciphertext.length);
   blob.set(SHARE_BLOB_MAGIC, 0);
   blob.set(iv, SHARE_BLOB_MAGIC.length);
-  blob.set(ciphertext, SHARE_BLOB_MAGIC.length + IV_LENGTH);
+  blob.set(ciphertext, SHARE_BLOB_MAGIC.length + iv.length);
 
-  const rawKey = new Uint8Array(await crypto.subtle.exportKey("raw", cryptoKey));
-  return { blob, key: bytesToBase64Url(rawKey) };
+  const rawKey = await crypto.subtle.exportKey("raw", cryptoKey);
+  return { blob, key: toBase64Url(bufferToBase64(rawKey)) };
 }
 
-export async function decryptShareBlob(bytes: Uint8Array, key: string): Promise<unknown> {
+export async function decryptShareBlob(
+  bytes: Uint8Array<ArrayBuffer>,
+  key: string,
+): Promise<unknown> {
   if (!isShareBlob(bytes)) {
     throw new Error("The shared data is not in a recognized format.");
   }
   let rawKey: Uint8Array<ArrayBuffer>;
   try {
-    rawKey = base64UrlToBytes(key);
+    rawKey = base64ToUint8Array(fromBase64Url(key));
   } catch {
     throw new Error("The link's decryption key is invalid.");
   }
@@ -77,17 +74,19 @@ export async function decryptShareBlob(bytes: Uint8Array, key: string): Promise<
   const cryptoKey = await crypto.subtle.importKey("raw", rawKey, "AES-GCM", false, [
     "decrypt",
   ]);
-  const ivEnd = SHARE_BLOB_MAGIC.length + IV_LENGTH;
-  const iv = bytes.slice(SHARE_BLOB_MAGIC.length, ivEnd);
-  const ciphertext = bytes.slice(ivEnd);
+  const ivEnd = SHARE_BLOB_MAGIC.length + SHARE_BLOB_IV_LENGTH;
 
   let compressed: Uint8Array;
   try {
     compressed = new Uint8Array(
       await crypto.subtle.decrypt(
-        { name: "AES-GCM", iv, additionalData: SHARE_BLOB_MAGIC },
+        {
+          name: "AES-GCM",
+          iv: bytes.subarray(SHARE_BLOB_MAGIC.length, ivEnd),
+          additionalData: SHARE_BLOB_MAGIC,
+        },
         cryptoKey,
-        ciphertext,
+        bytes.subarray(ivEnd),
       ),
     );
   } catch {
@@ -114,17 +113,11 @@ export function parseShareFragment(hash: string): ShareLink | null {
   return { id, key };
 }
 
-function bytesToBase64Url(bytes: Uint8Array): string {
-  let binary = "";
-  for (const b of bytes) binary += String.fromCharCode(b);
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+function toBase64Url(base64: string): string {
+  return base64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-function base64UrlToBytes(value: string): Uint8Array<ArrayBuffer> {
+function fromBase64Url(value: string): string {
   const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
-  const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
-  const binary = atob(padded);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-  return bytes;
+  return base64 + "=".repeat((4 - (base64.length % 4)) % 4);
 }
