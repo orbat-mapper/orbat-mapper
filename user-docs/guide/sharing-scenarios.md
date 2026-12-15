@@ -18,43 +18,57 @@ link that you can share. Use this method for almost all scenarios, and especiall
 
 You can now put this link in emails, chat applications or documents.
 
-### Encrypt scenarios
+### Encryption
 
-You can encrypt your scenario before you share it. Then only the persons who have the password can see the content of
-the scenario.
+ORBAT Mapper always encrypts the scenario in your browser before it sends it. The key for the encryption is a part of
+the link, after the `#` character. Browsers do not send this part of a link to a server. Thus, the server keeps only
+encrypted data that it cannot read.
 
-1. Set the **Encrypt scenario** switch to on.
+All persons who have the full link can open the scenario. Share the link only with the persons who must see the
+scenario.
+
+### Add a password
+
+You can also make a password necessary to open the scenario. Then a person must have the link **and** the password.
+Send the password by a different method than the link, for example by phone.
+
+1. Set the **Also require a password** switch to on.
 2. Give a strong **Password**.
 3. If necessary, add a **Description**.
    ::: warning
-   The application does **not** encrypt the description. All persons who have the link can read it. Do not put
-   sensitive data in the description.
+   The password does **not** protect the description. All persons who have the link can read it, also without the
+   password. Do not put sensitive data in the description.
    :::
 4. Click **Upload and generate link**.
 
 #### Security data
 
-ORBAT Mapper encrypts the data in the client. This encryption is strong. The server receives only encrypted data. It
-does not receive your password or the unencrypted scenario.
+The server receives only encrypted data. It does not receive the key in the link, your password or the unencrypted
+scenario.
 
-- **Algorithm**: AES-GCM (256-bit key)
-- **Key derivation**: PBKDF2 (SHA-256)
+- **Link encryption**: AES-GCM with a random 256-bit key for each share. The key is only in the link.
+- **Password encryption**: AES-GCM (256-bit key), with key derivation by PBKDF2 (SHA-256).
 - **Data integrity**: The encryption includes a check that prevents unwanted changes to the data.
+
+::: tip
+The **Recently shared** list in the **File** menu keeps the full links, with their keys. All persons who can use your
+browser can open these scenarios.
+:::
 
 ### Important data
 
 - **Link expiration**: A link stays valid for **90 days** after its creation.
-- **Privacy**: All persons who have the link can see the scenario, if you do not encrypt it. Be careful with sensitive
-  or private scenarios.
+- **Privacy**: All persons who have the full link can see the scenario, if you do not add a password. Be careful with
+  sensitive or private scenarios.
 - **Upload limits**: There is an hourly upload limit that prevents incorrect use. If you get to this limit, wait and
   try again later.
 - **Size limits**: A very large scenario can be larger than the maximum upload size. If this occurs, export the
   scenario as a JSON file.
+- **Old links**: Links from earlier versions of ORBAT Mapper do not have a key. They still operate until they expire.
 
 ::: warning
-The application sends the scenario to the cloud, and the cloud keeps it temporarily. All persons who have the link can
-get all the scenario data. Do not share sensitive or confidential data with this function. If you must share such data,
-use the encryption option.
+The cloud keeps the encrypted scenario temporarily. All persons who have the full link can get all the scenario data.
+For sensitive or confidential data, add a password.
 :::
 
 ---
@@ -98,8 +112,8 @@ methods:
 - **Scenario name and description**: a preview of the scenario for the import.
 - **Unit and side count**: a quick summary of the size of the scenario.
 
-If the scenario is **encrypted**, you see the description (if it is available) and a field for the password. You must
-give the correct password to decrypt the scenario and to see its data.
+If the scenario has a **password**, you see the description (if it is available) and a field for the password. You
+must give the correct password to decrypt the scenario and to see its data.
 
 ### Import actions
 

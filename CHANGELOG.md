@@ -23,6 +23,7 @@ All notable changes to this project will be documented in this file.
 - Each export format now keeps its own settings, so changing an option for one format, such as Include units for KML, no longer changes it for GeoJSON or MilX. Settings chosen in an earlier version are kept.
 - XLSX export now opens the save dialog, like the other formats, instead of downloading the file straight away. GeoJSON export suggests the file name scenario.json and offers a JSON filter in the save dialog.
 - The export dialog now remembers the format you exported or cancelled with, not the last one you clicked.
+- Share scenario online now always encrypts the scenario in your browser before it is uploaded. The key is only in the link, after the `#`, so the server cannot read the scenario, and anyone with the full link can open it. A password is now an optional extra layer: turn on Also require a password. Links shared before this change still open until they expire.
 
 ### Fixed
 
