@@ -20,6 +20,20 @@ function isShareBlob(bytes: Uint8Array): boolean {
   return SHARE_BLOB_MAGIC.every((b, i) => bytes[i] === b);
 }
 
+const ID_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-";
+const ID_LENGTH = 21;
+
+/**
+ * Creates a URL-safe random ID (21 chars, 126 bits). The alphabet has 64
+ * symbols, so masking each random byte to 6 bits keeps the output uniform.
+ */
+export function createShareId(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(ID_LENGTH));
+  let id = "";
+  for (const b of bytes) id += ID_ALPHABET[b & 63];
+  return id;
+}
+
 /**
  * Checks if the given origin is allowed for CORS and uploads.
  * Allowed origins:
@@ -128,7 +142,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
         });
       }
 
-      const uniqueId = crypto.randomUUID();
+      const uniqueId = createShareId();
 
       // Store the ciphertext in R2 as-is
       await env.ORBAT_SCENARIO_BUCKET.put(uniqueId, bodyBuffer, {

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { onRequest } from "./share";
+import { createShareId, onRequest } from "./share";
 import { encryptShareBlob, decryptShareBlob } from "../src/utils/shareCrypto";
 
 const ORIGIN = "https://orbat-mapper.app";
@@ -57,6 +57,7 @@ describe("share function", () => {
     const res = await call(env, post(blob, "application/octet-stream"));
     expect(res.status).toBe(200);
     const { id } = (await res.json()) as { id: string };
+    expect(id).toMatch(/^[A-Za-z0-9_-]{21}$/);
     expect(objects.get(id)?.contentType).toBe("application/octet-stream");
 
     const getRes = await call(
@@ -75,5 +76,11 @@ describe("share function", () => {
     expect((await call(env, post(json, "application/json"))).status).toBe(415);
     expect((await call(env, post(json, "application/octet-stream"))).status).toBe(415);
     expect(objects.size).toBe(0);
+  });
+
+  it("creates distinct 21-character URL-safe IDs", () => {
+    const ids = new Set(Array.from({ length: 1000 }, createShareId));
+    expect(ids.size).toBe(1000);
+    for (const id of ids) expect(id).toMatch(/^[A-Za-z0-9_-]{21}$/);
   });
 });
