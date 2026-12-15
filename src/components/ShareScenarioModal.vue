@@ -3,13 +3,12 @@ import { useClipboard } from "@vueuse/core";
 import NewSimpleModal from "@/components/NewSimpleModal.vue";
 import { Button } from "@/components/ui/button";
 import { inject, ref } from "vue";
-import { useShareHistory } from "@/composables/scenarioShare";
+import { uploadSharedScenario, useShareHistory } from "@/composables/scenarioShare";
 import { activeScenarioKey } from "@/components/injects";
 import InputGroup from "@/components/InputGroup.vue";
 import ToggleField from "@/components/ToggleField.vue";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ClipboardCopyIcon, LoaderCircleIcon, TriangleAlertIcon } from "@lucide/vue";
-import { encryptScenario } from "@/utils/crypto";
 
 const open = defineModel<boolean>({ default: false });
 
@@ -21,55 +20,28 @@ const generatedUrl = ref("");
 const error = ref("");
 const isLoading = ref(false);
 
-const useEncryption = ref(false);
+const usePassword = ref(false);
 const password = ref("");
 const description = ref("");
 const showPassword = ref(false);
 
-const SHARE_API_URL = "/share";
-
 async function generateLink() {
+  if (usePassword.value && !password.value) return;
   isLoading.value = true;
   error.value = "";
   try {
-    const scenarioData = activeScenario.io.serializeToObject();
-    let uploadData: any = scenarioData;
-
-    if (useEncryption.value) {
-      if (!password.value) return;
-      uploadData = await encryptScenario(scenarioData, password.value, {
-        header: { description: description.value },
-      });
-    }
-
-    const response = await fetch(SHARE_API_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-ORBAT-SECRET":
-          import.meta.env.VITE_ORBAT_SECRET ||
-          "I9ZJ4z4FDtLFXpvHKIT2TALl7k9BUDRYr5Jj3IBF7A7Jp8KJDOR",
-      },
-      body: JSON.stringify(uploadData),
-    });
-
-    if (!response.ok) {
-      if (response.status === 413) {
-        throw new Error("Scenario is too large to share.");
-      }
-      if (response.status === 429) {
-        throw new Error("You have reached the hourly upload limit.");
-      }
-      throw new Error("Failed to share scenario.");
-    }
-
-    const { id } = await response.json();
-    generatedUrl.value = `${window.location.origin}/import?id=${id}`;
+    const { id, url } = await uploadSharedScenario(
+      activeScenario.io.serializeToObject(),
+      usePassword.value
+        ? { password: password.value, description: description.value }
+        : {},
+    );
+    generatedUrl.value = url;
     addToHistory({
       id,
       name: activeScenario.store.state.info.name || "Unnamed scenario",
-      url: generatedUrl.value,
-      encrypted: useEncryption.value,
+      url,
+      encrypted: usePassword.value,
     });
   } catch (e: any) {
     console.error(e);
@@ -131,7 +103,8 @@ function onCopy() {
         <Alert>
           <TriangleAlertIcon class="size-4" />
           <AlertDescription>
-            Anyone with the link can view this scenario.
+            The scenario is encrypted, and the key is part of the link. Anyone with the
+            full link{{ usePassword ? " and the password" : "" }} can view this scenario.
           </AlertDescription>
         </Alert>
 
@@ -144,16 +117,17 @@ function onCopy() {
         <Alert>
           <TriangleAlertIcon class="size-4" />
           <AlertDescription>
-            WARNING. Clicking the "upload" button will upload your scenario to the cloud.
-            Anyone with the link {{ useEncryption ? "and password" : "" }} can view the
-            scenario.
+            The scenario is encrypted in your browser before it is uploaded. The
+            decryption key is only stored in the link, so the server cannot read the
+            scenario. Anyone with the full link
+            {{ usePassword ? "and the password" : "" }} can view it.
           </AlertDescription>
         </Alert>
 
         <div class="space-y-4 pt-2">
-          <ToggleField v-model="useEncryption">Encrypt scenario</ToggleField>
+          <ToggleField v-model="usePassword">Also require a password</ToggleField>
 
-          <div v-if="useEncryption" class="space-y-4 rounded-md border p-4">
+          <div v-if="usePassword" class="space-y-4 rounded-md border p-4">
             <InputGroup
               v-model="password"
               label="Password"
@@ -170,7 +144,7 @@ function onCopy() {
                 placeholder="Description"
               />
               <p class="mt-1 text-xs text-yellow-600 dark:text-yellow-500">
-                Warning: This description is visible without the password.
+                This description is visible to anyone with the link, without the password.
               </p>
             </div>
           </div>
@@ -180,7 +154,7 @@ function onCopy() {
         </p>
         <div class="flex justify-end gap-2">
           <Button variant="secondary" @click="open = false">Cancel</Button>
-          <Button @click="generateLink" :disabled="useEncryption && !password"
+          <Button @click="generateLink" :disabled="usePassword && !password"
             >Upload and generate link</Button
           >
         </div>

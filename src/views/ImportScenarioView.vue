@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, toRaw } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { useScenarioShare } from "@/composables/scenarioShare";
+import { downloadSharedScenario, useScenarioShare } from "@/composables/scenarioShare";
+import { parseShareFragment } from "@/utils/shareCrypto";
 import { type ScenarioMetadata, useIndexedDb } from "@/scenariostore/localdb";
 import { LANDING_PAGE_ROUTE, MAP_EDIT_MODE_ROUTE } from "@/router/names";
 import { nanoid } from "@/utils";
@@ -68,16 +69,24 @@ const importDescription = computed(() => {
   return "A scenario has been shared with you via URL.";
 });
 
+/**
+ * A scenario stored in the cloud. New links carry `#id=...&key=...` (the
+ * fragment never reaches the server); older links carry `?id=...` and no key.
+ */
+const cloudShare = computed<{ id: string; key?: string } | null>(() => {
+  const legacyId = getQueryParam(route.query.id);
+  return parseShareFragment(route.hash) ?? (legacyId ? { id: legacyId } : null);
+});
+
 const loadingMessage = computed(() => {
   if (importSource.value !== "url") return "Loading scenario...";
-  return route.query.id ? "Downloading scenario..." : "Decoding scenario data...";
+  return cloudShare.value ? "Downloading scenario..." : "Decoding scenario data...";
 });
 
 onMounted(async () => {
   const sourceParam = getQueryParam(route.query.source);
   const tokenParam = getQueryParam(route.query.token);
   const dataParam = getQueryParam(route.query.data);
-  const idParam = getQueryParam(route.query.id);
 
   if (sourceParam === "clipboard" || sourceParam === "external") {
     try {
@@ -111,7 +120,7 @@ onMounted(async () => {
     return;
   }
 
-  if (!dataParam && !idParam) {
+  if (!dataParam && !cloudShare.value) {
     error.value = "No scenario data provided in the URL.";
     isLoading.value = false;
     return;
@@ -125,17 +134,14 @@ async function handleDownload() {
   isWaitingForDownload.value = false;
   isLoading.value = true;
   const dataParam = getQueryParam(route.query.data);
-  const idParam = getQueryParam(route.query.id);
 
   try {
     let loadedScenario: any;
-    if (idParam) {
-      const response = await fetch(`/share?id=${idParam}`);
-      if (!response.ok) {
-        if (response.status === 404) throw new Error("Scenario not found.");
-        throw new Error("Failed to load scenario.");
-      }
-      loadedScenario = await response.json();
+    if (cloudShare.value) {
+      loadedScenario = await downloadSharedScenario(
+        cloudShare.value.id,
+        cloudShare.value.key,
+      );
     } else {
       loadedScenario = await loadScenarioFromUrlParam(dataParam);
     }

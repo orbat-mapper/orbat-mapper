@@ -1,8 +1,79 @@
-import type { TScenario } from "@/scenariostore";
-import { type Scenario } from "@/types/scenarioModels";
 import { useLocalStorage } from "@vueuse/core";
+import type { TScenario } from "@/scenariostore";
+import type { EncryptedScenario, Scenario } from "@/types/scenarioModels";
 import { SHARE_HISTORY_LOCALSTORAGE_KEY } from "@/config/constants";
 import type { LoadableScenario } from "@/scenariostore/upgrade";
+import { encryptScenario } from "@/utils/crypto";
+import {
+  buildShareFragment,
+  decryptShareBlob,
+  encryptShareBlob,
+} from "@/utils/shareCrypto";
+
+const SHARE_API_URL = "/share";
+
+export interface UploadSharedScenarioOptions {
+  /** Adds an inner password layer, so the link alone is not enough. */
+  password?: string;
+  /** Shown before the password is entered. Readable by anyone with the link. */
+  description?: string;
+}
+
+/**
+ * Encrypts the scenario with a fresh link key, uploads the ciphertext and
+ * returns the share URL. The key is only placed in the URL fragment.
+ */
+export async function uploadSharedScenario(
+  scenario: Scenario,
+  { password, description = "" }: UploadSharedScenarioOptions = {},
+): Promise<{ id: string; url: string }> {
+  const { blob, key } = password
+    ? await encryptShareBlob(
+        await encryptScenario(scenario, password, { header: { description } }),
+        { compress: false },
+      )
+    : await encryptShareBlob(scenario);
+  const response = await fetch(SHARE_API_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/octet-stream",
+      "X-ORBAT-SECRET":
+        import.meta.env.VITE_ORBAT_SECRET ||
+        "I9ZJ4z4FDtLFXpvHKIT2TALl7k9BUDRYr5Jj3IBF7A7Jp8KJDOR",
+    },
+    body: blob,
+  });
+
+  if (!response.ok) {
+    if (response.status === 413) throw new Error("Scenario is too large to share.");
+    if (response.status === 429)
+      throw new Error("You have reached the hourly upload limit.");
+    throw new Error("Failed to share scenario.");
+  }
+
+  const { id } = (await response.json()) as { id: string };
+  const url = new URL("/import", window.location.origin);
+  url.hash = buildShareFragment({ id, key });
+  return { id, url: url.toString() };
+}
+
+/**
+ * Downloads a shared scenario. With a link key the blob is decrypted; without
+ * one it is read as a legacy plaintext (or password-encrypted) JSON upload.
+ */
+export async function downloadSharedScenario(
+  id: string,
+  key?: string,
+): Promise<LoadableScenario | EncryptedScenario> {
+  const response = await fetch(`${SHARE_API_URL}?id=${encodeURIComponent(id)}`);
+  if (!response.ok) {
+    if (response.status === 404) throw new Error("Scenario not found.");
+    throw new Error("Failed to load scenario.");
+  }
+  if (!key) return (await response.json()) as LoadableScenario | EncryptedScenario;
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  return (await decryptShareBlob(bytes, key)) as LoadableScenario | EncryptedScenario;
+}
 
 export interface ShareHistoryItem {
   id: string;
