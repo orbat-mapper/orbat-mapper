@@ -10,12 +10,14 @@ import {
   exporters,
   findExporter,
   type ExportFile,
+  type Exporter,
 } from "@/importexport/export/exporters";
 import { useExporterSettings } from "@/importexport/export/exporters/settings";
 import { useNotifications } from "@/composables/notifications";
 import ToggleField from "@/components/ToggleField.vue";
 import { useExportStore } from "@/stores/importExportStore";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import {
   Field,
@@ -53,53 +55,69 @@ const settings = computed({
 const { send } = useNotifications();
 const { copy, copied } = useClipboard({ copiedDuring: 2000 });
 
-async function generate(): Promise<ExportFile | undefined> {
+/** Which action is making a file, so both buttons stay disabled until it is done. */
+const busy = ref<"export" | "copy" | null>(null);
+
+/**
+ * Makes the file and passes it to `use`. Errors from either step end in one error
+ * toast. Does nothing while another export or copy is running.
+ */
+async function withFile(
+  action: "export" | "copy",
+  use: (file: ExportFile, used: Exporter<object>) => Promise<void>,
+) {
+  if (busy.value) return;
+  busy.value = action;
+  const used = exporter.value;
   NProgress.start();
   try {
-    return await exporter.value.generate({ scenario }, settings.value);
+    const file = await used.generate({ scenario }, settings.value);
+    await use(file, used);
   } catch (error) {
     console.error(error);
-    send({
-      type: "error",
-      message: `Could not export the scenario as ${exporter.value.label}`,
-    });
+    send({ type: "error", message: `Could not export the scenario as ${used.label}` });
   } finally {
     NProgress.done();
+    busy.value = null;
   }
 }
 
-async function onExport() {
-  const file = await generate();
-  if (!file) return;
-  const blob =
-    file.content instanceof Blob
-      ? file.content
-      : new Blob([file.content], { type: file.mimeType });
-  await saveBlobToLocalFile(blob, file.fileName, {
-    mimeTypes: [file.mimeType],
-    extensions: [file.extension],
+function sendWarnings(warnings: string[] | undefined) {
+  if (!warnings?.length) return;
+  const examples = warnings.slice(0, 2).join(" ");
+  const andMore = warnings.length > 2 ? ` (+${warnings.length - 2} more)` : "";
+  send({
+    type: "warning",
+    title: "Export used compatibility fallbacks",
+    message: `${examples}${andMore}`,
+    duration: 10000,
   });
-  if (!store.keepOpen) open.value = false;
-  store.currentFormat = format.value;
-  send({ message: `Exported scenario as ${format.value}` });
-  if (file.warnings?.length) {
-    const warningExamples = file.warnings.slice(0, 2).join(" ");
-    const andMore =
-      file.warnings.length > 2 ? ` (+${file.warnings.length - 2} more)` : "";
-    send({
-      type: "warning",
-      title: "Export used compatibility fallbacks",
-      message: `${warningExamples}${andMore}`,
-      duration: 10000,
-    });
-  }
 }
 
-async function onCopyToClipboard() {
-  const file = await generate();
-  if (typeof file?.content !== "string" || !file.content) return;
-  await copy(file.content);
-  send({ message: "Copied to clipboard" });
+function onExport() {
+  return withFile("export", async (file, used) => {
+    const blob =
+      file.content instanceof Blob
+        ? file.content
+        : new Blob([file.content], { type: file.mimeType });
+    const saved = await saveBlobToLocalFile(blob, file.fileName, {
+      mimeTypes: [file.mimeType],
+      extensions: [file.extension],
+    });
+    if (!saved) return;
+    if (!store.keepOpen) open.value = false;
+    store.currentFormat = used.id;
+    send({ message: `Exported scenario as ${used.label}` });
+    sendWarnings(file.warnings);
+  });
+}
+
+function onCopyToClipboard() {
+  return withFile("copy", async (file) => {
+    if (typeof file.content !== "string" || !file.content) return;
+    await copy(file.content);
+    sendWarnings(file.warnings);
+  });
 }
 
 function onCancel() {
@@ -137,15 +155,21 @@ function onCancel() {
               variant="outline"
               type="button"
               size="sm"
+              :disabled="!!busy"
               @click="onCopyToClipboard"
             >
+              <Spinner v-if="busy === 'copy'" class="mr-1" />
               <component
+                v-else
                 :is="copied ? CheckIcon : ClipboardCopyIcon"
                 class="mr-1 h-4 w-4"
               />
               {{ copied ? "Copied!" : "Copy" }}
             </Button>
-            <Button type="submit" size="sm">Export</Button>
+            <Button type="submit" size="sm" :disabled="!!busy">
+              <Spinner v-if="busy === 'export'" class="mr-1" />
+              Export
+            </Button>
           </template>
 
           <template #sidebar>
@@ -157,7 +181,7 @@ function onCancel() {
             />
 
             <FieldSet class="hidden lg:block">
-              <FieldLabel>Export Format</FieldLabel>
+              <FieldLabel>Export format</FieldLabel>
               <FieldDescription
                 >Select the format for your exported data</FieldDescription
               >
