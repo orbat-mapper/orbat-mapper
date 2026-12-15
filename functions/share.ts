@@ -7,6 +7,20 @@ interface Env {
 }
 
 /**
+ * Shared scenarios are encrypted in the browser (see src/utils/shareCrypto.ts).
+ * Blob layout: "OMS1" magic (4) | IV (12) | AES-GCM ciphertext + tag (>= 16).
+ * The server cannot verify encryption, but it refuses anything that does not
+ * carry the prefix, which rules out plaintext JSON uploads.
+ */
+const SHARE_BLOB_MAGIC = [0x4f, 0x4d, 0x53, 0x31];
+const SHARE_BLOB_MIN_LENGTH = 4 + 12 + 16;
+
+function isShareBlob(bytes: Uint8Array): boolean {
+  if (bytes.length < SHARE_BLOB_MIN_LENGTH) return false;
+  return SHARE_BLOB_MAGIC.every((b, i) => bytes[i] === b);
+}
+
+/**
  * Checks if the given origin is allowed for CORS and uploads.
  * Allowed origins:
  * - https://orbat-mapper.app (production)
@@ -84,6 +98,14 @@ export const onRequest: PagesFunction<Env> = async (context) => {
       });
     }
 
+    const contentType = request.headers.get("content-type") || "";
+    if (!contentType.startsWith("application/octet-stream")) {
+      return new Response("Only encrypted scenarios can be shared.", {
+        status: 415,
+        headers: corsHeaders,
+      });
+    }
+
     try {
       // Size Validation: Check header first, then actual body
       const contentLength = parseInt(request.headers.get("content-length") || "0");
@@ -99,13 +121,18 @@ export const onRequest: PagesFunction<Env> = async (context) => {
         return new Response("Payload too large", { status: 413 });
       }
 
-      // Convert back to string for storage (assuming JSON)
-      const bodyString = new TextDecoder().decode(bodyBuffer);
+      if (!isShareBlob(new Uint8Array(bodyBuffer))) {
+        return new Response("Only encrypted scenarios can be shared.", {
+          status: 415,
+          headers: corsHeaders,
+        });
+      }
+
       const uniqueId = crypto.randomUUID();
 
-      // Store in R2
-      await env.ORBAT_SCENARIO_BUCKET.put(uniqueId, bodyString, {
-        httpMetadata: { contentType: "application/json" },
+      // Store the ciphertext in R2 as-is
+      await env.ORBAT_SCENARIO_BUCKET.put(uniqueId, bodyBuffer, {
+        httpMetadata: { contentType: "application/octet-stream" },
       });
 
       // Update Rate Limiter (Expiring in 1 hour)

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, toRaw } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { useScenarioShare } from "@/composables/scenarioShare";
+import { downloadSharedScenario, useScenarioShare } from "@/composables/scenarioShare";
+import { parseShareFragment } from "@/utils/shareCrypto";
 import { type ScenarioMetadata, useIndexedDb } from "@/scenariostore/localdb";
 import { LANDING_PAGE_ROUTE, MAP_EDIT_MODE_ROUTE } from "@/router/names";
 import { nanoid } from "@/utils";
@@ -68,9 +69,14 @@ const importDescription = computed(() => {
   return "A scenario has been shared with you via URL.";
 });
 
+/** Encrypted share link: `/import#id=...&key=...`. The fragment never reaches the server. */
+const shareLink = computed(() => parseShareFragment(route.hash));
+
 const loadingMessage = computed(() => {
   if (importSource.value !== "url") return "Loading scenario...";
-  return route.query.id ? "Downloading scenario..." : "Decoding scenario data...";
+  return shareLink.value || route.query.id
+    ? "Downloading scenario..."
+    : "Decoding scenario data...";
 });
 
 onMounted(async () => {
@@ -111,7 +117,7 @@ onMounted(async () => {
     return;
   }
 
-  if (!dataParam && !idParam) {
+  if (!dataParam && !idParam && !shareLink.value) {
     error.value = "No scenario data provided in the URL.";
     isLoading.value = false;
     return;
@@ -129,13 +135,14 @@ async function handleDownload() {
 
   try {
     let loadedScenario: any;
-    if (idParam) {
-      const response = await fetch(`/share?id=${idParam}`);
-      if (!response.ok) {
-        if (response.status === 404) throw new Error("Scenario not found.");
-        throw new Error("Failed to load scenario.");
-      }
-      loadedScenario = await response.json();
+    if (shareLink.value) {
+      loadedScenario = await downloadSharedScenario(
+        shareLink.value.id,
+        shareLink.value.key,
+      );
+    } else if (idParam) {
+      // Links created before share encryption: plaintext or password-only JSON.
+      loadedScenario = await downloadSharedScenario(idParam);
     } else {
       loadedScenario = await loadScenarioFromUrlParam(dataParam);
     }
