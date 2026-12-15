@@ -20,8 +20,14 @@ All notable changes to this project will be documented in this file.
 - Hillshading now lies under the base map's lines and labels instead of over the whole base map, so steep slopes no longer dim roads, borders, coastlines and labels. On Esri World Imagery the imagery keeps its colour over the shading.
 - Each hillshade colour now has its own opacity, and a base map can suggest its own hillshade look: Phosphor and Phosphor amber shade relief in their dim line colour. The map follows the base map's look until the hillshade settings are changed, and "Use basemap look" replaces "Reset hillshade". Settings changed in an earlier version are kept.
 - The start page loads faster: the control measures library is now loaded only when a scenario is opened.
+- Each export format now keeps its own settings, so changing an option for one format, such as Include units for KML, no longer changes it for GeoJSON or MilX. Settings chosen in an earlier version are kept.
+- XLSX export now opens the save dialog, like the other formats, instead of downloading the file straight away. GeoJSON export suggests the file name scenario.json and offers a JSON filter in the save dialog.
+- The export dialog now remembers the format you exported or cancelled with, not the last one you clicked.
 
 ### Fixed
+
+- Fixed the export dialog closing and reporting an export when you cancelled the save dialog. It now stays open. A failed export or save now shows an error message naming the format.
+- Fixed double-clicking Export or Copy in the export dialog making the file twice. Both buttons are disabled, with a spinner, until the file is ready.
 
 - Fixed importing force structures from DATE World (ODIN), whose new spreadsheet export no longer imported. Export the force structure with IOA Data Only and import the JSON file it downloads. Spreadsheets in the earlier DRAGON format still import.
 - Fixed DATE World (ODIN) JSON imports of larger force structures putting every unit at the same level. Units now import under their parent formations.
