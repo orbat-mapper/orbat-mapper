@@ -20,7 +20,6 @@ import {
   useNewScenarioStore,
 } from "./newScenarioStore";
 import { type SerializeUnitOptions, unitToExternal } from "./scenarioCodec";
-import { useSymbolSettingsStore } from "@/stores/settingsStore";
 import { isLoading } from "@/scenariostore/index";
 import { INTERNAL_NAMES, TIMESTAMP_NAMES } from "@/types/internalModels";
 import dayjs from "dayjs";
@@ -41,6 +40,7 @@ import {
   DEFAULT_BASEMAP_ID,
   LOCALSTORAGE_KEY,
   SCENARIO_FILE_VERSION,
+  DEFAULT_SYMBOLOGY_STANDARD,
 } from "@/config/constants";
 import { type ScenarioDraft, useIndexedDb } from "@/scenariostore/localdb";
 import { klona } from "klona";
@@ -72,8 +72,7 @@ export interface LoadScenarioOptions {
 
 export function createEmptyScenario(options: CreateEmptyScenarioOptions = {}): Scenario {
   const addGroups = options.addGroups ?? false;
-  const symbolSettings = useSymbolSettingsStore();
-  const symbologyStandard = options.symbologyStandard ?? symbolSettings.symbologyStandard;
+  const symbologyStandard = options.symbologyStandard ?? DEFAULT_SYMBOLOGY_STANDARD;
   let timeZone;
   try {
     timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -393,7 +392,6 @@ function getScenarioModifiedAt(scenario?: Scenario | null) {
 }
 
 export function useScenarioIO(store: ShallowRef<NewScenarioStore>) {
-  const settingsStore = useSymbolSettingsStore();
   const loadedBaseline = ref<Scenario | null>(null);
   const savedBaseline = ref<Scenario | null>(null);
   const draftDirty = ref(false);
@@ -573,8 +571,6 @@ export function useScenarioIO(store: ShallowRef<NewScenarioStore>) {
       store.value = useNewScenarioStore(data);
       sessionRevision.value += 1;
       bindMutationTracking();
-      settingsStore.symbologyStandard =
-        store.value.state.info.symbologyStandard || "2525d";
       return true;
     } catch (e) {
       send({
@@ -687,11 +683,6 @@ export function useScenarioIO(store: ShallowRef<NewScenarioStore>) {
     return serializeToObject();
   }
 
-  function loadEmptyScenario() {
-    const scn = createEmptyScenario();
-    loadFromObject(scn);
-  }
-
   function restoreLoadedBaseline() {
     if (!loadedBaseline.value) return false;
     if (!applyScenarioObject(loadedBaseline.value)) return false;
@@ -796,7 +787,6 @@ export function useScenarioIO(store: ShallowRef<NewScenarioStore>) {
   }
   return {
     loadDemoScenario,
-    loadEmptyScenario,
     loadFromObject,
     downloadAsJson,
     saveToLocalStorage,

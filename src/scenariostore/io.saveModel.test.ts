@@ -21,10 +21,6 @@ const {
   sendMock: vi.fn(),
 }));
 
-vi.mock("@/stores/settingsStore", () => ({
-  useSymbolSettingsStore: () => ({ symbologyStandard: "2525d" }),
-}));
-
 vi.mock("@/composables/notifications", () => ({
   useNotifications: () => ({ send: sendMock }),
 }));

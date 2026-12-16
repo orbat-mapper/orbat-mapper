@@ -10,10 +10,6 @@ import {
 import type { TScenario } from "@/scenariostore";
 import "@/dayjs";
 
-vi.mock("@/stores/settingsStore", () => ({
-  useSymbolSettingsStore: () => ({ symbologyStandard: "2525d" }),
-}));
-
 vi.mock("@/importexport/export/kmlExport", () => ({
   useKmlExport: () => ({
     generateKml: vi.fn(),

@@ -10,10 +10,12 @@ import ScenarioNotFoundPage from "@/modules/scenarioeditor/ScenarioNotFoundPage.
 import type { Scenario } from "@/types/scenarioModels";
 import ScenarioDraftRecoveryModal from "@/modules/scenarioeditor/ScenarioDraftRecoveryModal.vue";
 import ScenarioLeavePromptModal from "@/modules/scenarioeditor/ScenarioLeavePromptModal.vue";
+import { useScenarioSymbologySync } from "@/composables/scenarioSymbology";
 
 const props = defineProps<{ scenarioId: string }>();
 
 const { scenario, isReady } = useScenario();
+useScenarioSymbologySync(scenario);
 const localReady = ref(false);
 const scenarioNotFound = ref(false);
 const showDraftRecoveryModal = ref(false);

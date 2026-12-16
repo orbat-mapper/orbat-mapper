@@ -34,10 +34,6 @@ import type { GeometryLayerItem } from "@/types/scenarioLayerItems";
 import { useMapLibreDrawInteraction } from "@/composables/maplibreDrawInteraction";
 import "@/dayjs";
 
-vi.mock("@/stores/settingsStore", () => ({
-  useSymbolSettingsStore: () => ({ symbologyStandard: "2525d" }),
-}));
-
 // The plain draw interaction owns a real maplibre-gl map; this suite has none, and the
 // armed-tool owner only ever asks it to start or cancel a plain tool.
 vi.mock("@/composables/maplibreDrawInteraction", () => ({

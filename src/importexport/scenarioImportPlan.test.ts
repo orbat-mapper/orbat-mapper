@@ -523,17 +523,12 @@ describe("scenario contribution import plan", () => {
   });
 });
 
-import { vi } from "vitest";
 import { shallowRef } from "vue";
 import { useNewScenarioStore } from "@/scenariostore/newScenarioStore";
 import { useScenarioIO } from "@/scenariostore/io";
 import { useScenarioTime } from "@/scenariostore/time";
 import { applyScenarioImport } from "./applyScenarioImport";
 import "@/dayjs";
-vi.mock("@/stores/settingsStore", () => ({
-  useSymbolSettingsStore: () => ({ symbologyStandard: "2525d" }),
-}));
-
 describe("import application and recovery", () => {
   function setup() {
     const store = useNewScenarioStore(scenario());

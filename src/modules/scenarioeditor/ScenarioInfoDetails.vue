@@ -6,9 +6,9 @@ import { renderMarkdown } from "@/composables/formatting";
 import { useToggle } from "@vueuse/core";
 import PlainButton from "@/components/PlainButton.vue";
 import { type ScenarioInfo } from "@/types/scenarioModels";
+import { DEFAULT_SYMBOLOGY_STANDARD } from "@/config/constants";
 import dayjs from "dayjs";
 import RadioGroupList from "@/components/RadioGroupList.vue";
-import { useSymbolSettingsStore } from "@/stores/settingsStore";
 import { injectStrict } from "@/utils";
 import { activeScenarioKey, timeModalKey } from "@/components/injects";
 import { useNotifications } from "@/composables/notifications";
@@ -31,7 +31,6 @@ const SimpleMarkdownInput = defineAsyncComponent(
   () => import("@/components/SimpleMarkdownInput.vue"),
 );
 
-const settingsStore = useSymbolSettingsStore();
 const { state } = store;
 
 const isEditMode = ref(false);
@@ -44,7 +43,7 @@ const form = ref<ScenarioInfo>({
   description: "",
   startTime: 0,
   timeZone: "UTC",
-  symbologyStandard: "2525d",
+  symbologyStandard: DEFAULT_SYMBOLOGY_STANDARD,
 });
 
 watch(
@@ -86,12 +85,7 @@ function onLoad() {
 }
 
 function onFormSubmit() {
-  const {
-    state: { info },
-  } = store;
   updateScenarioInfo(form.value);
-
-  if (info.symbologyStandard) settingsStore.symbologyStandard = info.symbologyStandard;
   isEditMode.value = false;
 }
 

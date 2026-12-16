@@ -1,11 +1,6 @@
-import type { Side, SideGroup, Unit, UnitOrSide } from "@/types/scenarioModels";
+import type { Side, SideGroup, Unit } from "@/types/scenarioModels";
 
-/**
- * Visit every unit and apply callback
- * @param side
- * @param callback(unit)
- */
-export type WalkSideCallback = (
+type WalkSideCallback = (
   unit: Unit,
   level: number,
   parent: Unit | SideGroup | Side,
@@ -13,18 +8,9 @@ export type WalkSideCallback = (
   side: Side,
 ) => void;
 
-export type WalkSubUnitCallback = (unit: Unit) => void;
+type WalkSubUnitCallback = (unit: Unit) => void;
 
-export interface ParentAndIndex {
-  parent: UnitOrSide;
-  index: number;
-}
-
-export interface SideUnits {
-  side: Side;
-  units: Unit[];
-}
-
+/** Visit every unit on a side, depth first. */
 export function walkSide(side: Side, callback: WalkSideCallback) {
   let level = 0;
 

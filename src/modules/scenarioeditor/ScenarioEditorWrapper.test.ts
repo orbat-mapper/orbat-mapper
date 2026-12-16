@@ -55,6 +55,10 @@ vi.mock("@/scenariostore", () => ({
   }),
 }));
 
+vi.mock("@/composables/scenarioSymbology", () => ({
+  useScenarioSymbologySync: () => {},
+}));
+
 vi.mock("@/scenariostore/localdb", () => ({
   useIndexedDb: async () => ({
     loadScenario: loadScenarioMock,

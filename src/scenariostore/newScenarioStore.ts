@@ -20,7 +20,7 @@ import type { BBox } from "geojson";
 import dayjs from "dayjs";
 import { nanoid } from "@/utils";
 import { unitResourcesToInternal, unitStateToInternal } from "./scenarioCodec";
-import { walkSide } from "@/stores/scenarioStore";
+import { walkSide } from "./scenarioWalk";
 import { klona } from "klona";
 import type { EntityId } from "@/types/base";
 import type {

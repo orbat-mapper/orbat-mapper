@@ -31,7 +31,7 @@ import {
   describeUnchangedCounts,
   summarizeImportPlan,
 } from "@/importexport/scenarioImportSummary";
-import { walkSubUnits } from "@/stores/scenarioStore";
+import { walkSubUnits } from "@/scenariostore/scenarioWalk";
 import { prepareScenario } from "@/scenariostore/newScenarioStore";
 import {
   describeFileLayerImport,

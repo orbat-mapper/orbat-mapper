@@ -20,9 +20,6 @@ import "@/dayjs";
 vi.mock("@/composables/notifications", () => ({
   useNotifications: () => ({ send: vi.fn() }),
 }));
-vi.mock("@/stores/settingsStore", () => ({
-  useSymbolSettingsStore: () => ({ symbologyStandard: "2525d" }),
-}));
 vi.mock("@/stores/timeFormatStore", () => ({
   useTimeFormatStore: () => ({
     trackFormatter: { format: (t: number) => new Date(t).toISOString() },

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import { createEmptyScenario, useScenarioIO } from "./io";
 import type { NewScenarioStore, ScenarioState } from "./newScenarioStore";
 import { shallowRef } from "vue";
@@ -6,11 +6,6 @@ import { useNewScenarioStore } from "./newScenarioStore";
 import { updateCurrentUnitState } from "./time";
 import { useGeo } from "./geo";
 import "@/dayjs";
-
-// Mock the stores that might be used
-vi.mock("@/stores/settingsStore", () => ({
-  useSymbolSettingsStore: () => ({ symbologyStandard: "2525d" }),
-}));
 
 function createMinimalState(overrides: Partial<ScenarioState> = {}): ScenarioState {
   return {

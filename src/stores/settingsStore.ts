@@ -1,5 +1,5 @@
 import { defineStore } from "pinia";
-import { type SymbologyStandard } from "@/types/scenarioModels";
+import { DEFAULT_SYMBOLOGY_STANDARD } from "@/config/constants";
 import { useLocalStorage } from "@vueuse/core";
 import { type ExportSettings, defaultExportSettings } from "@/composables/symbolExport";
 
@@ -29,7 +29,7 @@ export const useSymbolExportSettingsStore = defineStore("symbolExportSettings", 
 export const useSymbolSettingsStore = defineStore("symbolSettings", {
   state() {
     return {
-      symbologyStandard: "2525d" as SymbologyStandard,
+      symbologyStandard: DEFAULT_SYMBOLOGY_STANDARD,
       simpleStatusModifier: useLocalStorage("simpleStatusModifier", false),
     };
   },
