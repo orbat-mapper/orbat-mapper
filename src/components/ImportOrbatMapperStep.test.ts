@@ -22,10 +22,6 @@ vi.mock("@/composables/notifications", () => ({
 vi.mock("@/composables/browserScenarios", () => ({
   useBrowserScenarios: () => ({ loadScenario: vi.fn() }),
 }));
-vi.mock("@/stores/settingsStore", () => ({
-  useSymbolSettingsStore: () => ({ symbologyStandard: "2525d" }),
-}));
-
 type State = ReturnType<typeof useNewScenarioStore>["state"];
 
 const MATCHED = "layer-control-measures";

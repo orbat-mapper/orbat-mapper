@@ -1,14 +1,10 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { klona } from "klona";
 import { addUnitHierarchy, parseApplicationOrbat } from "@/importexport/convertUtils";
 import { useNewScenarioStore } from "@/scenariostore/newScenarioStore";
 import { useUnitManipulations } from "@/scenariostore/unitManipulations";
 import type { TScenario } from "@/scenariostore";
 import type { Scenario, Unit } from "@/types/scenarioModels";
-
-vi.mock("@/stores/settingsStore", () => ({
-  useSymbolSettingsStore: () => ({ symbologyStandard: "2525d" }),
-}));
 
 describe("parseApplicationOrbat", () => {
   it("returns null for an empty string", () => {

@@ -7,7 +7,7 @@
  * "closed on its own" paths are exercised. Nothing here simulates gestures — the
  * session is driven through the same handles a pointer would drive.
  */
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { effectScope, nextTick } from "vue";
 import { useNewScenarioStore } from "@/scenariostore/newScenarioStore";
 import { useGeo } from "@/scenariostore/geo";
@@ -18,10 +18,6 @@ import { createTacticalGraphicRenderFeedFake } from "@/modules/maplibreview/tact
 import { useControlMeasureEditSession } from "@/modules/scenarioeditor/useControlMeasureEditSession";
 import type { SettleReason } from "@/modules/maplibreview/useTacticalGraphicRenderFeed";
 import "@/dayjs";
-
-vi.mock("@/stores/settingsStore", () => ({
-  useSymbolSettingsStore: () => ({ symbologyStandard: "2525d" }),
-}));
 
 /** The working geometry every session in here is moved to. */
 const EDITED_POINTS = [

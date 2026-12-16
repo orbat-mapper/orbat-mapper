@@ -1,13 +1,9 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { shallowRef } from "vue";
 import { useNewScenarioStore } from "@/scenariostore/newScenarioStore";
 import { countInvalidTimestamps, useScenarioIO } from "@/scenariostore/io";
 import type { Scenario } from "@/types/scenarioModels";
 import "@/dayjs";
-
-vi.mock("@/stores/settingsStore", () => ({
-  useSymbolSettingsStore: () => ({ symbologyStandard: "2525d" }),
-}));
 
 function scenarioWithTime(t: string, timeZone: string): Scenario {
   return {

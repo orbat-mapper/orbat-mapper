@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { useNewScenarioStore } from "@/scenariostore/newScenarioStore";
 import { useGeo } from "@/scenariostore/geo";
 import type { TScenario } from "@/scenariostore";
@@ -15,10 +15,6 @@ import {
 import { identityColor } from "@/symbology/identityColors";
 import { MONOCHROME_COLOR, PLANNED_STROKE_DASH } from "@/geo/controlMeasures";
 import "@/dayjs";
-
-vi.mock("@/stores/settingsStore", () => ({
-  useSymbolSettingsStore: () => ({ symbologyStandard: "2525d" }),
-}));
 
 function createScenario(): TScenario {
   const store = useNewScenarioStore({

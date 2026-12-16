@@ -6,7 +6,7 @@
  * Nothing here simulates gestures — the session is driven through the same handles a
  * pointer would drive.
  */
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { effectScope, nextTick } from "vue";
 import { useNewScenarioStore } from "@/scenariostore/newScenarioStore";
 import { useGeo } from "@/scenariostore/geo";
@@ -18,10 +18,6 @@ import type { NewControlMeasureDefaults } from "@/modules/scenarioeditor/control
 import { isNTacticalGraphicLayerItem } from "@/types/scenarioLayerItems";
 import { useSelectedItems } from "@/stores/selectedStore";
 import "@/dayjs";
-
-vi.mock("@/stores/settingsStore", () => ({
-  useSymbolSettingsStore: () => ({ symbologyStandard: "2525d" }),
-}));
 
 function createScenario(): TScenario {
   const store = useNewScenarioStore({

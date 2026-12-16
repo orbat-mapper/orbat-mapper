@@ -30,10 +30,6 @@ import type {
 } from "@/types/scenarioLayerItems";
 import "@/dayjs";
 
-vi.mock("@/stores/settingsStore", () => ({
-  useSymbolSettingsStore: () => ({ symbologyStandard: "2525d" }),
-}));
-
 function loadStore(scenario: Scenario) {
   return useNewScenarioStore(scenario);
 }

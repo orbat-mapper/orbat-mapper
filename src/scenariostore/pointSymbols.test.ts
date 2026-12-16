@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { shallowRef } from "vue";
 import { useNewScenarioStore } from "@/scenariostore/newScenarioStore";
 import { useScenarioIO } from "@/scenariostore/io";
@@ -13,10 +13,6 @@ import type {
 import { addScenarioPointSymbol } from "@/modules/scenarioeditor/pointSymbolDrawHelpers";
 import { groundPointSymbolSize } from "@/geo/pointSymbolSizing";
 import "@/dayjs";
-
-vi.mock("@/stores/settingsStore", () => ({
-  useSymbolSettingsStore: () => ({ symbologyStandard: "2525d" }),
-}));
 
 const SIDC = "15032500001303000000";
 

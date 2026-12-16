@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { useNewScenarioStore } from "@/scenariostore/newScenarioStore";
 import { useGeo } from "@/scenariostore/geo";
 import { klona } from "klona";
@@ -9,10 +9,6 @@ import {
   previewScenarioOverlayReplacement,
 } from "@/importexport/importScenarioLayers";
 import type { Scenario } from "@/types/scenarioModels";
-
-vi.mock("@/stores/settingsStore", () => ({
-  useSymbolSettingsStore: () => ({ symbologyStandard: "2525d" }),
-}));
 
 function scenario(id: string, layerStack: Scenario["layerStack"] = []): Scenario {
   return {
