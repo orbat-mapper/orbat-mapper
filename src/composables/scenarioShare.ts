@@ -48,6 +48,8 @@ export async function uploadSharedScenario(
     if (response.status === 413) throw new Error("Scenario is too large to share.");
     if (response.status === 429)
       throw new Error("You have reached the hourly upload limit.");
+    if (response.status === 503)
+      throw new Error("Sharing is temporarily unavailable. Try again later.");
     throw new Error("Failed to share scenario.");
   }
 

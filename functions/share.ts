@@ -116,16 +116,29 @@ export const onRequest: PagesFunction<Env> = async (context) => {
         return rejectUnencrypted();
       }
 
+      // Count the upload before storing it, so an upload the limiter
+      // cannot record (e.g. KV write quota exhausted) is never stored.
+      try {
+        await env.LIMITER_KV.put(ratelimitKey, (usage + 1).toString(), {
+          expirationTtl: 3600,
+        });
+      } catch {
+        return new Response(
+          JSON.stringify({
+            error: "Sharing is temporarily unavailable. Try again later.",
+          }),
+          {
+            status: 503,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          },
+        );
+      }
+
       const uniqueId = nanoid();
 
       // Store the ciphertext in R2 as-is
       await env.ORBAT_SCENARIO_BUCKET.put(uniqueId, bodyBuffer, {
         httpMetadata: { contentType: "application/octet-stream" },
-      });
-
-      // Update Rate Limiter (Expiring in 1 hour)
-      await env.LIMITER_KV.put(ratelimitKey, (usage + 1).toString(), {
-        expirationTtl: 3600,
       });
 
       return new Response(JSON.stringify({ id: uniqueId }), {

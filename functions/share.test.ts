@@ -77,4 +77,16 @@ describe("share function", () => {
     expect((await call(env, post(json, "application/octet-stream"))).status).toBe(415);
     expect(objects.size).toBe(0);
   });
+
+  it("stores nothing when the rate limiter cannot record the upload", async () => {
+    const { env, objects } = createEnv();
+    env.LIMITER_KV.put = async () => {
+      throw new Error("KV put() limit exceeded for the day.");
+    };
+    const { blob } = await encryptShareBlob({ name: "plan" });
+
+    const res = await call(env, post(blob, "application/octet-stream"));
+    expect(res.status).toBe(503);
+    expect(objects.size).toBe(0);
+  });
 });
