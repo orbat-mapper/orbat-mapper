@@ -17,7 +17,7 @@ ORBAT Mapper is a client-side Vue 3 web application for building order of battle
 1. **Pinia stores** (`src/stores/`) — lightweight UI state (selections, panels, recording flags, playback)
 2. **Immer store** (`src/composables/immerStore.ts`) — used by the scenario store for immutable updates with undo/redo via RFC 6902 patches
 
-The **scenario store** (`src/scenariostore/newScenarioStore.ts`) is the central data store. It uses normalized state with Maps (`unitMap`, `sideMap`, etc.) for O(1) lookups and manages sides, units, events, features, map layers, and supplies.
+The **scenario store** (`src/scenariostore/newScenarioStore.ts`) is the central data store. It uses normalized state keyed by ID (`unitMap`, `sideMap`, etc. are plain `Record<EntityId, …>` objects, not JS `Map`s) for O(1) lookups and manages sides, units, events, features, map layers, and supplies.
 
 ### Data Model
 
