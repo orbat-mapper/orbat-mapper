@@ -12,14 +12,15 @@ import {
   canAuthorStrokeWidth,
   canFillControlMeasureKind,
   fillPatternLabel,
+  isControlMeasureFillOn,
   isStyleableControlMeasureKind,
   newControlMeasureDefaults,
 } from "@/modules/scenarioeditor/controlMeasureStyleOptions";
 
 describe("the styling gate", () => {
-  it("covers exactly the 11 Generic Graphics kinds", () => {
+  it("covers exactly the 14 Generic Graphics kinds", () => {
     const styleable = CONTROL_MEASURE_IDS.filter(isStyleableControlMeasureKind);
-    expect(styleable).toHaveLength(11);
+    expect(styleable).toHaveLength(14);
     expect(styleable).toEqual(
       CONTROL_MEASURE_IDS.filter(
         (id) => CONTROL_MEASURE_METADATA[id].entity === GENERIC_GRAPHICS_ENTITY,
@@ -45,14 +46,26 @@ describe("the styling gate", () => {
       "rectangle",
       "circle",
       "sector",
+      "range-rings",
+      "range-sector",
     ]);
-    // Every fill-pattern kind also gets the Filled switch the pattern depends on.
+    // Every fill-pattern kind also gets the Filled switch the pattern depends on,
+    // except the range graphics, whose `bands` option turns the fill on instead.
     for (const id of CONTROL_MEASURE_IDS.filter(canAuthorFillPattern)) {
-      expect(canFillControlMeasureKind(id)).toBe(true);
+      const bands = CONTROL_MEASURE_METADATA[id].params?.some((p) => p.key === "bands");
+      expect(canFillControlMeasureKind(id)).toBe(!bands);
     }
     // Styleable, but its generator pins the pattern, so the control would be inert.
     expect(canAuthorFillPattern("classic-arrow")).toBe(false);
     expect(canAuthorFillPattern("line")).toBe(false);
+  });
+
+  it("knows when the fill a pattern paints is on", () => {
+    expect(isControlMeasureFillOn("polygon", { filled: true })).toBe(true);
+    expect(isControlMeasureFillOn("polygon", { filled: false })).toBe(false);
+    expect(isControlMeasureFillOn("range-rings", undefined)).toBe(false);
+    expect(isControlMeasureFillOn("range-rings", { bands: "solid" })).toBe(true);
+    expect(isControlMeasureFillOn("range-sector", { bands: "fade-out" })).toBe(true);
   });
 
   it("offers the Filled switch wherever the kind declares `filled`", () => {

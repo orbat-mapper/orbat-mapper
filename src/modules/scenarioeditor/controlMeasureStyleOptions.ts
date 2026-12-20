@@ -186,6 +186,21 @@ export function canFillControlMeasureKind(kind: ControlMeasureKind | undefined):
 }
 
 /**
+ * Whether the fill a fill pattern paints is currently on. A kind with a Filled switch
+ * fills when it is on; Range Rings and Range Sector have no switch and fill their
+ * bands unless `bands` is `"none"`. Any other kind is taken to fill.
+ */
+export function isControlMeasureFillOn(
+  kind: ControlMeasureKind | undefined,
+  options: TacticalGraphicOptions | undefined,
+): boolean {
+  const effective = effectiveControlMeasureOptions(kind, options);
+  if (canFillControlMeasureKind(kind)) return effective.filled === true;
+  const declaresBands = metadataFor(kind)?.params?.some((param) => param.key === "bands");
+  return declaresBands ? effective.bands !== "none" : true;
+}
+
+/**
  * Stroke width is meaningful wherever the output paints a stroke. Some kinds turn the
  * stroke off through an option (a filled Curly Bracket), so the library answers with
  * the effective options; without `options` it answers for a fresh graphic.

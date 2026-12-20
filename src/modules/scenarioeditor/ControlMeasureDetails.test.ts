@@ -129,6 +129,7 @@ function mountDetails(
     controlMeasureEditFeatureId: ref<string | number | null>(
       editingShape ? item.id : null,
     ),
+    controlMeasureLiveShape: ref(null),
     controlMeasureLabelDrag: ref(false),
     controlMeasureWidthGrips: ref(false),
     controlMeasureSupportsWidthGrips: ref(item.graphicKind === "main-attack"),

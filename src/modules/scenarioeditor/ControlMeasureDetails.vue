@@ -67,6 +67,7 @@ import ControlMeasureStyleSettings from "@/modules/scenarioeditor/ControlMeasure
 import ControlMeasureEchelonSelect from "@/modules/scenarioeditor/ControlMeasureEchelonSelect.vue";
 import ControlMeasureAmplifiers from "@/modules/scenarioeditor/ControlMeasureAmplifiers.vue";
 import ControlMeasureFlows from "@/modules/scenarioeditor/ControlMeasureFlows.vue";
+import ControlMeasureDimensionFields from "@/modules/scenarioeditor/ControlMeasureDimensionFields.vue";
 import {
   drawnFlows,
   nextFlowSelection,
@@ -200,16 +201,16 @@ const flowKind = computed(() => {
   return kind === "flow-arrow" || kind === "split-arrow" ? kind : undefined;
 });
 // While the shape is under edit its work has not reached the store yet, so the
-// flows come from the open session.
+// flows and dimensions come from the open session.
 const liveShape = computed(() =>
   isEditingShape.value ? scenarioDraw.controlMeasureLiveShape.value : null,
 );
-const flowControlPoints = computed(
+const shapeControlPoints = computed(
   () =>
     liveShape.value?.controlPoints ??
     (item.value ? resolveControlMeasureControlPoints(item.value) : []),
 );
-const flowOptions = computed(
+const shapeOptions = computed(
   () =>
     (liveShape.value?.options ?? resolvedOptions.value ?? {}) as TacticalGraphicOptions,
 );
@@ -243,11 +244,11 @@ function selectFlows(parts: number[], primary: number) {
 }
 
 function patchFlows(patch: object) {
-  // Settles the open edit first, so the store then holds what `flowOptions` showed.
-  doControlMeasureOptionsUpdate({ ...flowOptions.value, ...patch });
+  // Settles the open edit first, so the store then holds what `shapeOptions` showed.
+  doControlMeasureOptionsUpdate({ ...shapeOptions.value, ...patch });
 }
 
-function applyFlowEdit(edit: {
+function applyTopologyEdit(edit: {
   controlPoints: Position[];
   options: TacticalGraphicOptions;
 }) {
@@ -376,7 +377,7 @@ watch(
 // number collapses the selection to its primary, as the engine's does.
 watch(
   () =>
-    flowKind.value ? drawnFlows(flowControlPoints.value, flowOptions.value).length : 0,
+    flowKind.value ? drawnFlows(shapeControlPoints.value, shapeOptions.value).length : 0,
   (count) => {
     const { primary } = panelFlows.value;
     const part = primary < count ? primary : 0;
@@ -604,6 +605,14 @@ function doDelete() {
               Reset size
             </Button>
           </PanelDataGrid>
+          <ControlMeasureDimensionFields
+            v-if="supported"
+            class="mt-4"
+            :graphic-kind="item.graphicKind as ControlMeasureId"
+            :control-points="shapeControlPoints"
+            :options="shapeOptions"
+            @edit="applyTopologyEdit"
+          />
           <ControlMeasureExtendedStyleSettings
             v-if="supported"
             :graphic-kind="item.graphicKind"
@@ -615,8 +624,8 @@ function doDelete() {
             v-if="flowKind"
             class="mt-5"
             :graphic-kind="flowKind"
-            :control-points="flowControlPoints"
-            :options="flowOptions"
+            :control-points="shapeControlPoints"
+            :options="shapeOptions"
             :selected-part="selectedFlow"
             :selected-parts="selectedFlows"
             :editing="isEditingShape"
@@ -628,7 +637,7 @@ function doDelete() {
             @select="selectFlow"
             @select-parts="selectFlows"
             @patch="patchFlows"
-            @edit="applyFlowEdit"
+            @edit="applyTopologyEdit"
           />
         </TabsContent>
         <TabsContent value="2" class="mx-4">

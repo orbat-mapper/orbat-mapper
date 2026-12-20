@@ -61,15 +61,15 @@ describe("map.army tactical graphics gallery", () => {
 
   it("imports every graphic with an equivalent and reports the rest", () => {
     const { entries, summary } = convertMilX(document);
-    expect(entries.filter((e) => e.type === "graphic")).toHaveLength(87);
+    expect(entries.filter((e) => e.type === "graphic")).toHaveLength(88);
     expect(entries.filter((e) => e.type === "unit")).toHaveLength(17);
     expect(summary).toMatchObject({
-      unsupported: 17,
+      unsupported: 16,
       skipped: 0,
       omittedLayers: 0,
     });
     expect(summaryCaveats(summary)[0]).toContain(
-      "17 graphics without an ORBAT Mapper equivalent skipped (077 Trip Wire",
+      "16 graphics without an ORBAT Mapper equivalent skipped (081 Minefields",
     );
   });
 
