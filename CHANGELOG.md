@@ -29,6 +29,9 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- Fixed dragging a control measure on the globe changing its size and shape when it moved toward the poles. It now keeps its size and shape.
+- Fixed selection boxes and outlines bowing toward the equator on the globe. They now stay straight.
+- Fixed the boxes around boxed control measure labels being far bigger than their text, and keeping large corners when zoomed out. The box now fits the text at every zoom.
 - Fixed the export dialog closing and reporting an export when you cancelled the save dialog. It now stays open. A failed export or save now shows an error message naming the format.
 - Fixed double-clicking Export or Copy in the export dialog making the file twice. Both buttons are disabled, with a spinner, until the file is ready.
 
