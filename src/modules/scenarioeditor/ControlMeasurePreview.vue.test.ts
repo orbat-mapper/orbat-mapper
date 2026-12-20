@@ -14,6 +14,29 @@ function amplifierPlaceholders(kind: "no-fire-area-irregular" | "boundary") {
 }
 
 describe("ControlMeasurePreview", () => {
+  const bandPaths = (kind: "range-rings" | "range-sector") =>
+    mount(ControlMeasurePreview, { props: { kind } })
+      .findAll("path")
+      .filter((path) => path.attributes("fill") === "currentColor");
+
+  it.each(["range-rings", "range-sector"] as const)(
+    "paints %s bands translucent and without an outline",
+    (kind) => {
+      const bands = bandPaths(kind);
+      expect(bands.length).toBeGreaterThan(0);
+      for (const band of bands) {
+        expect(Number(band.attributes("fill-opacity"))).toBeLessThan(1);
+        expect(band.attributes("stroke")).toBe("none");
+      }
+    },
+  );
+
+  it("cuts the hole out of each Range Rings band past the first", () => {
+    const rules = bandPaths("range-rings").map((band) => band.attributes("fill-rule"));
+    expect(rules[0]).toBeUndefined();
+    expect(rules.slice(1).every((rule) => rule === "evenodd")).toBe(true);
+  });
+
   it("sets a label beside a line end off the line, as the map does", () => {
     // Light Line's "LL" sits on the line's tip, offset in its own frame.
     const label = mount(ControlMeasurePreview, { props: { kind: "light-line" } })

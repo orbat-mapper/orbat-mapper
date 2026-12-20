@@ -28,6 +28,19 @@ const emit = defineEmits<{
   (e: "update:modelValue", value: string | number | boolean): void;
 }>();
 
+/**
+ * Enums with few options read best as a toggle group. The measurement graphics' unit,
+ * bands and ring style are the exception: their option labels are long and wrap in a
+ * toggle group, so a select keeps them readable.
+ */
+const SELECT_ENUM_KEYS: ReadonlySet<string> = new Set(["unit", "bands", "ringStyle"]);
+const enumAsToggles = computed(
+  () =>
+    props.parameter.type === "enum" &&
+    props.parameter.options.length <= 7 &&
+    !SELECT_ENUM_KEYS.has(props.parameter.key),
+);
+
 const boundedNumber = computed(
   () =>
     props.parameter.type === "number" &&
@@ -106,16 +119,13 @@ function updateEnum(
           {{ numberReadout }}{{ parameter.unit ? ` ${parameter.unit}` : "" }}
         </template>
       </span>
-      <span
-        v-else-if="mixed && parameter.type === 'enum' && parameter.options.length <= 7"
-        class="text-muted-foreground text-xs"
-      >
+      <span v-else-if="mixed && enumAsToggles" class="text-muted-foreground text-xs">
         Mixed
       </span>
     </div>
 
     <ToggleGroup
-      v-if="parameter.type === 'enum' && parameter.options.length <= 7"
+      v-if="parameter.type === 'enum' && enumAsToggles"
       :id="id"
       type="single"
       variant="outline"

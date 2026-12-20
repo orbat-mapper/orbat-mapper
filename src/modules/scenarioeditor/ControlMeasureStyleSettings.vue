@@ -49,6 +49,7 @@ import {
   canAuthorFillPattern,
   canAuthorStrokeWidth,
   canFillControlMeasureKind,
+  isControlMeasureFillOn,
   canSmoothControlMeasureKind,
   canUseMultilineControlMeasureLabel,
   effectiveControlMeasureOptions,
@@ -254,6 +255,11 @@ const fillPatternModel = computed({
 });
 
 /** Filledness is a generator option; a pattern alone cannot make an outline fill. */
+/** The Fill pattern select is live only while the kind actually paints a fill. */
+const fillOn = computed(() =>
+  editedKinds.value.every((kind) => isControlMeasureFillOn(kind, props.options)),
+);
+
 const filledModel = computed({
   // The effective value: a Curly Bracket is filled by default.
   get: () =>
@@ -347,7 +353,7 @@ const filledModel = computed({
       class="w-full"
       wrapper-class="w-full"
       v-model="fillPatternModel"
-      :disabled="!filledModel"
+      :disabled="!fillOn"
     >
       <NativeSelectOption value="">Default</NativeSelectOption>
       <NativeSelectOption
