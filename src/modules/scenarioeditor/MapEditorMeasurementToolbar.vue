@@ -9,13 +9,17 @@ import {
   IconVectorLine as LengthIcon,
   IconVectorSquare as AreaIcon,
 } from "@iconify-prerendered/vue-mdi";
+import type { ControlMeasureId } from "@orbat-mapper/control-measures";
 import MainToolbarButton from "@/components/MainToolbarButton.vue";
+import ControlMeasurePreview from "@/modules/scenarioeditor/ControlMeasurePreview.vue";
+import { getControlMeasureKindOption } from "@/modules/scenarioeditor/controlMeasurePicker";
 import MapEditorSubToolbar from "@/modules/scenarioeditor/MapEditorSubToolbar.vue";
 import { useMainToolbarStore } from "@/stores/mainToolbarStore";
 import { onKeyDown } from "@vueuse/core";
 import {
   activeScenarioMapEngineKey,
   measurementInteractionFactoryKey,
+  scenarioDrawKey,
 } from "@/components/injects";
 import { injectStrict } from "@/utils";
 import { useMapLibreMeasurementInteraction } from "@/composables/maplibreMeasurement";
@@ -63,6 +67,21 @@ const { clear } = measurementInteractionFactory
       )
     : { clear: () => {} };
 
+/**
+ * The measurement graphics: placed like any control measure, so they are kept in the
+ * scenario, unlike the measurements above. Arming one opens a draw session, which
+ * swaps this toolbar for the session's action bar until the graphic is placed.
+ */
+const MEASUREMENT_GRAPHICS: ControlMeasureId[] = ["range", "range-rings", "range-sector"];
+const { arm, canControlMeasures } = injectStrict(scenarioDrawKey);
+
+function graphicTitle(kind: ControlMeasureId) {
+  if (!canControlMeasures.value) {
+    return "Control measures are not supported by this map engine";
+  }
+  return getControlMeasureKindOption(kind)?.name ?? kind;
+}
+
 selectStore.unitSelectEnabled = false;
 selectStore.featureSelectEnabled = false;
 
@@ -89,6 +108,16 @@ onUnmounted(() => {
       :active="measurementType === 'Polygon'"
     >
       <AreaIcon class="size-5" />
+    </MainToolbarButton>
+    <div class="border-border mx-1 h-5 border-l" />
+    <MainToolbarButton
+      v-for="kind in MEASUREMENT_GRAPHICS"
+      :key="kind"
+      :title="graphicTitle(kind)"
+      :disabled="!canControlMeasures"
+      @click="arm({ kind: 'cmDraw', graphicKind: kind })"
+    >
+      <ControlMeasurePreview :kind="kind" class="size-5" />
     </MainToolbarButton>
     <div class="border-border mx-1 h-5 border-l" />
     <MainToolbarButton
