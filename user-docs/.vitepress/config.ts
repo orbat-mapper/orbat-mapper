@@ -8,20 +8,6 @@ export default defineConfig({
   head: [["link", { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" }]],
   vite: {
     plugins: [Tailwind()],
-    ssr: {
-      noExternal: ["milsymbol"],
-    },
-    build: {
-      target: "esnext",
-    },
-    optimizeDeps: {
-      esbuildOptions: {
-        target: "esnext",
-      },
-    },
-    esbuild: {
-      target: "esnext",
-    },
   },
   themeConfig: {
     outline: "deep",

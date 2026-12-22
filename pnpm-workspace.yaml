@@ -1,4 +1,9 @@
+# Each override forces a patched version that a dependency does not accept yet.
+# Remove one when `pnpm audit` stays clean without it.
 overrides:
-  esbuild@<=0.24.2: ">=0.25.0"
-  postcss-selector-parser@<7.1.6: ^7.1.6
+  # GHSA-qxr8-q827-836c: until js-beautify (through @vue/test-utils) accepts glob 14.0.6.
+  glob@>=13.0.5 <14.0.6: ^14.0.6
+  # GHSA-rj75-hqrm-r3gf: until @tailwindcss/typography stops pinning 6.0.10.
+  postcss-selector-parser@<6.1.5: ^6.1.5
+  # GHSA-g3hv-75wg-m249: until js-beautify (through @vue/test-utils) moves to editorconfig 4.
   minimatch@>=7.0.0 <11.0.1: ^11.0.1

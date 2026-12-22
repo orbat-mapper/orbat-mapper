@@ -1,3 +1,6 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/*
+ * VitePress ships its own preflight, so Tailwind's is left out. The utilities stay
+ * unlayered: in a layer they would lose to VitePress's unlayered styles.
+ */
+@import "tailwindcss/theme.css";
+@import "tailwindcss/utilities.css";
