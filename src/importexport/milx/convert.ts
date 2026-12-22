@@ -11,7 +11,7 @@ import {
   type TextAmplifiers as ControlMeasureTextAmplifiers,
 } from "@orbat-mapper/control-measures";
 import { convertLetterSidc2NumberSidc } from "@orbat-mapper/convert-symbology";
-import { buildControlMeasure } from "@/geo/controlMeasures";
+import { buildControlMeasure, controlMeasureExtentFeature } from "@/geo/controlMeasures";
 import { normalizeRotation } from "@/geo/rotation";
 import { controlMeasureEchelonValue } from "@/symbology/controlMeasureEchelon";
 import { type TextAmpKey, textAmpMap } from "@/symbology/milsymbwrapper";
@@ -19,7 +19,7 @@ import type { SidValue } from "@/symbology/values";
 import type { ReinforcedStatus, TextAmplifiers } from "@/types/scenarioModels";
 import type { TacticalGraphicLayerItem } from "@/types/scenarioLayerItems";
 import { nanoid } from "@/utils";
-import { adaptAnchors } from "./anchors";
+import { adaptAnchors, ellipseAxes } from "./anchors";
 import { GENERIC_KINDS, genericAppearance, mssColor } from "./genericGraphics";
 import type { MilXDocument, MilXGraphic } from "./model";
 
@@ -215,6 +215,7 @@ function controlMeasureItem(
       ...(getDefaultOptions(kind) as Record<string, unknown>),
       ...resolution.options,
       ...corridorWidth(kind, graphic.locationAttributes),
+      ...(kind === "ellipse" ? ellipseAxes(graphic.points) : {}),
       ...appearance?.options,
     },
     ...(graphic.name ? { name: graphic.name } : {}),
@@ -346,7 +347,9 @@ export function convertMilX(document: MilXDocument): MilXImportPlan {
   // decorations match.
   const metersPerPixel = framedMetersPerPixel(
     entries.flatMap((entry) =>
-      entry.type === "unit" ? [entry.location] : entry.item.controlPoints,
+      entry.type === "unit"
+        ? [entry.location]
+        : (controlMeasureExtentFeature(entry.item)?.geometry.coordinates ?? []),
     ),
   );
   for (const entry of entries)

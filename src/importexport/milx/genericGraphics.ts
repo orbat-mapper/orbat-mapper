@@ -7,8 +7,8 @@ import type { MilXGraphic } from "./model";
 
 /**
  * MSS free-format graphics (`GF9…`), keyed like `functionKey`. They carry no
- * standard code, so they bypass convert-symbology. Ellipses, pins and
- * polysectors have no Generic Graphic counterpart.
+ * standard code, so they bypass convert-symbology. Pins and polysectors are not
+ * imported.
  */
 export const GENERIC_KINDS: Record<
   string,
@@ -20,6 +20,7 @@ export const GENERIC_KINDS: Record<
   "G*9*AB": { kind: "polygon", options: { smooth: true, smoothMode: "bezier" } },
   "G*9*AR": { kind: "rectangle" },
   "G*9*AC": { kind: "circle" },
+  "G*9*AE": { kind: "ellipse" },
   "G*9*T": { kind: "text" },
 };
 

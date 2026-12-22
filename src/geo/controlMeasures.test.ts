@@ -271,6 +271,38 @@ describe("toControlMeasure", () => {
   });
 });
 
+describe("doctrinal color of maritime areas", () => {
+  const area = (patch: Partial<TacticalGraphicLayerItem> = {}) =>
+    toControlMeasure(
+      item({
+        graphicKind: "launch-area-ellipse",
+        controlPoints: [[10, 60]],
+        standardIdentity: SID.Hostile,
+        options: { colored: true },
+        ...patch,
+      }),
+    ).style;
+
+  it("replaces the identity color while the option is on", () => {
+    expect(area()).toMatchObject({ color: "#ff9b00", fillColor: "#ff9b0040" });
+    expect(area({ graphicKind: "defended-area-ellipse" })).toMatchObject({
+      color: "#557788",
+      fillColor: "#55778840",
+    });
+    const off = area({ options: { colored: false } });
+    expect(off?.color).toBe(saturated.Hostile);
+    expect(off?.fillColor).toBeUndefined();
+  });
+
+  it("yields its hue to monochrome and to an authored color", () => {
+    expect(area({ colorMode: "monochrome" })).toMatchObject({
+      color: "#000000",
+      fillColor: "#00000040",
+    });
+    expect(area({ style: { color: "#123456" } })?.color).toBe("#123456");
+  });
+});
+
 describe("controlMeasureExtentFeature", () => {
   it("frames the control points as a MultiPoint", () => {
     expect(controlMeasureExtentFeature(item())).toEqual({
@@ -285,6 +317,20 @@ describe("controlMeasureExtentFeature", () => {
         ],
       },
     });
+  });
+
+  it("adds the reach of an ellipse's radii around its center", () => {
+    const { coordinates } = controlMeasureExtentFeature(
+      item({
+        graphicKind: "ellipse",
+        controlPoints: [[10, 0]],
+        options: { radiusX: 111_195, radiusY: 1000 },
+      }),
+    )!.geometry;
+    expect(coordinates).toHaveLength(5);
+    const lons = coordinates.map(([lon]) => lon);
+    expect(Math.min(...lons)).toBeCloseTo(9, 2);
+    expect(Math.max(...lons)).toBeCloseTo(11, 2);
   });
 
   it("follows the projected control points, not the stored ones", () => {

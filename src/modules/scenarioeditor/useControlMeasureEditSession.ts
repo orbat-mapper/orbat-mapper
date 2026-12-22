@@ -123,8 +123,8 @@ export interface ControlMeasureEditSession {
   readonly selectedParts: Ref<readonly number[]>;
   /**
    * The open session's working points and options, which reach the store only when
-   * the edit settles. The panel reads them while editing, so a flow pulled out on the
-   * map shows up at once. Only arrows drawn as flows track it; `null` otherwise.
+   * the edit settles. The panel reads them while editing, so a flow pulled out or a
+   * radius dragged on the map shows up at once. `null` when no control measure is open.
    */
   readonly liveShape: ShallowRef<{
     controlPoints: Position[];
@@ -466,10 +466,7 @@ export function useControlMeasureEditSession(
             ? hasAnyFlowPointWidths((options ?? {}) as FlowArrowOptions)
             : widthKeys.some((key) => Array.isArray(options?.[key]));
         };
-        const tracksShape =
-          startMeasure.kind === "flow-arrow" || startMeasure.kind === "split-arrow";
         const readShape = () => {
-          if (!tracksShape) return;
           liveShape.value = {
             controlPoints: editSession.controlPoints.map((point) => [...point]),
             options: { ...(editSession.workingGraphic.options ?? {}) },

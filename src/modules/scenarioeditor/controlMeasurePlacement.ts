@@ -7,7 +7,10 @@
  * and bearing rather than through the live camera, so a pitched view or terrain places
  * the same shape a flat view would: only the drop point comes off the screen.
  */
-import { applyBoxTransformOptions } from "@orbat-mapper/control-measures";
+import {
+  applyBoxTransformOptions,
+  getDefaultOptions,
+} from "@orbat-mapper/control-measures";
 import type { ControlMeasureId } from "@orbat-mapper/control-measures";
 import {
   renderRepresentative,
@@ -78,6 +81,8 @@ function topDownPlane(view: ControlMeasurePlacementView, origin: Position) {
  * size options the library scales with a shape are patched by the fit, so an arrowhead
  * or a task glyph keeps its proportion to the placed geometry. Screen (`…Pixels`) sizes
  * are kept as authored: a bare render ignores them, so they take no part in the fit.
+ * An ellipse's radii are part of its shape, so they are fitted like control points,
+ * unless the author chose them.
  * `null` when the kind has no usable sample.
  */
 export function controlMeasurePlacementAt(
@@ -88,12 +93,18 @@ export function controlMeasurePlacementAt(
 ): ControlMeasurePlacement | null {
   const sample = representativeSample(kind);
   if (!sample.controlPoints.length) return null;
+  const lengths = sampleGroundLengths(kind, sample.options, options);
+  const radii = Object.entries(lengths).filter(([key]) => key !== "width");
   // A single-point kind is placed exactly as a click would draw it: there is no sample
   // geometry to fit, so the sample's options, tuned to its own extent, stay out.
-  if (sample.controlPoints.length === 1) {
+  if (sample.controlPoints.length === 1 && !radii.length) {
     return { controlPoints: [[ground[0], ground[1]]], options: { ...options } };
   }
-  const fitOptions = { ...sample.options, ...options } as TacticalGraphicOptions;
+  const fitOptions = {
+    ...sample.options,
+    ...options,
+    ...lengths,
+  } as TacticalGraphicOptions;
   const source = topDownPlane(view, sample.controlPoints[0]);
   const destination = topDownPlane(view, ground);
   const rendered = renderRepresentative(kind, {
@@ -134,5 +145,36 @@ export function controlMeasurePlacementAt(
   const groundPatch = Object.fromEntries(
     Object.entries(optionPatch ?? {}).filter(([key]) => !key.endsWith("Pixels")),
   );
-  return { controlPoints, options: { ...options, ...groundPatch } };
+  // The fit scales Web Mercator pixels, which cover less ground away from the equator,
+  // where the sample lies. A corridor's default width is left alone: the draw session
+  // seeds it for the zoom.
+  const groundScale = scale * Math.cos((ground[1] * Math.PI) / 180);
+  const fittedRadii = Object.fromEntries(
+    radii.map(([key, meters]) => [key, Math.max(1, Math.round(meters * groundScale))]),
+  );
+  return { controlPoints, options: { ...options, ...groundPatch, ...fittedRadii } };
+}
+
+/** Options that hold a graphic's shape in ground meters, beside its control points. */
+const GROUND_LENGTH_KEYS = ["radiusX", "radiusY", "width"] as const;
+
+/**
+ * The sample's own ground lengths, sized for its thumbnail, for the kinds that keep part
+ * of their shape in their options. Empty when the author chose any of them: the
+ * library's defaults suit no particular zoom, but a chosen length is kept.
+ */
+function sampleGroundLengths(
+  kind: ControlMeasureId,
+  sampleOptions: object | undefined,
+  options: TacticalGraphicOptions | undefined,
+): Record<string, number> {
+  const sample = (sampleOptions ?? {}) as Record<string, unknown>;
+  const authored = (options ?? {}) as Record<string, unknown>;
+  const defaults = getDefaultOptions(kind) as Record<string, unknown>;
+  const keys = GROUND_LENGTH_KEYS.filter((key) => typeof sample[key] === "number");
+  const chosen = keys.some(
+    (key) => authored[key] !== undefined && authored[key] !== defaults[key],
+  );
+  if (chosen) return {};
+  return Object.fromEntries(keys.map((key) => [key, sample[key] as number]));
 }

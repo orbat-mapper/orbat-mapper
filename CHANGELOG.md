@@ -14,11 +14,16 @@ All notable changes to this project will be documented in this file.
 - Added airspace corridors to the control measures: Air Corridor, Low-Level Transit Route, Minimum-Risk Route, Safe Lane, Standard Use Army Aircraft Flight Route, Transit Corridor and Special Corridor. A corridor runs through its anchor points at a true ground width, with an ACP circle at each point, a label on every segment and a Name/Width/Min Alt/Max Alt/DTG box. A new corridor starts at a width that suits the zoom it is drawn at. The Amplifiers tab edits the width and the minimum and maximum altitudes in feet or meters, each altitude with its AGL/MSL datum, and turns the anchor points and the information box on or off. Air corridors in MilX files now import at their width.
 - Added the Trip Wire to the control measures. MilX files now import it.
 - Added the Range, Range Rings and Range Sector measurement graphics, drawn from the Graphics tab or from new buttons in the measurement toolbar. Range is a ruler, scale bar, dimension line or range and bearing arrow along a route; Range Rings and Range Sector draw rings at a set interval or at listed radii, with optional tinted bands, spokes and labels, in kilometres, metres, nautical miles, statute miles or feet. Unlike Length and Area measurements, they are kept in the scenario. Their Style tab has fields to type an exact range, radius or bearing, which reshape the graphic as one undo step.
+- Added the Ellipse, Arc, Corridor and Orbit generic graphics. An Ellipse or Arc takes two clicks, the center and the end of its long axis, and grips then set each radius. A Corridor follows a centerline at a set width, and an Orbit is a racetrack between two points.
+- Added the elliptical maritime areas Launch Area, Defended Area and Ship Area of Interest. Launch and Defended Areas have a Doctrinal color option, which draws them in the orange or gray that MIL-STD-2525E allows, over a transparent fill.
+- MilX files now import their ellipses.
+- Range Rings and Range Sector can now run their labels along the ring, or bend them to it, with Label orientation in the Style tab.
 - The command palette now finds control measures. Picking one starts drawing it, and the scenario's own units and items are listed before control measures and actions unless they only match weakly.
 - Added Map color to Labs in the MapLibre view, an experimental color grade on the map. Pick a look such as Muted, Dusk, Night, Night vision, Thermal or Red light, or a just-for-fun one such as CRT, Comic, Old paper, VHS or Glitch, and fine-tune brightness, contrast, saturation, gamma, tint and the effects with sliders. It grades the basemap only, so units and drawings keep their colors, or the whole map. Hold Compare to see the original colors. The choice belongs to this device and is not saved with the scenario.
 
 ### Changed
 
+- A Sector whose second point is on its center is now a pie slice, and one whose two edges share an azimuth is a full ring.
 - Hillshading now lies under the base map's lines and labels instead of over the whole base map, so steep slopes no longer dim roads, borders, coastlines and labels. On Esri World Imagery the imagery keeps its colour over the shading.
 - Each hillshade colour now has its own opacity, and a base map can suggest its own hillshade look: Phosphor and Phosphor amber shade relief in their dim line colour. The map follows the base map's look until the hillshade settings are changed, and "Use basemap look" replaces "Reset hillshade". Settings changed in an earlier version are kept.
 - The start page loads faster: the control measures library is now loaded only when a scenario is opened.
@@ -29,6 +34,9 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- Fixed turning or scaling a Sector or Range Sector with the transform box changing its sweep and radii.
+- Fixed drawing or editing a long Range Sector swapping its edges or turning it into an almost full circle.
+- Fixed changing an option of a control measure while its shape was being edited undoing a size just dragged on the map, such as an air corridor's width.
 - Fixed dragging a control measure on the globe changing its size and shape when it moved toward the poles. It now keeps its size and shape.
 - Fixed selection boxes and outlines bowing toward the equator on the globe. They now stay straight.
 - Fixed the boxes around boxed control measure labels being far bigger than their text, and keeping large corners when zoomed out. The box now fits the text at every zoom.

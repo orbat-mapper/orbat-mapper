@@ -389,24 +389,34 @@ describe("MilX free-format graphics", () => {
     expect(text.textAmplifiers).toBeUndefined();
   });
 
-  it("reports free-format graphics without a generic graphic counterpart", () => {
+  it("imports an ellipse from its center and the ends of two half axes", () => {
+    const ellipse = measure(`<Symbol ID="GF9PAE---------"/>`, [
+      [10, 60],
+      [10, 60.1],
+      [10.1, 60],
+    ]);
+    expect(ellipse.graphicKind).toBe("ellipse");
+    expect(ellipse.controlPoints).toEqual([[10, 60]]);
+    const options = ellipse.options as Record<string, number>;
+    expect(options.radiusX).toBeCloseTo(haversineDistance([10, 60], [10, 60.1]), 0);
+    expect(options.radiusY).toBeCloseTo(haversineDistance([10, 60], [10.1, 60]), 0);
+    expect(options.rotation).toBe(90);
+  });
+
+  it("skips an ellipse without both axes, which has no size", () => {
     const plan = convertMilX(
-      parseMilX(
-        milx(
-          graphic(
-            `<Symbol ID="GF9PAE---------"/>`,
-            [
-              [10, 60],
-              [10.1, 60],
-              [10, 59.9],
-            ],
-            "Ellipse",
-          ) + graphic(`<Symbol ID="GF9PP----------"/>`, [[10, 60]], "Pin"),
-        ),
-      ),
+      parseMilX(milx(graphic(`<Symbol ID="GF9PAE---------"/>`, [[10, 60]], "Ellipse"))),
     );
     expect(plan.entries).toEqual([]);
-    expect(plan.summary).toMatchObject({ unsupported: 2, skipped: 0 });
+    expect(plan.summary).toMatchObject({ unsupported: 0, skipped: 1 });
+  });
+
+  it("reports free-format graphics without a generic graphic counterpart", () => {
+    const plan = convertMilX(
+      parseMilX(milx(graphic(`<Symbol ID="GF9PP----------"/>`, [[10, 60]], "Pin"))),
+    );
+    expect(plan.entries).toEqual([]);
+    expect(plan.summary).toMatchObject({ unsupported: 1, skipped: 0 });
   });
 });
 

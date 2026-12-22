@@ -98,6 +98,39 @@ describe("controlMeasurePlacementAt", () => {
     }
   });
 
+  it("fits an ellipse's radii to the footprint, on the ground at the drop's latitude", () => {
+    for (const zoom of [6, 10, 14]) {
+      const { controlPoints, options } = controlMeasurePlacementAt(
+        "ellipse",
+        defaults("ellipse"),
+        GROUND,
+        { zoom, bearing: 0 },
+      )!;
+      expect(controlPoints).toHaveLength(1);
+      expect(pixelDistance(GROUND, controlPoints[0], zoom)).toBeLessThan(1);
+      const metersPerPixel =
+        (40_075_017 * Math.cos((GROUND[1] * Math.PI) / 180)) / (512 * 2 ** zoom);
+      const width = (2 * Number(options.radiusX)) / metersPerPixel;
+      expect(Math.abs(width - CONTROL_MEASURE_PLACEMENT_FOOTPRINT_PX)).toBeLessThan(2);
+      expect(Number(options.radiusX) / Number(options.radiusY)).toBeCloseTo(2, 1);
+    }
+  });
+
+  it("keeps the radii the author chose", () => {
+    const options = { ...defaults("ellipse"), radiusX: 1234 };
+    expect(controlMeasurePlacementAt("ellipse", options, GROUND, VIEW)).toEqual({
+      controlPoints: [GROUND],
+      options,
+    });
+  });
+
+  it("leaves a corridor's default width for the draw session to size to the zoom", () => {
+    for (const kind of ["corridor", "orbit", "air-corridor"] as const) {
+      const placement = controlMeasurePlacementAt(kind, defaults(kind), GROUND, VIEW)!;
+      expect(placement.options).toEqual(defaults(kind));
+    }
+  });
+
   it("covers the same screen footprint at any zoom", () => {
     const span = (zoom: number) => {
       const { controlPoints } = controlMeasurePlacementAt(

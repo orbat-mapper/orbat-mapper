@@ -24,6 +24,7 @@ import type {
   ControlMeasureStyle,
   OptionsByKind,
 } from "@orbat-mapper/control-measures";
+import destination from "@turf/destination";
 import type { Feature, MultiPoint, Position } from "geojson";
 import { toRaw } from "vue";
 import { identityColor } from "@/symbology/identityColors";
@@ -37,6 +38,18 @@ export const MONOCHROME_COLOR = "#000000";
 
 /** The dash pattern a Planned control measure gets when it has no authored one. */
 export const PLANNED_STROKE_DASH: readonly number[] = [8, 6];
+
+/**
+ * The colors MIL-STD-2525E allows for the maritime areas with a `colored` option. The
+ * library paints them only on a graphic without a color, and every graphic here
+ * resolves one, so they are supplied here instead.
+ */
+const COLORED_AREA_COLORS: Partial<Record<ControlMeasureKind, string>> = {
+  "launch-area-ellipse": "#ff9b00",
+  "defended-area-ellipse": "#557788",
+};
+/** The standard's 75% transparent fill, as an alpha suffix. */
+const COLORED_AREA_FILL_ALPHA = "40";
 
 /**
  * The fields `toControlMeasure` reads. Everything else on the item (name, media,
@@ -109,6 +122,9 @@ function narrowOptions<K extends ControlMeasureKind>(
 /**
  * `color = style.color ?? (monochrome ? "#000000" : identityColor(sid))`
  *
+ * A maritime area with its doctrinal color switched on takes that instead of its
+ * identity's.
+ *
  * An authored colour always wins, so an imported control measure keeps its colour
  * whatever its identity says.
  */
@@ -129,13 +145,11 @@ export function resolveControlMeasureColorFrom(
   return colorFromInputs(inputs as ProjectionInputs);
 }
 
-function colorFromInputs({
-  style,
-  colorMode,
-  standardIdentity,
-}: ProjectionInputs): string {
+function colorFromInputs(inputs: ProjectionInputs): string {
+  const { style, colorMode, standardIdentity } = inputs;
   if (style?.color !== undefined) return style.color;
-  return colorMode === "monochrome" ? MONOCHROME_COLOR : identityColor(standardIdentity);
+  if (colorMode === "monochrome") return MONOCHROME_COLOR;
+  return coloredAreaColor(inputs) ?? identityColor(standardIdentity);
 }
 
 /**
@@ -187,7 +201,9 @@ export function resolveControlMeasureOptions(
  * they cost nothing, and — unlike a render — they exist for an unsupported
  * `graphicKind` too, so "zoom to" still works on a graphic that cannot be drawn.
  * The cost is that a kind whose rendering bulges outside its control points (an arc,
- * a fan) can frame slightly tight. Returns `undefined` when there is nothing to frame.
+ * a fan) can frame slightly tight. An ellipse has a single control point and keeps its
+ * size in its options, so the reach of its radii is added. Returns `undefined` when
+ * there is nothing to frame.
  */
 export function controlMeasureExtentFeature(
   item: TacticalGraphicLayerItem,
@@ -198,8 +214,24 @@ export function controlMeasureExtentFeature(
     type: "Feature",
     id: item.id,
     properties: {},
-    geometry: { type: "MultiPoint", coordinates: controlPoints.map((p) => [...p]) },
+    geometry: {
+      type: "MultiPoint",
+      coordinates: [
+        ...controlPoints.map((p) => [...p]),
+        ...radiiExtent(controlPoints[0], resolveControlMeasureOptions(item)),
+      ],
+    },
   };
+}
+
+/** How far a graphic with radii in its options reaches around its center. */
+function radiiExtent(center: Position, options: TacticalGraphicOptions | undefined) {
+  const { radiusX, radiusY } = (options ?? {}) as Record<string, unknown>;
+  if (typeof radiusX !== "number" || typeof radiusY !== "number") return [];
+  const reach = Math.max(radiusX, radiusY) / 1000;
+  return [0, 90, 180, 270].map(
+    (bearing) => destination(center, reach, bearing).geometry.coordinates,
+  );
 }
 
 /**
@@ -294,11 +326,25 @@ export function resolveControlMeasureStyle(
 }
 
 function styleFromInputs(inputs: ProjectionInputs): ControlMeasureStyle {
+  const color = colorFromInputs(inputs);
+  // Monochrome decides the hue, over the same transparent fill.
+  const coloredArea =
+    inputs.style?.color === undefined && coloredAreaColor(inputs) !== undefined;
   return {
+    ...(coloredArea ? { fillColor: `${color}${COLORED_AREA_FILL_ALPHA}` } : {}),
     ...inputs.style,
-    color: colorFromInputs(inputs),
+    color,
     strokeDash: strokeDashFromInputs(inputs),
   };
+}
+
+/** The doctrinal color of an area whose `colored` option is on, if it has one. */
+function coloredAreaColor({
+  graphicKind,
+  options,
+}: Pick<ProjectionInputs, "graphicKind" | "options">): string | undefined {
+  const { colored } = (options ?? {}) as { colored?: unknown };
+  return colored === true ? COLORED_AREA_COLORS[graphicKind] : undefined;
 }
 
 /** The uncached projection behind `toControlMeasure`, for one-off renders. */
