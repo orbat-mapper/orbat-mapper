@@ -167,7 +167,7 @@
     "vite": "^8.4.1",
     "vite-plugin-singlefile": "^2.3.4",
     "vite-plugin-vue-devtools": "^8.2.1",
-    "vitepress": "^1.6.4",
+    "vitepress": "2.0.0-alpha.21",
     "vitest": "^4.1.12",
     "vue-tsc": "3.3.13"
   },
