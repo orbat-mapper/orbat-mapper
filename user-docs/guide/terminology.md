@@ -4,17 +4,16 @@ import DocMilSymbol from "../components/DocMilSymbol.vue";
 
 # Terminology
 
-Internally, ORBAT Mapper uses a data model that is related to the
-[Military Scenario Definition Language (MSDL)](https://en.wikipedia.org/wiki/Military_Scenario_Definition_Language).
-This section gives the terminology that you find when you build a scenario.
+This page explains the terms you will come across when you build a scenario. The underlying data model is loosely inspired
+by the [Military Scenario Definition Language (MSDL)](https://en.wikipedia.org/wiki/Military_Scenario_Definition_Language).
 
 ## Sides and groups
 
-A scenario has _units_. The units are in _sides_ and _groups_. Usually a side is a nation or a coalition. In a WWII
-scenario the sides are usually _Allied forces_ and _Axis forces_.
+A scenario consists of _units_ organized into _sides_ and _groups_. A side typically represents a nation or a coalition.
+In a WWII scenario, for example, the sides would typically be _Allied forces_ and _Axis forces_.
 
-For each side you can specify a standard identity (affiliation). The standard identity controls the color and the shape
-of the unit icons. Friend, neutral and hostile are the most usual identities:
+Each side has a standard identity (affiliation), which determines the color and shape of its unit icons. The most common
+identities are friend, neutral and hostile:
 
 <div class="grid grid-cols-3 gap-0 items-center justify-items-center content-end">
     <DocMilSymbol sidc="10031000000000000000" />
@@ -25,8 +24,8 @@ of the unit icons. Friend, neutral and hostile are the most usual identities:
     <p>Hostile</p>
 </div>
 
-You can also select custom colors. Custom colors are useful when you do not want to show a side as hostile. They are
-also useful when you want to identify different nations by the color of the symbol.
+You can also choose custom colors. They are useful when you don't want to present a side as hostile, or when you want to
+tell nations apart by symbol color.
 
 <div class="grid grid-cols-3 gap-0 items-center justify-items-center content-end">
     <DocMilSymbol sidc="10031000000000000000" :modifiers="{fillColor: '#aab074'}"/>
@@ -34,16 +33,15 @@ also useful when you want to identify different nations by the color of the symb
     <DocMilSymbol sidc="10031000000000000000" :modifiers="{fillColor: '#ff3333'}"/>
 </div>
 
-Each side has one or more groups of units. A group is only a method to organize your units. For example, a group can be
-a branch (army, navy, air force, etc.), a task force or a battlefront. You can also use no groups and put the units
-directly below a side.
+Within a side, you can organize units into groups. A group can represent anything you like, for example a branch (army,
+navy, air force), a task force or a battlefront. Groups are optional: you can also place units directly under a side.
 
-A side or a group has one or more unit hierarchies. The unit at the top of a hierarchy is the _root unit_.
+Sides and groups contain one or more unit hierarchies. The unit at the top of a hierarchy is called the _root unit_.
 
 ## Units
 
-A unit is the basic element of a scenario. Usually a unit is a military unit, for example a platoon, a company or a
-battalion. But a unit can also be infrastructure, equipment, a vehicle, etc.
+A unit is the basic building block of a scenario. It usually represents a military unit, such as a platoon, company or
+battalion, but it can also represent infrastructure, a vehicle or other equipment.
 
 <div class="grid grid-cols-3 gap-0 items-center justify-items-center content-end">
     <DocMilSymbol sidc="10031000161211000000" />
@@ -51,17 +49,17 @@ battalion. But a unit can also be infrastructure, equipment, a vehicle, etc.
     <DocMilSymbol sidc="10061000151301020000" />
 </div>
 
-The units are in a hierarchy with a tree structure:
+Units are organized in a tree structure:
 
 ![ORBAT](images/unit-hierarchy.png)
 
-Each unit has a set of attributes. These attributes are the most usual:
+Each unit has a set of attributes. The most common are:
 
 - _name_
 - _symbol/icon_
 - _location_
 
-You can give more attributes to a unit. These are examples:
+Units can also have additional attributes, such as:
 
 - _description_
 - _image_
@@ -72,27 +70,25 @@ You can give more attributes to a unit. These are examples:
 
 ### Unit state
 
-In ORBAT Mapper, the state of a unit is the set of current values of its attributes. These values can change in time.
-For example, the location of a unit changes as the unit moves. Its symbol can change if the unit becomes damaged or
-destroyed. ORBAT Mapper is not a simulation tool. But it can record the changes of some unit attributes as the scenario
-continues.
+The state of a unit is the set of values its attributes have at a given time. A unit's location changes as it moves, for
+example, and its symbol may change if it is damaged or destroyed. ORBAT Mapper is not a simulation tool, but it can record
+how some unit attributes change as the scenario unfolds.
 
 ### Table of Organization and Equipment (TO&E)
 
-A military unit has personnel and equipment. Usually this composition is the [Table of Organization
-and Equipment (TO&E)](https://en.wikipedia.org/wiki/Table_of_organization_and_equipment). The TO&E gives the structure,
-the roles and the responsibilities of the personnel of the unit. It also gives the types and the quantities of the
-equipment.
+A military unit consists of personnel and equipment. This composition is often described in a [Table of Organization and
+Equipment (TO&E)](https://en.wikipedia.org/wiki/Table_of_organization_and_equipment), which outlines the structure, roles
+and responsibilities of the unit's personnel, and the types and quantities of its equipment.
 
 ORBAT Mapper has basic support for TO&E data.
 
 ## Map layers and features
 
-The map is an important part of a scenario. A scenario map has more than one layer. The application draws the _base
-layer_ first. On the base layer you can add raster _map layers_, and then _feature layers_.
+A scenario map is made up of several layers. The _base layer_ is at the bottom. On top of it you can add _map layers_ and
+_feature layers_.
 
-A raster map layer has one or more raster images. Usually raster map sources are aerial photos and scanned maps. A
-feature layer has one or more _features_. A feature is a point, a line or a polygon with a style on the map.
+A map layer shows raster images, such as aerial photos or scanned maps. A feature layer contains _features_: points, lines
+and polygons that you draw and style on the map.
 
 [//]: # "## Events"
 [//]: #

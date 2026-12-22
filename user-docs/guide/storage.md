@@ -1,20 +1,22 @@
 # Load and save scenarios
 
-ORBAT Mapper does not give you online storage. Thus, your computer keeps all your scenarios. The browser keeps them in
-its storage ([IndexedDB](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API)) by default. You can also
-download them to your computer as files.
+ORBAT Mapper stores your scenarios on your own computer. By default they are kept in your browser's storage
+([IndexedDB](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API)), and you can also download them as files.
+
+Nothing is uploaded unless you choose to [share a scenario online](sharing-scenarios). Sharing uploads an encrypted copy
+that expires after 90 days, so don't use it as a backup.
 
 ::: warning
-The storage of the browser is not a backup. If you erase the storage of the browser, you lose all your scenarios. The
-browser can also erase the storage automatically when it does not have sufficient space.
+Browser storage is not a backup. Clearing your browser data deletes all your scenarios, and the browser may also clear
+the storage by itself if it runs out of space.
 
-**Download your scenarios to your computer regularly to make a backup**.
+**Download your scenarios regularly to back them up.**
 
 :::
 
-## External scenarios
+## Scenario files
 
-An ORBAT Mapper scenario is one file with the extension `.json`. To load a scenario, drag the file and drop it on the
-ORBAT Mapper window. As an alternative, select _Open scenario_ from the _File_ menu.
+An ORBAT Mapper scenario is a single `.json` file. To load one, drag it onto the ORBAT Mapper window, or select
+_Load scenario..._ from the _File_ menu.
 
-You can load scenario files from your local file system or from a URL.
+You can load scenario files from your computer or from a URL.
