@@ -1,29 +1,29 @@
 # Other tools and resources
 
-A hobbyist makes ORBAT Mapper. If you need a more professional tool, or if you want to make military overlays, use one
-of these excellent tools:
+ORBAT Mapper is made by a hobbyist. If you need something more professional, or mainly want to draw military overlays, try
+one of these excellent tools:
 
-- [map.army](https://www.map.army/about/en.html) - a very good web application. Use it to draw map overlays with
-  symbols and tactical graphics.
-- [ODIN open source command and control information system](https://odin.syncpoint.io/en/). This is a desktop
-  application for almost all operating systems. It uses Electron.
-- [MGRS Mapper](https://mgrs-mapper.com/) - "operational graphics tool for junior leaders". You must pay a
-  subscription. A free version with limited functions is available.
+- [map.army](https://www.map.army/about/en.html) - a very good web application for drawing map overlays with symbols and
+  tactical graphics.
+- [ODIN open source command and control information system](https://odin.syncpoint.io/en/) - a desktop application built
+  with Electron. It runs on most operating systems.
+- [MGRS Mapper](https://mgrs-mapper.com/) - "operational graphics tool for junior leaders". Requires a subscription, but
+  there is a free version with limited features.
 
-There are only a few specialized tools to draw ORBAT charts. These are the tools that I know:
+There are only a few specialized tools for drawing ORBAT charts. These are the ones I know of:
 
-- [Spatial Illusions unit generator](https://spatialillusions.com/unitgenerator/).
-- [Order of Battle Generator](https://www.orbatgenerator.com/). This is an online editor. It is very good for
+- [Spatial Illusions unit generator](https://spatialillusions.com/unitgenerator/)
+- [Order of Battle Generator](https://www.orbatgenerator.com/) - an online editor that is great for
   [Battle Order style](https://www.battleorder.org/us-orbat) charts.
-- [Battle Order chart templates](https://www.battleorder.org/icons) (PNG files for a drawing program)
+- [Battle Order chart templates](https://www.battleorder.org/icons) - PNG files for use in a drawing program.
 
-Do you want to make your own tools and maps? These libraries and resources can help you:
+If you want to build your own tools and maps, these libraries and resources can help:
 
 - [milsymbol - Military Symbols in JavaScript](https://github.com/spatialillusions/milsymbol)
-- [MILSTD Military symbol standards in TSV and JS](https://github.com/spatialillusions/mil-std-2525)
+- [MIL-STD-2525 Military symbol standards in TSV and JS](https://github.com/spatialillusions/mil-std-2525)
 - [STANAG APP-6 Military symbol standards in TSV and JS](https://github.com/spatialillusions/stanag-app6)
 - [Joint Military Symbology Markup Language (JMSML)](https://github.com/Esri/joint-military-symbology-xml)
-- [Spatial Illusions](https://spatialillusions.com/) - the home of milsymbol. Look at
-  the ["General Demos" section](https://spatialillusions.com/demos/index.html)
-- [@orbat-mapper/convert-symbology](https://github.com/orbat-mapper/convert-symbology) - an NPM package. It changes
-  symbol identification codes with letters into codes with numbers, and codes with numbers into codes with letters.
+- [Spatial Illusions](https://spatialillusions.com/) - the home of milsymbol. Have a look at the
+  ["General Demos" section](https://spatialillusions.com/demos/index.html).
+- [@orbat-mapper/convert-symbology](https://github.com/orbat-mapper/convert-symbology) - an NPM package that converts
+  between letter-based and numeric symbol identification codes.

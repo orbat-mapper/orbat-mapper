@@ -7,119 +7,131 @@ ORBAT Mapper can export units and features to these data formats:
 - [KML/KMZ](#kml)
 - [MilX](#milx)
 - [XLSX](#xlsx)
+- [CSV/TSV](#csv-tsv)
 - [Spatial Illusions ORBAT Builder](#spatial-illusions-orbat-builder)
 
 ## Start the export
 
-To start the export, select _Export scenario_ from the _File_ menu.
+Select _Export scenario data..._ from the _File_ menu, and choose a format.
 
 ![Export menu](images/export.png)
 
 ## ORBAT Mapper
 
-Choose **ORBAT Mapper** to export selected side groups and layers as a scenario file.
-For a side without groups, select **Include side** to include it in the file.
-Layers start unchecked each time you open the export, even after an earlier export,
-so a file for one team only contains the layers you check for it. Load a preset to
-restore a saved layer list. To export every layer, click **Select all layers**; click
-**Clear layers** to start over.
-The scenario name and filename are suggested from the source name and selected sides
-(for example, **Northern Exercise — Blue** and `northern-exercise-blue.json`).
-Layers-only exports use a **Layers** suffix; exporting all content keeps the source name.
-Suggestions update with your selections until you edit the corresponding field.
-Names loaded from a preset are preserved. You can add a turn label manually, such as **Turn 3**.
+Choose **ORBAT Mapper** to export parts of your scenario as a new scenario file, for example to give each team a file with
+only its own units.
+
+1. Select the groups to include. For a side without groups, select **Include side**.
+2. Select the layers to include. No layers are selected when you open the export, so that you don't share another team's plans
+   by accident. Use **Select all layers** and **Clear layers** to change them all at once.
+3. Turn on **Include scenario events** if the recipient should see them. Events are shared with every side and may reveal
+   plans or outcomes, so they are left out by default. If you include them, events after the snapshot time are still left
+   out unless you turn off **Leave out later events**.
+4. Check the scenario name and filename. ORBAT Mapper suggests them based on your selection, for example **Northern Exercise —
+   Blue** and `northern-exercise-blue.json`. You can edit them, for example to add a turn number.
+5. Click **Preview recipient data** to check what the file will contain. See [below](#preview-recipient-data).
+6. Click **Export**.
+
+::: warning
+Hidden units and layers are included in the file if you select their group or layer. The scenario description, templates, catalogs and
+settings are always included. Check the preview before you send the file to anyone who shouldn't see everything.
+:::
 
 ### Snapshot groups
 
-Tick **Snapshot** under a selected group to export it as a snapshot. A snapshot holds
-where the group's visible units are at the snapshot time and nothing else: each unit's
-name, short name, symbol, position and, unless you leave it out, status. It leaves out their earlier and planned
-moves, descriptions, equipment, personnel, supplies, range rings and chain of command,
-so use it to show a side the opposing units it has detected. Units hidden on the map
-or not on the map at that time are left out. A side exported only as snapshots also
-leaves out its description and the units attached directly to it.
+Use a snapshot to show units without revealing everything about them, for example enemy units that a side has detected. Tick
+**Snapshot** under a selected group to export it as a snapshot.
 
-Snapshots are taken at the current scenario time. Click **Change snapshot time** to
-take them at another time, and **Use current time** to go back.
+A snapshot contains the name, short name, symbol and position of each visible unit at the snapshot time and, unless you turn it
+off, its status. It leaves out:
 
-**Include unit status** is on by default, so the recipient sees each unit's status at
-the snapshot time, such as **Damaged** or **Destroyed**, in the unit details. A unit without
-a status, or with its status cleared to **None**, has none in the file. Turn the option
-off when the recipient should not know the result of an attack.
+- Earlier and planned moves
+- Descriptions, equipment, personnel, supplies and range rings
+- The chain of command
+- Units that are hidden or not on the map at that time
 
-**Show units only from the snapshot time** is also on by default. Each unit's position
-and status are then written as one entry at the snapshot time in the unit's history,
-so the recipient does not see the unit before that time and can tell when it was
-observed. After the snapshot time the unit stays at its last known position. Turn the
-option off to show the units at their snapshot positions at every time.
+If all the exported groups of a side are snapshots, the description of the side and any units attached directly to it are also
+left out.
 
-Snapshot groups cannot be imported into an existing scenario, so they never replace
-its units.
+Snapshots are taken at the current scenario time. Click **Change snapshot time** to use a different time, and **Use current
+time** to go back.
+
+There are two options, both on by default:
+
+- **Include unit status** shows the recipient the status of each unit at the snapshot time, such as **Damaged** or
+  **Destroyed**, in the unit details. Turn it off if the recipient shouldn't know the result of an attack. Units without a
+  status, or with the status **None**, have no status in the file.
+- **Show units only from the snapshot time** hides the units until the snapshot time, so the recipient can tell when they were
+  observed. After that, they stay at their last known position. Turn it off to show the units at their snapshot positions all
+  the time.
+
+Snapshot groups can't be imported into an existing scenario, so they never replace the units there.
 
 ### Reuse an export preset
 
-Select the groups and layers for a recipient, expand **Export presets**, and enter a **Preset name** (for example,
-“Blue contacts update”), and click **Save as new preset**. A preset remembers the
-selected groups, empty sides and layers, snapshot choices and options, scenario name, and filename.
+If you export for the same recipient several times, save your choices as a preset. A preset remembers the selected groups, empty
+sides and layers, the snapshot choices and options, the scenario name and the filename.
 
-Choose a **Saved preset** to restore its settings. After making changes, click
-**Update preset** to save them, or **Save as new preset** to keep another variation.
-**Delete preset** removes the saved preset without changing the current selection.
+1. Make your selections and expand **Export presets**.
+2. Enter a **Preset name**, for example "Blue contacts update".
+3. Click **Save as new preset**.
 
-Presets are stored in this browser for the current scenario; they are not included
-in downloaded scenario files. New groups and layers are not automatically added.
-If a saved group or layer has been deleted, loading the preset omits it and displays
-a notice. Review the selection before exporting.
+To use a preset, choose it under **Saved preset**. If you make changes, click **Update preset** to save them, or **Save as new
+preset** to keep both versions. **Delete preset** removes the preset, but keeps your current selection.
+
+Groups and layers you add to the scenario later are not added to existing presets. If a group or layer in the preset has been
+deleted, it is skipped and you see a notice. Check the selection before you export.
+
+Presets are stored in your browser for the current scenario. They are not included in scenario files.
 
 ### Preview recipient data
 
-Click **Preview recipient data** to inspect included groups, unit counts, layers,
-and scenario-wide data. Expand entries to inspect their stored contents, or expand
-**Inspect complete recipient data** to see everything together. The preview updates
-when you change your selections.
+Click **Preview recipient data** to see the groups, unit counts, layers and scenario-wide data in the file. Expand an entry to
+see its contents, or expand **Inspect complete recipient data** to see everything. The preview updates when you change your
+selection.
 
-Hidden units and layers are still included when their group or layer is selected.
-Descriptions, events, templates, catalogs, settings, and stored unit histories may
-also contain information you do not intend to share. Group and layer selection does
-not remove scenario-wide data. Review these contents before distributing a file.
-The downloaded file receives a new scenario ID and export timestamp.
+Look for information you don't intend to share in descriptions, events, templates, catalogs, settings and unit histories.
+
+The exported file gets a new scenario ID and export timestamp.
 
 ## GeoJSON
 
-GeoJSON is an open standard format that many applications use. It gives simple geographical features with their
-non-spatial attributes.
+GeoJSON is an open standard for geographic data that is supported by many applications. You can export the units that have a
+location at the current scenario time, the scenario features, or both.
 
 ## KML
 
-KML (Keyhole Markup Language) is a format that uses XML. Mapping applications such as Google Earth use it to show
-geographic data. When you export to KML, you can easily send your scenario data to usual geospatial tools and show it
-there. For more data, see the [KML documentation](https://developers.google.com/kml/documentation).
+KML (Keyhole Markup Language) is an XML-based format used by Google Earth and other mapping applications. For more information,
+see the [KML documentation](https://developers.google.com/kml/documentation).
 
-Control measures are exported as their complete rendered geometry with resolved line,
-fill, opacity, width, and label styling. KML has no portable dash-pattern or patterned-fill
-primitive, so those paint details use a solid fallback in KML/KMZ viewers.
+Use KMZ, a compressed version of KML, if you want to include unit icons.
 
-KMZ export offers two control-measure label modes. **Native** keeps labels searchable and
-compact, but KML viewers draw them upright. **Rendered** embeds labels and text amplifiers
-as transparent images so their orientation, pixel size, anchor, typography, background,
-and halo are retained. Plain KML always uses native labels because it cannot package the
-required image assets.
+![Google Earth](images/google-earth.png)
 
-![Google earh](images/google-earth.png)
+### Control measures in KML and KMZ
+
+Control measures keep their shape, line, fill, opacity, width and label styling. KML does not support dashed lines or patterned
+fills, so these appear as solid.
+
+When you export to KMZ, you can choose how control-measure labels are exported:
+
+- **Native** labels are searchable and keep the file small, but are always drawn upright.
+- **Rendered** labels are included as transparent images, so they look the same as in ORBAT Mapper, including rotation, size,
+  font, background and halo.
+
+Plain KML files can't contain images, so they always use native labels.
 
 ## XLSX
 
-Export units to the Microsoft Excel format (`.xlsx`). Use this format to send unit data to spreadsheet applications, or
-to do more analysis.
+Export units to Microsoft Excel (`.xlsx`) for use in spreadsheet applications or for further analysis.
 
 ### Export options
 
-- **One sheet per side**: If you enable this option, the export makes one worksheet for each side in the scenario. If
-  you disable it, the export puts all the units in one sheet.
+- **One sheet per side**: turn this on to get a separate worksheet for each side. Otherwise, all units are in one sheet.
 
 ### Unit attributes
 
-Select the unit attributes for the export:
+Select which unit attributes to export:
 
 | Attribute   | Description                       |
 | ----------- | --------------------------------- |
@@ -136,27 +148,39 @@ Select the unit attributes for the export:
 
 ### Location format
 
-Select the format of the coordinates in the export:
+Select how coordinates are written:
 
 | Format                  | Example                |
 | ----------------------- | ---------------------- |
 | JSON array [lon, lat]   | `[10.7522, 59.9139]`   |
 | Lat, Lon                | `59.9139, 10.7522`     |
 | Lon, Lat                | `10.7522, 59.9139`     |
-| MGRS                    | `32VNM8546314523`      |
+| MGRS                    | `32VNM9797943118`      |
 | Degrees Minutes Seconds | `59°54'50"N 10°45'8"E` |
 | Decimal Degrees         | `N59.9139° E10.7522°`  |
 
+## CSV/TSV
+
+Export units as a delimited text file. Choose the separator, then the unit attributes and the
+[location format](#location-format), which work the same way as in the XLSX export.
+
 ## MilX
 
-ORBAT Mapper has experimental support for the export of a scenario as MilX layers. You can use these layers
-with [map.army](https://map.army).
+ORBAT Mapper has experimental support for exporting a scenario as MilX layers, which you can use with
+[map.army](https://map.army).
 
 ::: warning
-ORBAT Mapper supports only a small part of the MilX format. There is also an important compatibility problem.
-Map.army uses MILSTD 2525C/APP6-C symbol codes with letters. It is not always possible to change 2525D/APP6-D codes
-into 2525C/APP6-C codes. ORBAT Mapper tries to find the symbol that agrees most closely, but this operation can fail.
-
+Only a small part of the MilX format is supported. Map.army uses letter-based MIL-STD-2525C/APP-6C symbol codes, and not all
+MIL-STD-2525D/APP-6D codes can be converted to them. ORBAT Mapper tries to find the closest match, but this may fail.
 :::
 
 ## Spatial Illusions ORBAT Builder
+
+Export a unit hierarchy as JSON for use in the
+[Spatial Illusions ORBAT Builder](https://spatialillusions.com/unitgenerator/).
+
+- **Root unit**: the unit at the top of the exported hierarchy.
+- **Max levels/depth**: how many levels below the root unit to include. The default is 3.
+
+The export contains the name, symbol, fill color, reinforced/reduced status and additional information of each unit. Click
+**Export** to save a file, or **Copy** to copy the JSON to the clipboard.

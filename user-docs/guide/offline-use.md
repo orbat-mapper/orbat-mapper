@@ -1,10 +1,9 @@
 # Use ORBAT Mapper without an internet connection
 
-ORBAT Mapper is a client-side web application. All your data stays in your browser. Therefore, you can use ORBAT Mapper
-without an internet connection. But you must first tell it where to find the basemap. By default, ORBAT Mapper reads the
-basemap from the internet.
+ORBAT Mapper runs entirely in your browser and keeps your data there, so it can work without an internet connection. What
+it normally gets from the internet is map data. To work offline, you need to provide a basemap yourself.
 
-There are three ways to do this. Each way removes one more part of the infrastructure.
+There are three ways to do this, each needing less infrastructure than the one before:
 
 | Level                        | The application comes from   | The basemap comes from         |
 | ---------------------------- | ---------------------------- | ------------------------------ |
@@ -12,29 +11,30 @@ There are three ways to do this. Each way removes one more part of the infrastru
 | **Level 2**: Local map file  | A web server                 | A basemap archive on your disk |
 | **Level 3**: Standalone file | A file on your disk          | A basemap archive on your disk |
 
-::: warning The numbers do not measure the internet connection that you need
-The numbers show how much infrastructure each level removes. A Level 2 deployment on a public web site still needs the
-internet to load the application. A Level 1 deployment on an isolated network needs no internet connection.
+::: tip Which level should I choose?
 
-Select the level that is correct for your infrastructure.
+- **Level 1** if several people on the same network will use ORBAT Mapper.
+- **Level 2** if you can't set up a tile server, or want to bring a basemap into the field on a laptop.
+- **Level 3** if you have no web server at all, only a computer with a browser.
+
 :::
 
-::: tip Place name search always needs the internet
-The place name search sends requests to [Photon](https://photon.komoot.io/). This service is online. There is no
-replacement that operates offline. The search does not operate without an internet connection at any level.
+The levels are about infrastructure, not about how much internet access you need. A Level 1 setup on an isolated network needs
+no internet at all, while a Level 2 setup on a public website still needs the internet to load the application.
+
+::: info Place name search always needs the internet
+The place name search uses the online service [Photon](https://photon.komoot.io/), and there is no offline alternative. It
+doesn't work offline at any level.
 :::
 
 ## Level 1: Self-hosted
 
-At Level 1 you supply the application from your own web server, and the basemap from your own tile server. This is the
-best option for an isolated network with more than one user.
+At Level 1 you host the application on your own web server and the basemap on your own tile server. This is the best option for
+an isolated network with several users. The two servers can run on different machines, and one tile server can serve everyone on
+the network.
 
-The two servers do not need to be on the same machine. The web server can be on one machine, and the tile server on a
-different machine on the same network. One tile server can supply the basemap to all the users on the network.
-
-Download `orbat-mapper-<version>.zip` from the
-[releases page](https://github.com/orbat-mapper/orbat-mapper/releases), and put its contents on your web server. You can
-also make the build yourself. The command writes the same files to the `dist` directory:
+Download `orbat-mapper-<version>.zip` from the [releases page](https://github.com/orbat-mapper/orbat-mapper/releases) and put
+the contents on your web server. You can also build the same files yourself. They end up in the `dist` directory:
 
 ```sh
 pnpm run build
@@ -42,25 +42,22 @@ pnpm run build
 
 ### Host your own basemap
 
-You can host a basemap in different ways. A simple web server that supplies a directory of map tiles is enough. A full
-map server gives more functions. These are some options:
+Anything from a simple web server with a directory of map tiles to a full map server will do. Some options:
 
-- [TileServer GL](https://tileserver.readthedocs.io/en/latest/) supplies vector tiles, styles, glyphs and sprites for
-  MapLibre. See this [tutorial](https://openmaptiles.org/docs/host/tileserver-gl/).
-- [MapProxy](https://mapproxy.org/) caches tiles from other servers and supplies them again.
-- [GeoServer](https://geoserver.org/) supplies maps from your own geographic data.
-- [MapTiler](https://www.maptiler.com/data/) supplies map data that you can host.
+- [TileServer GL](https://tileserver.readthedocs.io/en/latest/) serves vector tiles, styles, glyphs and sprites for MapLibre.
+  See this [tutorial](https://openmaptiles.org/docs/host/tileserver-gl/).
+- [MapProxy](https://mapproxy.org/) caches and serves tiles from other servers.
+- [GeoServer](https://geoserver.org/) serves maps from your own geographic data.
+- [MapTiler](https://www.maptiler.com/data/) provides map data that you can host.
 
 ### Configure the basemap layers
 
-MapLibre GL is the main map engine. It reads the basemap layers from `public/config/maplibreConfig.json`. The build
-copies this file to `dist/config/maplibreConfig.json`. You can change the copy in `dist` directly, but the next build
-erases it.
+The basemap layers are configured in `public/config/maplibreConfig.json`, which the build copies to
+`dist/config/maplibreConfig.json`. You can edit the copy in `dist` directly, but it is overwritten the next time you build.
 
-If the application cannot read the file, it uses a small set of built-in online basemaps.
+If ORBAT Mapper can't read the file, it uses a small set of built-in online basemaps.
 
-The file contains a JSON array of basemap layers. Each layer has a `sourceType`. For a tile server, use `style` or
-`raster`:
+The file contains a JSON array of basemap layers. Each layer has a `sourceType`. For a tile server, use `style` or `raster`:
 
 ```json
 [
@@ -83,17 +80,15 @@ The file contains a JSON array of basemap layers. Each layer has a `sourceType`.
 ]
 ```
 
-A `style` layer uses `styleUrl` for a remote MapLibre style, or `style` for an inline style specification. Use only one
-of the two. A style for offline use must also point to local glyphs (fonts) and to a local sprite. If it does not, you
-cannot see the map labels or the icons.
+A `style` layer uses `styleUrl` for a remote MapLibre style, or `style` for an inline style specification, but not both. For
+offline use, the style must also refer to local glyphs (fonts) and a local sprite. Otherwise, labels and icons will be missing.
 
-A `raster` layer uses `tiles` with one or more tile URL templates. The optional `scheme` property selects `xyz` or
-`tms`.
+A `raster` layer uses `tiles` with one or more tile URL templates. The optional `scheme` property can be `xyz` or `tms`.
 
 All layers accept these optional properties: `title`, `minZoom`, `maxZoom`, `opacity`, `attribution` and `bounds`.
 
-The file can also contain a JSON object instead of an array. Put the basemap layers in `basemaps`. The object can also
-give the elevation data for 3D terrain and hillshading in `elevation`. Refer to
+The file can also contain a JSON object instead of an array. Put the basemap layers in `basemaps` and, if you want, elevation
+data for 3D terrain and hillshading in `elevation`. See
 [Elevation data in the configuration](#elevation-data-in-the-configuration).
 
 ```json
@@ -113,15 +108,15 @@ give the elevation data for 3D terrain and hillshading in `elevation`. Refer to
 }
 ```
 
-If the object has no `basemaps`, ORBAT Mapper uses the built-in online basemaps.
+If you leave out `basemaps`, ORBAT Mapper uses the built-in online basemaps.
 
 For all configuration options, see the `MlLayerConfigFile` type in
 [`maplibreLayerConfigTypes.ts`](https://github.com/orbat-mapper/orbat-mapper/blob/main/src/geo/maplibreLayerConfigTypes.ts).
 
 ### Use a tile server on a different machine
 
-The examples above use `localhost`. This address is correct only when the tile server is on the same machine as the
-browser. For a tile server on a different machine, use the name or the IP address of that machine:
+The examples above use `localhost`, which only works when the tile server runs on the same machine as the browser. Otherwise, use
+the name or IP address of the machine with the tile server:
 
 ```json
 {
@@ -132,25 +127,23 @@ browser. For a tile server on a different machine, use the name or the IP addres
 }
 ```
 
-Two conditions apply to a tile server on a different machine:
+There are two requirements when the tile server is on a different machine:
 
-- **The tile server must send the `Access-Control-Allow-Origin` header.** The application and the tile server have
-  different addresses, therefore the browser makes a cross-origin request. Without the header, the browser does not
-  accept the tiles, and you see an empty map. Some map servers send the header by default. For other map servers you
-  must change the configuration.
-- **The two servers must use the same protocol.** If you supply the application with `https`, the tile server must also
-  use `https`. A browser does not read `http` addresses from an `https` page.
+- **The tile server must send the `Access-Control-Allow-Origin` header.** Otherwise the browser blocks the tiles, and the map is
+  empty. Some map servers send this header by default, while others must be configured to do so.
+- **Both servers must use the same protocol.** If the application is served over `https`, the tile server must also use `https`,
+  because browsers block `http` content on `https` pages.
 
 ### Add a map server without the configuration file
 
-`maplibreConfig.json` is a file on the web server. If you cannot change that file (or if you use the standalone file,
-which cannot read it), you can give ORBAT Mapper the address of a map server in the application:
+If you can't edit `maplibreConfig.json`, or if you use the standalone file, which can't read it, you can add a map server in the
+application instead:
 
-1. Open the **Settings** menu (hamburger menu) in the navigation bar. Go to the **Map layers** tab and select **Add map
-   server…**. You can also do a right click on the map, then select _Map base layer_ > _Add map server…_.
-2. Type the address. Then select **Add**.
+1. Open the **Settings** menu (hamburger menu) in the navigation bar, go to the **Map layers** tab and select **Add map
+   server…**. You can also right-click the map and select _Map base layer_ > _Add map server…_.
+2. Enter the address and select **Add**.
 
-ORBAT Mapper accepts three types of address, and it identifies the type from the address:
+ORBAT Mapper works out the type of map server from the address:
 
 | Address                                    | Type            | Example                                                       |
 | ------------------------------------------ | --------------- | ------------------------------------------------------------- |
@@ -158,102 +151,92 @@ ORBAT Mapper accepts three types of address, and it identifies the type from the
 | A tile address with `{z}`, `{x}` and `{y}` | Raster tiles    | `http://mapserver.example.local:8080/{z}/{x}/{y}.png`         |
 | A file with the extension `.pmtiles`       | Basemap archive | `http://mapserver.example.local:8080/denmark.pmtiles`         |
 
-The address must start with `http://` or `https://`. For a file on your disk, use _Open PMTiles archive…_ instead.
+The address must start with `http://` or `https://`. To use a file on your disk, select _Open PMTiles archive…_ instead.
 
-ORBAT Mapper keeps the address in the browser, therefore the basemap is available again after a reload. The two
-conditions above also apply to this map server. To remove the basemap, select the remove control in its row on the
-**Map layers** tab.
+The address is saved in your browser, so the basemap is still there after a reload. The two requirements above also apply here.
+To remove the basemap, use the remove button in its row on the **Map layers** tab.
 
 ## Level 2: Local map file
 
-At Level 2 you get the application from a web server, but you read the basemap from a **basemap archive**. A basemap
-archive is one file on your disk that holds a full basemap. You select the file, and ORBAT Mapper reads only the parts
-of the archive that the map view needs. There is no tile server.
-
-Use this level when you cannot install a tile server, or when you must take a basemap into the field on a laptop.
+At Level 2 the application still comes from a web server, but the basemap comes from a **basemap archive**: a single file on your
+disk that contains a whole basemap. You don't need a tile server. ORBAT Mapper only reads the parts of the file that the current
+map view needs.
 
 ### Get a PMTiles archive
 
-A [PMTiles](https://docs.protomaps.com/pmtiles/) archive has the extension `.pmtiles`. You can make one in these ways:
+Basemap archives use the [PMTiles](https://docs.protomaps.com/pmtiles/) format, with the extension `.pmtiles`. There are several
+ways to get one:
 
-- Extract a smaller area from a large archive with the
-  [`pmtiles` command line tool](https://docs.protomaps.com/guide/getting-started). Protomaps supplies a daily archive of
-  the full planet:
+- Extract an area from a larger archive with the
+  [`pmtiles` command line tool](https://docs.protomaps.com/guide/getting-started). Protomaps publishes a daily archive of the
+  whole planet:
 
   ```sh
   pmtiles extract https://build.protomaps.com/20260726.pmtiles \
     denmark.pmtiles --bbox=8,54.5,15.2,57.8
   ```
 
-  This archive is approximately 960 MB, because it contains all the zoom levels.
+  This archive is about 960 MB, because it contains all the zoom levels.
 
-  You can also limit the zoom levels instead of the area. This example keeps all the world, but only to zoom level 6.
-  The archive is approximately 60 MB, and it shows the countries and the large cities:
+  You can also limit the zoom levels instead of the area. This example covers the whole world, but only down to zoom level 6. It
+  is about 60 MB, and shows countries and large cities:
 
   ```sh
   pmtiles extract https://build.protomaps.com/20260726.pmtiles \
     planet_z6.pmtiles --maxzoom=6
   ```
 
-  Use the two options together to get one area with less detail:
+  Combine the two options to get one area with less detail:
 
   ```sh
   pmtiles extract https://build.protomaps.com/20260726.pmtiles \
     denmark_z12.pmtiles --bbox=8,54.5,15.2,57.8 --maxzoom=12
   ```
 
-  The address contains the date of the build. Use the date of a recent build.
+  The address contains the date of the build. Replace it with a recent date.
 
-- Make an archive from your own data with [Tippecanoe](https://github.com/felt/tippecanoe).
-- Make an archive from OpenStreetMap data with [Planetiler](https://github.com/onthegomap/planetiler).
+- Create an archive from your own data with [Tippecanoe](https://github.com/felt/tippecanoe).
+- Create an archive from OpenStreetMap data with [Planetiler](https://github.com/onthegomap/planetiler).
 
-An archive holds vector tiles or raster tiles. ORBAT Mapper reads the type from the header of the archive. The name of
-the file has no effect.
+An archive contains either vector tiles or raster tiles. ORBAT Mapper detects which from the file itself, so you can name the file
+whatever you like.
 
 ### Open a basemap archive
 
 There are three ways to open an archive:
 
-- Do a right click on the map. Select _Map base layer_, then _Open PMTiles archive…_ at the bottom of the list.
-- Open the _Settings_ menu in the navigation bar, then the _Map layers_ tab. Use the button in the _Base layers_
-  section.
-- Drag the file and drop it on the map.
+- Drag the file onto the map.
+- Right-click the map and select _Map base layer_ > _Open PMTiles archive…_.
+- Open the _Settings_ menu in the navigation bar, go to the _Map layers_ tab and use the button in the _Base layers_ section.
 
-You can drop basemap archives and scenario files together. ORBAT Mapper sends the basemap archives to the map, and the
-other files to the [import](import-data) dialog.
+ORBAT Mapper shows a message when the archive has loaded, and adds it to the list of base layers.
 
-After the archive loads, ORBAT Mapper shows a message and adds the archive to the list of base layers.
+You can drop basemap archives and scenario files at the same time. The archives open on the map, and the other files open in the
+[import](import-data) dialog.
 
 ### Select a flavour
 
-A vector archive holds tiles only. It does not hold a style. Therefore, ORBAT Mapper makes a style for it. The
-**flavour** selects the colours of that style. There are five flavours: `light`, `dark`, `white`, `black` and
-`grayscale`. The default is `light`.
+A vector archive contains map data, but no colors or styling. ORBAT Mapper adds a style, and the **flavour** determines its
+colors. You can choose between `light` (the default), `dark`, `white`, `black` and `grayscale`.
 
-There are two ways to change the flavour:
+To change the flavour, right-click the map and select _Map flavour_, or use the setting near the opacity control in the _Base
+layers_ section of the _Map layers_ tab.
 
-- Do a right click on the map. Select _Map flavour_.
-- Open the _Settings_ menu in the navigation bar, then the _Map layers_ tab. The flavour select is in the _Base layers_
-  section, near the opacity control.
+You only see these controls when the active base layer is a vector archive. Raster archives contain finished images, so they have
+no flavour. The flavour is also independent of the application's dark mode.
 
-The two controls show only when the active base layer is a vector archive. A raster archive does not need a flavour,
-because it holds finished images.
+::: warning Vector archives must use the Protomaps schema
+Vector archives must follow the [Protomaps basemap schema](https://docs.protomaps.com/basemaps/layers). Archives from the
+Protomaps builds do, and so do Tippecanoe archives made with that schema. Archives with a different schema, such as OpenMapTiles
+or the default Planetiler profile, will load, but you only see the background color.
 
-The flavour is not the same as the dark mode of the application. Change one, and the other does not change.
-
-::: warning A vector archive must use the Protomaps schema
-The style that ORBAT Mapper makes needs the [Protomaps basemap schema](https://docs.protomaps.com/basemaps/layers). An
-archive from the Protomaps builds, or from Tippecanoe with that schema, is correct. An archive with a different schema
-(for example OpenMapTiles or the default Planetiler profile) loads, but you see only the background colour of the
-flavour.
-
-For raster archives there is no schema. All raster archives operate.
+Raster archives have no schema, so they all work.
 :::
 
 ### Limits of a local map file
 
-ORBAT Mapper does not copy the basemap into the browser storage. It keeps only a **reference** to the file on your
-disk. Some browsers keep this reference after a reload, and some do not:
+ORBAT Mapper doesn't copy the basemap into the browser. It only keeps a **reference** to the file on your disk, and whether that
+reference survives a reload depends on your browser and how you opened the file:
 
 | Browser                              | How you opened the archive | Reference |
 | ------------------------------------ | -------------------------- | --------- |
@@ -261,25 +244,23 @@ disk. Some browsers keep this reference after a reload, and some do not:
 | Google Chrome, Microsoft Edge, Brave | Drag and drop              | No        |
 | Firefox, Safari, standalone file     | All ways                   | No        |
 
-- **With a reference, ORBAT Mapper can open the archive again.** It does this at start in one condition only: the
-  archive is the active base layer, and the browser still holds your permission. This condition is usual after a reload
-  of the page. It is not usual after you close the browser, because the browser then cancels the permission. In all
-  other conditions, select _Restore PMTiles archive_ in the row of the archive. The browser asks you for permission.
-- **Without a reference, you must select the file again after each reload.** The row shows _Select PMTiles archive…_. Select
-  the row, then select the file in the dialog.
-- **ORBAT Mapper keeps a row for each archive.** You can open more than one archive, but only one of them is the active
-  base layer. Only that archive opens again without a question. For the other archives, select the row.
-- **The reference is not correct if you move the file.** If you move the file, give it a different name, or erase it,
-  ORBAT Mapper cannot open it again. It erases the reference and asks you for the file.
-- **The labels are different.** ORBAT Mapper does not use fonts from a server for a vector archive. The browser makes
-  the labels from the fonts of your operating system. Therefore, the labels are not the same as the labels on an online
-  map.
+- **With a reference, ORBAT Mapper can reopen the archive.** This happens automatically if the archive is the active base layer and
+  the browser still has your permission to read the file. That is usually the case after a reload, but not after you have closed
+  the browser. Otherwise, select _Restore PMTiles archive_ in the archive's row, and give the browser permission when it asks.
+- **Without a reference, you must select the file again after each reload.** Select _Select PMTiles archive…_ in the archive's row
+  and choose the file.
+- **Only the active archive reopens by itself.** ORBAT Mapper keeps a row for each archive you have opened. Select a row to open
+  that archive.
+- **The reference breaks if you move, rename or delete the file.** ORBAT Mapper then forgets the reference and asks you to select
+  the file.
+- **Labels may look different from an online map.** For vector archives, the browser draws the labels with the fonts on your
+  computer instead of fonts from a server.
 
 ### Add an archive to the configuration
 
-You can also put an archive in `maplibreConfig.json`. Then ORBAT Mapper shows it in the list of base layers at every
-start. Use `sourceType` `pmtiles`, and give the address of the archive in `url`. This is a Level 1 configuration: the
-archive is on a server, and the browser reads parts of it with range requests.
+You can also add an archive to `maplibreConfig.json`, so that it is always in the list of base layers. Set `sourceType` to
+`pmtiles` and `url` to the address of the archive. This is a Level 1 setup: the archive is on a server, and the browser reads
+parts of it with range requests.
 
 ```json
 [
@@ -297,62 +278,61 @@ archive is on a server, and the browser reads parts of it with range requests.
 
 The fields are:
 
-| Field    | Necessary | Function                                                                                                                         |
-| -------- | --------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `url`    | yes       | Address of the archive. ORBAT Mapper reads the header at start to find if the archive holds raster tiles or vector tiles.        |
-| `flavor` | no        | First flavour of a vector archive: `light`, `dark`, `white`, `black` or `grayscale`. The default is `light`.                     |
-| `lang`   | no        | Language of the labels of a vector archive, for example `en` or `fr`. The default is `en`.                                       |
-| `glyphs` | no        | Address of a font server for a vector archive. Without it, the browser makes the labels. Give it only if you have a font server. |
+| Field    | Required | Description                                                                                                           |
+| -------- | -------- | --------------------------------------------------------------------------------------------------------------------- |
+| `url`    | yes      | Address of the archive. ORBAT Mapper reads its header on startup to find out if it contains raster or vector tiles.   |
+| `flavor` | no       | Initial flavour of a vector archive: `light`, `dark`, `white`, `black` or `grayscale`. The default is `light`.        |
+| `lang`   | no       | Language of the labels in a vector archive, for example `en` or `fr`. The default is `en`.                            |
+| `glyphs` | no       | Address of a font server for a vector archive. Only use it if you have one. Without it, the browser draws the labels. |
 
-::: warning `url` is necessary
-An entry without `url` is not correct. ORBAT Mapper cannot ask you for a file on your disk from the configuration,
-because it must read the archive at start. To use an archive from your disk, select the file as above.
+::: warning `url` is required
+The configuration can't refer to a file on a user's disk, because ORBAT Mapper reads the archive on startup. To use an archive on
+your disk, [open it in the application](#open-a-basemap-archive).
 :::
 
 ### Remove a basemap archive
 
-Each basemap archive in the _Base layers_ section of the _Map layers_ tab has a remove control. It erases the reference to
-the file and erases the archive from the list of base layers. If the archive was the active base layer, a different base
-layer becomes active.
+To remove an archive, use the remove button in its row in the _Base layers_ section of the _Map layers_ tab. If it is the active
+base layer, you can also right-click the map and select the remove item under _Map base layer_.
 
-The file on your disk does not change. You can select it again at any time.
+ORBAT Mapper forgets the reference and removes the archive from the list. If it was active, another base layer takes over. The file
+on your disk is not affected, and you can open it again at any time.
 
-Only a basemap archive that you selected from your disk has a remove control. An archive from `maplibreConfig.json` and
-a built-in online basemap do not have one.
-
-You can also do a right click on the map, then select _Map base layer_. If the active base layer is a basemap archive,
-the menu shows a remove item for it.
+You can only remove archives that you opened from your disk, not archives from `maplibreConfig.json` or the built-in online
+basemaps.
 
 ## Terrain and hillshading without an internet connection
 
-3D terrain and hillshading need **elevation data**. By default, ORBAT Mapper reads this data from
-[Mapterhorn](https://mapterhorn.com/) on the internet. Without an internet connection, the terrain button on the map turns
-amber, and the map stays flat. To use terrain offline, open an **elevation archive**: a PMTiles archive that holds
-elevation tiles instead of map images.
+3D terrain and hillshading need **elevation data**. By default, ORBAT Mapper gets it from [Mapterhorn](https://mapterhorn.com/) on
+the internet. Without a connection, the terrain button on the map turns amber and the map stays flat.
+
+To use terrain offline, open an **elevation archive**: a PMTiles archive that contains elevation data instead of map images.
 
 ### Get an elevation archive
 
-Mapterhorn supplies its elevation data as PMTiles archives. Extract the area that you need with the
-[`pmtiles` command line tool](https://docs.protomaps.com/guide/getting-started). The archive of the full planet has zoom
-levels 0 to 12:
+Mapterhorn publishes its elevation data as PMTiles archives. Use the
+[`pmtiles` command line tool](https://docs.protomaps.com/guide/getting-started) to extract the area you need. The archive of the
+whole planet has zoom levels 0 to 12:
 
 ```sh
 pmtiles extract https://download.mapterhorn.com/planet.pmtiles \
   japan-terrain.pmtiles --bbox=115.5,5,153,60 --maxzoom=10
 ```
 
-Elevation archives are large, and each zoom level makes the archive approximately three times larger. For the area in
-the example, zoom level 9 gives approximately 400 MB, zoom level 10 gives 1.2 GB and zoom level 12 gives 13 GB. Try
-`--dry-run` first: the tool then shows the size of the archive and writes nothing.
+Elevation archives are large, and each extra zoom level makes them about three times larger. The area in the example is about
+400 MB at zoom level 9, 1.2 GB at zoom level 10 and 13 GB at zoom level 12. Add `--dry-run` to see the size without downloading
+anything.
 
-The tiles of Mapterhorn are 512 pixels wide. Therefore an elevation archive to zoom level 10 has approximately the same
-detail as a basemap to zoom level 11. For a large area, an archive to a lower zoom level than the basemap is usually
-sufficient.
+You can usually use a lower maximum zoom level than for the basemap, especially for large areas. Mapterhorn's tiles are 512 pixels
+wide, so zoom level 10 has about the same detail as zoom level 11 in a basemap.
 
-Mapterhorn keeps zoom levels 13 and higher in regional archives, for the areas that have more precise elevation data.
-Each regional archive covers one tile of zoom level 6, and its name gives that tile, for example `6-32-21.pmtiles`.
-Refer to [Mapterhorn data access](https://mapterhorn.com/data-access/). For a small area with high detail, extract the
-low zoom levels from the planet and the high zoom levels from the regional archive. Then merge the two archives:
+#### High detail for a small area
+
+For areas with more precise data, zoom levels 13 and up are available in regional archives. Each one covers a single tile at zoom
+level 6 and is named after it, for example `6-32-21.pmtiles`. See
+[Mapterhorn data access](https://mapterhorn.com/data-access/).
+
+Extract the low zoom levels from the planet archive and the high ones from the regional archive, and then merge them:
 
 ```sh
 pmtiles extract https://download.mapterhorn.com/planet.pmtiles \
@@ -364,31 +344,28 @@ pmtiles merge low.pmtiles high.pmtiles normandy-terrain.pmtiles
 
 ### Open an elevation archive
 
-An elevation archive has the same file format as a raster basemap archive. ORBAT Mapper cannot see the difference,
-therefore you must tell it that the file holds elevation data:
+Elevation archives and raster basemap archives have the same file format, so you need to tell ORBAT Mapper that the file contains
+elevation data. You can do this in several ways:
 
-- Do a right click on the map. Select _Terrain_, then _Open elevation archive…_.
-- In the standalone file, select the terrain button on the map. Refer to [Level 3](#level-3-standalone-file).
-- Drag the file and drop it on the map. ORBAT Mapper opens it as a basemap. Then select _Use for terrain_ in the
-  message that shows. The message stays for 10 seconds.
+- Right-click the map and select _Terrain_ > _Open elevation archive…_.
+- Drag the file onto the map. It opens as a basemap, and a message appears for 10 seconds. Select _Use for terrain_ in the message.
+- In the standalone file, select the terrain button on the map. See [Level 3](#level-3-standalone-file).
 
-ORBAT Mapper then uses the archive for 3D terrain and for hillshading, instead of Mapterhorn. Outside the area of the
-archive, the map is flat. Only one elevation archive is in use at a time. To open a different archive, select _Open
-elevation archive…_ again.
+ORBAT Mapper now uses the archive instead of Mapterhorn. Areas outside the archive are flat. You can only use one elevation archive
+at a time. To switch to another one, select _Open elevation archive…_ again.
 
-ORBAT Mapper keeps a reference to the file as it does for a basemap archive. Refer to
-[Limits of a local map file](#limits-of-a-local-map-file). If ORBAT Mapper cannot open the archive again by itself, the
-_Terrain_ menu shows _Restore_ or _Select_ with the name of the file. ORBAT Mapper opens the archive again without a
-question only if terrain or hillshading was on.
+The file is remembered in the same way as a basemap archive, with the same
+[limits](#limits-of-a-local-map-file). It reopens by itself only if terrain or hillshading was on. If it can't be reopened, the
+_Terrain_ menu shows _Restore_ or _Select_ with the name of the file.
 
-To stop using the archive, select _Terrain_ > _Remove elevation archive_. ORBAT Mapper then uses the elevation data from
-`maplibreConfig.json` again, or Mapterhorn if the configuration has no elevation data. In the standalone file, ORBAT
-Mapper uses Mapterhorn again only if you selected _Use Mapterhorn online_. The file on your disk does not change.
+To stop using the archive, select _Terrain_ > _Remove elevation archive_. The file on your disk is not affected. ORBAT Mapper goes
+back to the elevation data in `maplibreConfig.json`, or to Mapterhorn if there is none. The standalone file only goes back to
+Mapterhorn if you have selected _Use Mapterhorn online_.
 
 ### Elevation data on a server
 
-At Level 1 you can put the elevation data on a server. Select **Add map server…**, type the address, and select
-**Elevation data**. ORBAT Mapper accepts three types of address:
+At Level 1 you can also host elevation data on a server. Select **Add map server…**, enter the address and select **Elevation
+data**. You can use three types of address:
 
 | Address                                    | Type              | Example                                                       |
 | ------------------------------------------ | ----------------- | ------------------------------------------------------------- |
@@ -396,23 +373,21 @@ At Level 1 you can put the elevation data on a server. Select **Add map server�
 | A tile address with `{z}`, `{x}` and `{y}` | DEM tile server   | `http://mapserver.example.local:8080/terrain/{z}/{x}/{y}.png` |
 | All other addresses                        | TileJSON document | `http://mapserver.example.local:8080/terrain/tiles.json`      |
 
-For a DEM tile server or a TileJSON document, also select the **Encoding**: `Terrarium` or `Mapbox`. The tiles do not
-tell ORBAT Mapper which encoding they use. Refer to the warning in
-[Elevation data in the configuration](#elevation-data-in-the-configuration). ORBAT Mapper reads the size of the tiles
-from one tile when you add the server.
+For a DEM tile server or a TileJSON document, also select the **Encoding**: `Terrarium` or `Mapbox`. ORBAT Mapper can't detect it
+from the tiles. See [the warning below](#elevation-data-in-the-configuration) for which one to use. The tile size is detected when
+you add the server.
 
-ORBAT Mapper keeps the address in the browser and uses it again after a reload. It replaces an elevation archive that
-you opened before. To stop using a tile server, select _Terrain_ > _Remove elevation tile server_.
+The address is saved in your browser, and replaces any elevation archive you have opened. To stop using a tile server, select
+_Terrain_ > _Remove elevation tile server_.
 
-This setting applies only to your browser. To give elevation data to all the users, put it in `maplibreConfig.json`.
+This only affects your own browser. To set up elevation data for all users, add it to `maplibreConfig.json`.
 
 ### Elevation data in the configuration
 
-At Level 1 you can give the elevation data in `maplibreConfig.json`. Then all users get terrain and hillshading from
-your servers, and ORBAT Mapper does not read elevation data from Mapterhorn. Use the object form of the file, and put
-the elevation data in `elevation`. There are two types of elevation data.
+If you add elevation data to `maplibreConfig.json`, all users get terrain and hillshading from your servers instead of from
+Mapterhorn. Use the object form of the file, and put the elevation data in `elevation`. There are two types.
 
-A **PMTiles archive** on your web server. Use `sourceType` `pmtiles`, and give the address of the archive in `url`:
+For a **PMTiles archive** on your web server, set `sourceType` to `pmtiles` and `url` to the address of the archive:
 
 ```json
 {
@@ -424,11 +399,10 @@ A **PMTiles archive** on your web server. Use `sourceType` `pmtiles`, and give t
 }
 ```
 
-ORBAT Mapper reads the header of the archive at start. The archive must hold PNG or WebP tiles. ORBAT Mapper reads the
-size of the tiles from the archive.
+The archive must contain PNG or WebP tiles. The tile size is read from the archive.
 
-A **DEM tile server**. Use `sourceType` `raster-dem`. Give the tile URL templates in `tiles`, or the address of a
-TileJSON document in `url`. Use only one of the two:
+For a **DEM tile server**, set `sourceType` to `raster-dem`. Use either `tiles` for the tile URL templates or `url` for the address
+of a TileJSON document, but not both:
 
 ```json
 {
@@ -445,110 +419,95 @@ TileJSON document in `url`. Use only one of the two:
 
 The fields are:
 
-| Field         | Necessary | Function                                                                                                                          |
-| ------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `sourceType`  | yes       | `pmtiles` or `raster-dem`.                                                                                                        |
-| `url`         | yes/no    | Address of the archive (`pmtiles`), or of a TileJSON document (`raster-dem`).                                                     |
-| `tiles`       | yes/no    | Tile URL templates (`raster-dem` only). Use `tiles` or `url`, not both.                                                           |
-| `title`       | no        | The name that the _Terrain_ menu shows for the elevation data.                                                                    |
-| `encoding`    | no        | How the tiles hold the elevation: `terrarium` or `mapbox`. The default is `terrarium`. Refer to the warning below.                |
-| `attribution` | no        | Attribution text. For an archive, it replaces the attribution in the archive.                                                     |
-| `tileSize`    | no        | Width of the tiles in pixels (`raster-dem` only). The default is 512. Mapterhorn uses 512, and many other elevation sets use 256. |
-| `minZoom`     | no        | Lowest zoom level of the tiles (`raster-dem` only).                                                                               |
-| `maxZoom`     | no        | Highest zoom level of the tiles (`raster-dem` only).                                                                              |
-| `bounds`      | no        | Area of the tiles, `[west, south, east, north]` (`raster-dem` only).                                                              |
+| Field         | Required | Description                                                                                                               |
+| ------------- | -------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `sourceType`  | yes      | `pmtiles` or `raster-dem`.                                                                                                |
+| `url`         | see text | Address of the archive (`pmtiles`) or of a TileJSON document (`raster-dem`).                                              |
+| `tiles`       | see text | Tile URL templates (`raster-dem` only). Use `tiles` or `url`, not both.                                                   |
+| `title`       | no       | Name shown in the _Terrain_ menu.                                                                                         |
+| `encoding`    | no       | How elevation is stored in the tiles: `terrarium` (the default) or `mapbox`. See the warning below.                       |
+| `attribution` | no       | Attribution text. For an archive, it replaces the attribution in the archive.                                             |
+| `tileSize`    | no       | Width of the tiles in pixels (`raster-dem` only). The default is 512, as used by Mapterhorn. Many other datasets use 256. |
+| `minZoom`     | no       | Lowest zoom level of the tiles (`raster-dem` only).                                                                       |
+| `maxZoom`     | no       | Highest zoom level of the tiles (`raster-dem` only).                                                                      |
+| `bounds`      | no       | Area covered by the tiles, `[west, south, east, north]` (`raster-dem` only).                                              |
 
 ::: warning Use the correct encoding
-Mapterhorn and most open elevation sets use `terrarium`. Data from Mapbox and from MapTiler use `mapbox`. With the
-incorrect encoding, the terrain is not correct. If the archive or the TileJSON document gives an `encoding`, ORBAT
-Mapper uses it when the configuration gives none. For a TileJSON document, its `encoding` always has priority.
+Mapterhorn and most open datasets use `terrarium`. Data from Mapbox and MapTiler uses `mapbox`. With the wrong encoding, the terrain
+is wrong.
+
+If you leave out `encoding`, ORBAT Mapper uses the one given in the archive or TileJSON document, if any. An `encoding` in a TileJSON
+document always takes priority over the configuration.
 :::
 
-The order of priority is:
+ORBAT Mapper uses the first of these that is available:
 
-1. An elevation archive that the user opens in the application.
+1. An elevation archive or map server that the user has added in the application.
 2. The elevation data in `maplibreConfig.json`.
 3. Mapterhorn on the internet.
 
-If ORBAT Mapper cannot use the elevation data in the configuration (for example, the archive is not on the server),
-the map has no terrain, and the _Terrain_ menu shows a message. The browser console shows the cause. ORBAT Mapper does not
-read elevation data from Mapterhorn in its place. The tile server must also send the `Access-Control-Allow-Origin`
-header. Refer to [Use a tile server on a different machine](#use-a-tile-server-on-a-different-machine).
+If the elevation data in the configuration can't be used, for example because the archive is missing from the server, the map has no
+terrain and the _Terrain_ menu shows a message. ORBAT Mapper does not fall back to Mapterhorn. Check the browser console for the
+cause. Remember that a tile server on a different machine must
+[send the `Access-Control-Allow-Origin` header](#use-a-tile-server-on-a-different-machine).
 
 ## Level 3: Standalone file
 
-At Level 3 there is no web server. The application is one HTML file on your disk. You open it with your browser, and you
-select a basemap archive as at Level 2.
+At Level 3 you don't need a web server. The whole application is a single HTML file that you open in your browser, together with a
+basemap archive as at Level 2.
 
-There are two ways to get the standalone file:
+There are two ways to get the file:
 
 - Download `orbat-mapper-standalone-<version>.html` from the
   [releases page](https://github.com/orbat-mapper/orbat-mapper/releases).
-- Make the build yourself. The command writes one file, `dist-singlefile/index.html`:
+- Build it yourself. The result is `dist-singlefile/index.html`:
 
   ```sh
   pnpm run build:singlefile
   ```
 
-The file contains the full application. Copy it to the other computer, and do a double click on it. The browser opens it
-with a `file://` address. You can give the file a different name. The name has no effect.
+Copy the file to the computer where you want to use it, and double-click it to open it in the browser. You can rename the file if
+you like.
 
-::: warning The standalone file is large
-The file is approximately 8 MB. There are three causes:
-
-- The file contains the full application. The hosted build divides the application into many small files, and the
-  browser reads only the files that it needs. One HTML file cannot do this.
-- The build writes the images and the map icons into the file as base64 text. Base64 text is approximately 33 percent
-  larger than the data.
-- A web server compresses the files that it sends. A file on your disk has no compression.
-
-The size does not make the application slow, because the browser reads the file from your disk. But do not send the file
-by email without compression.
+::: tip File size
+The file is about 8 MB, because it contains the whole application, including images and icons, without compression. This doesn't make
+the application slow, but compress the file before you send it by email.
 :::
 
-### What operates
+### What works
 
-- All operations that change a scenario.
-- The browser storage. Your scenarios stay in the browser, but only for that HTML file at that location. If you move the
-  file, the browser gives you a different storage.
-- Load and save of scenario files.
-- Import and export.
+- Everything you need to edit a scenario.
+- Loading, saving, importing and exporting scenarios.
 - Basemap archives, as at Level 2.
-- 3D terrain and hillshading from an elevation archive. Refer to
+- 3D terrain and hillshading from an elevation archive. See
   [Terrain and hillshading without an internet connection](#terrain-and-hillshading-without-an-internet-connection).
+- Storing scenarios in the browser.
+
+::: warning Don't move the file after you start using it
+Scenarios in the browser belong to the HTML file at its current location. If you move the file, you won't see them. Download your
+scenarios as files before you move it.
+:::
 
 ### Limitations
 
-The standalone file is a different build of the same application. The build removes the functions that need a server.
-Therefore you do not see a control that cannot operate, and these parts cannot come back if the computer gets an
-internet connection.
+Features that need a server are left out of the standalone file. They don't come back if the computer gets an internet connection.
 
-- **There are no demo scenarios.** The demo scenarios are files on the server. The build removes the demo section from
-  the start page.
-- **There is no place name search.** The search needs an online service. The build removes the search from the map and
-  from the command palette.
-- **Online elevation data is off until you select it.** The standalone file does not read elevation data from
-  Mapterhorn by itself. The first time that you select the terrain button on the map, it shows a menu. Select _Use
-  Mapterhorn online_ if the computer can connect to the internet, or _Open elevation archive…_ to use a file. The
-  button then turns on terrain and hillshading. ORBAT Mapper keeps your choice. To change it later, do a right click on
-  the map and select _Terrain_.
-- **You cannot use `maplibreConfig.json`.** That file is on the web server, therefore the standalone file cannot read
-  it. The map shows the built-in online basemaps, which operate if the computer can reach them. For your own map server,
-  refer to [Add a map server without the configuration file](#add-a-map-server-without-the-configuration-file).
-- **ORBAT Mapper does not remember your basemap archive.** A `file://` page cannot keep a reference to a file on your
-  disk. Therefore you must select the archive again after each reload. At Level 1 and Level 2 in a Chromium browser,
-  ORBAT Mapper keeps the reference. Refer to [Limits of a local map file](#limits-of-a-local-map-file).
-- **The address contains a `#`.** There is no server to answer an address such as `/scenario/12345`, therefore the
-  standalone file puts the position in the part after the `#`. The application operates as usual, but an address that
-  you copy from the standalone file is not the same as an address from the hosted application.
-- **You cannot update the application from the network.** To get a newer version, make a new build and copy the new
-  file.
+- **No demo scenarios.** They are files on the server.
+- **No place name search.** It needs an online service.
+- **No `maplibreConfig.json`.** The map has the built-in online basemaps, which work if the computer is online. To use your own map
+  server, see [Add a map server without the configuration file](#add-a-map-server-without-the-configuration-file).
+- **Basemap archives are not remembered.** You must select the archive again after each reload. See
+  [Limits of a local map file](#limits-of-a-local-map-file).
+- **Online elevation data is off until you turn it on.** The first time you select the terrain button, choose _Use Mapterhorn online_
+  if the computer is online, or _Open elevation archive…_ to use a file. This also turns on terrain and hillshading. Your choice is
+  remembered. To change it, right-click the map and select _Terrain_.
+- **Links are different.** Addresses in the standalone file contain a `#`, so they don't work in the hosted application.
+- **No automatic updates.** To get a newer version, download or build a new file. Put it in the same place with the same name to keep
+  access to the scenarios in your browser.
 
 ## Mapbundle (planned)
 
-A **mapbundle** is a different type of basemap archive. It holds the tiles, and also the style, the fonts and the icons
-for those tiles. Therefore, it needs nothing from the application, and it does not have the schema limit of a vector
-PMTiles archive.
+A **mapbundle** is another type of basemap archive that contains the style, fonts and icons as well as the tiles. It will therefore
+work with any schema, unlike vector PMTiles archives.
 
-ORBAT Mapper does not support mapbundles yet. If you select a mapbundle file, ORBAT Mapper shows a message that tells
-you that this format is not yet supported.
+Mapbundles are not supported yet. If you select one, ORBAT Mapper tells you so.

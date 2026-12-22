@@ -1,33 +1,64 @@
 # Getting started
 
-To start with ORBAT Mapper, open one of the demo scenarios. As an alternative, select the _Create new scenario_ option.
+The quickest way to see what ORBAT Mapper can do is to open one of the demo scenarios. When you are ready to build your
+own, select _Create new scenario_.
 
 ![Select scenario](images/getting-started.png)
 
 ## Create a new scenario
 
-When you select the _Create new scenario_ option, you can first give basic data about the scenario. As an alternative,
-click the _Create scenario_ button to go immediately to the scenario editor.
+The _Create new scenario_ form lets you fill in some basic information first. Everything on it is optional and can be
+changed later, so you can also click _Create scenario_ right away to go straight to the scenario editor.
 
-First, add a name and a description:
+### Name and description
+
+Start with a name and a description:
 
 ![Create new scenario](images/create-new-scenario.png)
 
-Then you can add an initial ORBAT. Give the names of the sides and the root units. Select the standard identity for
-each side. The standard identity controls the color and the shape of the unit icons. You can also change the fill color
-of the symbol, and you can select unit icons and echelons. The form shows only a small quantity of the icons. If you
-cannot find the correct icon, continue. You can change the icons later.
+### Initial ORBAT
+
+Next, add an initial ORBAT. Name the sides and their root units, and select a standard identity for each side. The
+standard identity determines the color and shape of the unit icons, but you can choose a different fill color.
+
+You can also give each root unit an icon and an echelon. The form only offers a small selection of icons, so don't worry
+if you can't find the right one. You can change it later.
 
 ![Initial ORBAT](images/initial-orbat.png)
 
-Then you can set the start time and the time zone of the scenario. For historical scenarios, this setting is important.
+### Start time
+
+Set the start time and time zone of the scenario. This is especially important for historical scenarios.
 
 ![Select scenario start time](images/scenario-start-time.png)
 
-The last step is the selection of the symbology standard. The
-[military symbology section](./military-symbology.md#differences-between-milstd-2525d-and-app-6d) of this documentation
-gives more data about the differences.
+### Symbology standard
+
+Finally, select a symbology standard. If you are not sure which one to use, read about
+[the differences between them](./military-symbology.md#differences-between-mil-std-2525d-and-app-6d).
 
 ![Symbology settings](images/symbology-standard.png)
 
-The scenario is now ready. Click the _Create scenario_ button. The application then shows the scenario editor.
+Click _Create scenario_ to open your new scenario in the scenario editor.
+
+## Make your first unit move
+
+This short exercise introduces the most important idea in ORBAT Mapper: units have positions _in time_.
+
+1. **Place a unit.** Drag a unit symbol from the **ORBAT** tab in the sidebar and drop it on the map. Drag the symbol
+   itself, not the unit name.
+2. **Move forward in time.** Drag the timeline at the bottom of the screen, or use the button that goes to the next day.
+3. **Move the unit.** Drag the unit to a new position on the map. ORBAT Mapper records the new position at the current
+   scenario time.
+4. **Play it back.** Go back to the start time and press **K** to play the scenario. The unit moves from the first
+   position to the second. Press **K** again to pause.
+
+If you can't drag the unit on the map, check that _Unit position_ recording is on. See
+[Recording](./map-edit-mode.md#recording).
+
+## Next steps
+
+- [Terminology](./terminology.md) explains sides, groups, units and layers.
+- [Map edit mode](./map-edit-mode.md) describes the scenario editor in detail.
+- [Text to ORBAT](./text-to-orbat.md) turns an indented list of unit names into an ORBAT.
+- [Load and save](./storage.md) explains where your scenarios are stored and how to back them up.
