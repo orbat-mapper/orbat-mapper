@@ -2,7 +2,10 @@ import type { Position } from "geojson";
 import destination from "@turf/destination";
 import {
   getControlMeasureMetadata,
+  haversineDistance,
   project,
+  roundToFixed,
+  sphericalBearing,
   unproject,
   type ControlMeasureKind,
 } from "@orbat-mapper/control-measures";
@@ -62,6 +65,25 @@ function circle(
   return [points[0], destination(points[0], radius / 1000, 90).geometry.coordinates];
 }
 
+/** MSS ellipses are a center and the ends of two half axes; the package takes the center,
+ *  with the axes as options (`ellipseAxes`). Without both axes there is no size, so no
+ *  points fit. */
+function ellipse(points: Position[]): Position[] {
+  return ellipseAxes(points) ? [points[0]] : [];
+}
+
+/** An MSS ellipse's half axes as the package's options: radii in meters, and the first
+ *  axis's rotation in degrees counter-clockwise from east. */
+export function ellipseAxes(points: Position[]) {
+  if (points.length !== 3) return null;
+  const [center, first, second] = points;
+  const radiusX = roundToFixed(haversineDistance(center, first), 1);
+  const radiusY = roundToFixed(haversineDistance(center, second), 1);
+  if (!(radiusX > 0 && radiusY > 0)) return null;
+  const azimuth = (sphericalBearing(center, first) * 180) / Math.PI;
+  return { radiusX, radiusY, rotation: roundToFixed((450 - azimuth) % 360, 2) };
+}
+
 /** MSS closes polygon rings by repeating the first vertex; the package does not. */
 function openRing(ring: Position[]): Position[] {
   const first = ring[0];
@@ -84,6 +106,7 @@ const ADAPTERS: Partial<Record<ControlMeasureKind, Adapter>> = {
   polygon: openRing,
   rectangle,
   circle,
+  ellipse,
 };
 
 /** The package's control points for MSS control points, or null when the

@@ -50,6 +50,14 @@ const progressText = computed(() => {
   if (progress.family === "controlMeasure" && pointCount < (maxPoints ?? minPoints)) {
     return `${pointCount} of ${maxPoints ?? minPoints} points`;
   }
+  // An ellipse has its one point, and the next click sets its size.
+  if (
+    progress.family === "controlMeasure" &&
+    !progress.canCommit &&
+    pointCount === maxPoints
+  ) {
+    return "Tap to set the size";
+  }
   if (pointCount < minPoints) {
     const remaining = minPoints - pointCount;
     return `${pointCount} ${pointCount === 1 ? "point" : "points"} — add ${

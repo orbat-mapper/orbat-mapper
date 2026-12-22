@@ -16,6 +16,7 @@ import { createTacticalGraphicRenderFeedFake } from "@/modules/maplibreview/tact
 import { useControlMeasureDrawSession } from "@/modules/scenarioeditor/useControlMeasureDrawSession";
 import type { NewControlMeasureDefaults } from "@/modules/scenarioeditor/controlMeasureDrawHelpers";
 import { isNTacticalGraphicLayerItem } from "@/types/scenarioLayerItems";
+import type { TacticalGraphicLayerItem } from "@/types/scenarioLayerItems";
 import { useSelectedItems } from "@/stores/selectedStore";
 import "@/dayjs";
 
@@ -147,6 +148,35 @@ describe("useControlMeasureDrawSession", () => {
 
     expect(activeFeatureId.value).toBe("cm-1");
     expect([...selectedFeatureIds.value]).toEqual(["cm-1"]);
+  });
+
+  // The engine commits an ellipse only with the click that sets its size, so a dropped
+  // one, which already has a size, is written without a draw.
+  it("commits a dropped ellipse without an engine draw, as one undo step", async () => {
+    const { draw, scenario, fake, settled } = setup();
+    draw.start("ellipse", {
+      controlPoints: [[10, 60]],
+      options: { radiusX: 3000, radiusY: 1500 },
+    });
+    expect(fake.calls.draw).toEqual([]);
+    expect(controlMeasureIds(scenario)).toEqual([]);
+
+    expect(draw.commit()).toBe(true);
+    await nextTick();
+    await nextTick();
+
+    const [id] = controlMeasureIds(scenario);
+    expect(settled).toEqual([{ committed: true, graphicKind: "ellipse", featureId: id }]);
+    const item = scenario.store.state.layerItemMap[id] as TacticalGraphicLayerItem;
+    expect(item.controlPoints).toEqual([[10, 60]]);
+    expect(item.options).toMatchObject({ radiusX: 3000, radiusY: 1500 });
+    // The label is fixed to the ground, as it is on a drawn one.
+    expect(item.options?.labelSize).toBeGreaterThan(0);
+    expect(item.options?.labelSizePixels).toBeUndefined();
+    expect(draw.commit()).toBe(false);
+
+    scenario.store.undo();
+    expect(controlMeasureIds(scenario)).toEqual([]);
   });
 
   it("treats an abort as a normal outcome that writes nothing", async () => {

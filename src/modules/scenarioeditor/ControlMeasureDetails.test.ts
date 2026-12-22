@@ -129,7 +129,7 @@ function mountDetails(
     controlMeasureEditFeatureId: ref<string | number | null>(
       editingShape ? item.id : null,
     ),
-    controlMeasureLiveShape: ref(null),
+    controlMeasureLiveShape: ref<object | null>(null),
     controlMeasureLabelDrag: ref(false),
     controlMeasureWidthGrips: ref(false),
     controlMeasureSupportsWidthGrips: ref(item.graphicKind === "main-attack"),
@@ -231,6 +231,21 @@ describe("ControlMeasureDetails tabs", () => {
     uiStore.debugMode = false;
     await nextTick();
     expect(tabStore.controlMeasureDetailsTab).toBe(0);
+  });
+
+  it("builds option edits on the open edit's options, not the stored ones", async () => {
+    const { wrapper, scenarioDraw } = mountDetails(
+      { graphicKind: "ellipse", options: { radiusX: 1000 } },
+      true,
+    );
+    scenarioDraw.controlMeasureLiveShape.value = {
+      controlPoints: [[10, 60]],
+      options: { radiusX: 2500 },
+    };
+    await nextTick();
+    expect(wrapper.findComponent(ControlMeasureAmplifiersStub).props("options")).toEqual({
+      radiusX: 2500,
+    });
   });
 
   it("falls back from a remembered Debug tab when mounting outside debug mode", () => {

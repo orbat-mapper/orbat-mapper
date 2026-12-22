@@ -86,6 +86,21 @@ describe("DrawSessionActionBar", () => {
     expect(finishDrawSession).toHaveBeenCalledOnce();
   });
 
+  it("asks for the size of a graphic whose points are all placed", () => {
+    const { wrapper } = mountBar({
+      family: "controlMeasure",
+      graphicKind: "ellipse",
+      pointCount: 1,
+      minPoints: 1,
+      maxPoints: 1,
+      canCommit: false,
+    });
+    expect(wrapper.text()).toContain("Ellipse · Tap to set the size");
+    expect(
+      wrapper.get("[aria-label='Done drawing']").attributes("disabled"),
+    ).toBeDefined();
+  });
+
   it("keeps the replacement row at the existing toolbar footprint", () => {
     const { wrapper } = mountBar({
       family: "plain",

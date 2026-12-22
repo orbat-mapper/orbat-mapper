@@ -191,6 +191,18 @@ describe("useControlMeasureEditSession", () => {
     ]);
   });
 
+  it("mirrors the working points and options while a session is open", () => {
+    const { edit } = setup();
+    expect(edit.liveShape.value).toBeNull();
+    edit.start("cm-screen");
+    expect(edit.liveShape.value).toMatchObject({
+      controlPoints: EDITED_POINTS,
+      options: { echelon: "battalion" },
+    });
+    edit.stop();
+    expect(edit.liveShape.value).toBeNull();
+  });
+
   it("closes and keeps its work when the feed settles, before the feed re-renders", async () => {
     const { edit, scenario, feed, renders, settled } = setup();
     edit.start("cm-1");

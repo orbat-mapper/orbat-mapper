@@ -200,8 +200,9 @@ const flowKind = computed(() => {
   const kind = item.value?.graphicKind;
   return kind === "flow-arrow" || kind === "split-arrow" ? kind : undefined;
 });
-// While the shape is under edit its work has not reached the store yet, so the
-// flows and dimensions come from the open session.
+// While the shape is under edit its work has not reached the store yet, so points and
+// options come from the open session. An option edit writes the whole bag, so one built
+// on the stored options would undo a radius or width just dragged on the map.
 const liveShape = computed(() =>
   isEditingShape.value ? scenarioDraw.controlMeasureLiveShape.value : null,
 );
@@ -316,7 +317,7 @@ const resetSizeOptions = computed(() =>
   item.value
     ? resetControlMeasureSizesForResolution(
         item.value.graphicKind,
-        resolvedOptions.value,
+        shapeOptions.value,
         engineRef.value?.draw?.adapter?.getResolution?.(),
       )
     : null,
@@ -582,13 +583,13 @@ function doDelete() {
               :standard-identity="item.standardIdentity"
               :color-mode="item.colorMode"
               :status="item.status"
-              :options="resolvedOptions"
+              :options="shapeOptions"
               :show-heading="false"
               @update="doStyleUpdate"
             />
             <ControlMeasureEchelonSelect
               :graphic-kind="item.graphicKind as ControlMeasureId"
-              :options="resolvedOptions"
+              :options="shapeOptions"
               inline
               @update="doControlMeasureOptionsUpdate"
             />
@@ -616,7 +617,7 @@ function doDelete() {
           <ControlMeasureExtendedStyleSettings
             v-if="supported"
             :graphic-kind="item.graphicKind"
-            :options="resolvedOptions"
+            :options="shapeOptions"
             :get-resolution="constructionResolution"
             @update="doControlMeasureOptionsUpdate"
           />
@@ -645,7 +646,7 @@ function doDelete() {
             v-if="supported"
             :graphic-kind="item.graphicKind as ControlMeasureId"
             :text-amplifiers="item.textAmplifiers"
-            :options="resolvedOptions"
+            :options="shapeOptions"
             @update="doAmplifierUpdate"
             @update-options="doControlMeasureOptionsUpdate"
           />

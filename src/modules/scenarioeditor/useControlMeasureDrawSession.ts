@@ -17,7 +17,8 @@ import { nextTick, onScopeDispose, shallowRef } from "vue";
 import type { Ref } from "vue";
 import { isTacticalDrawAbortError } from "@orbat-mapper/tactical-draw";
 import type { DrawMeasureDraft, DrawSession } from "@orbat-mapper/tactical-draw";
-import type { ControlMeasureKind } from "@orbat-mapper/control-measures";
+import { hasControlMeasureDrawOptionPoint } from "@orbat-mapper/control-measures";
+import type { ControlMeasure, ControlMeasureKind } from "@orbat-mapper/control-measures";
 import type { TScenario } from "@/scenariostore";
 import type { TacticalDrawSurface } from "@/geo/engines/maplibre/tacticalDrawSurface";
 import type { TacticalGraphicRenderFeed } from "@/modules/maplibreview/useTacticalGraphicRenderFeed";
@@ -29,6 +30,8 @@ import {
   draftStyleForNewControlMeasure,
   type NewControlMeasureDefaults,
 } from "@/modules/scenarioeditor/controlMeasureDrawHelpers";
+import { resetControlMeasureSizesForResolution } from "@/modules/scenarioeditor/controlMeasureStyleOptions";
+import { nanoid } from "@/utils";
 
 /**
  * What the transient hint strip shows.
@@ -102,6 +105,8 @@ export function useControlMeasureDrawSession(
   let generation = 0;
   // Never made reactive: the engine holds this object for the life of the session.
   let session: DrawSession | null = null;
+  /** Writes a placement the engine cannot commit itself; see `start`. */
+  let commitPlacement: (() => void) | null = null;
 
   function readProgress(
     live: DrawSession,
@@ -119,6 +124,7 @@ export function useControlMeasureDrawSession(
   function stop() {
     generation += 1;
     session = null;
+    commitPlacement = null;
     progress.value = null;
     openDestinationLayerId.value = null;
   }
@@ -182,6 +188,24 @@ export function useControlMeasureDrawSession(
         ? { controlPoints: placement.controlPoints.map((position) => [...position]) }
         : {}),
     } as DrawMeasureDraft;
+    if (placement && hasControlMeasureDrawOptionPoint(graphicKind)) {
+      // The engine only commits such a draw (an ellipse) with the click that sets its
+      // size. The placement already has one, so there is no draw to run: only the label
+      // size is left to fix to the ground, as the engine does at commit.
+      const measure = {
+        ...draft,
+        id: nanoid(),
+        options:
+          resetControlMeasureSizesForResolution(
+            graphicKind,
+            placement.options,
+            surface.adapter.getResolution?.(),
+          ) ?? draft.options,
+      } as ControlMeasure;
+      commitPlacement = () =>
+        void finish(token, graphicKind, measure, destinationLayerId);
+      return true;
+    }
     surface
       .draw(draft, {
         // The default, stated because it is the whole point of seeding the pixel-form
@@ -231,6 +255,12 @@ export function useControlMeasureDrawSession(
     destinationLayerId: openDestinationLayerId,
     start,
     stop,
-    commit: () => session?.commit() ?? false,
+    commit() {
+      if (!commitPlacement) return session?.commit() ?? false;
+      const write = commitPlacement;
+      commitPlacement = null;
+      write();
+      return true;
+    },
   };
 }
