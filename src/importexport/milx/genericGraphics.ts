@@ -72,6 +72,22 @@ function withOpacity(hex: string, opacity: number): string {
   return alpha >= 255 ? hex : `${hex}${alpha.toString(16).padStart(2, "0")}`;
 }
 
+/**
+ * MSS fill styles are Delphi brush styles with a `GS` suffix. `bsFDiagonal` falls from
+ * left to right and `bsBDiagonal` rises. The engine's one cross pattern is diagonal, so it
+ * stands in for the upright cross too. A style not listed here, such as `bsClearGS`, does
+ * not fill.
+ */
+const FILL_PATTERNS: Record<string, ControlMeasureStyle["fillPattern"]> = {
+  bsSolidGS: "solid",
+  bsFDiagonalGS: "hatch",
+  bsBDiagonalGS: "reverse-hatch",
+  bsCrossGS: "cross-hatch",
+  bsDiagCrossGS: "cross-hatch",
+  bsHorizontalGS: "horizontal",
+  bsVerticalGS: "vertical",
+};
+
 const RTF_SKIPPED = new Set(["fonttbl", "colortbl", "stylesheet", "info", "pict"]);
 const RTF_ALIGN = { ql: "left", qc: "center", qr: "right" } as const;
 /** The one-character fallback that follows a `\uN` Unicode character. */
@@ -141,7 +157,12 @@ export function genericAppearance(
     mssColor(line?.Color) ??
     DEFAULT_LINE_COLOR;
   // An explicit style wins; otherwise a fill color alone fills, as MSS does.
-  const filled = fill.StyleEx ? fill.StyleEx === "bsSolidGS" : !!fill.Color;
+  const pattern = fill.StyleEx
+    ? FILL_PATTERNS[fill.StyleEx]
+    : fill.Color
+      ? "solid"
+      : undefined;
+  const filled = pattern !== undefined;
   const transparency = Number.parseFloat(fill.Transparency ?? "");
   const fillColor = withOpacity(
     mssColor(fill.Color) ?? strokeColor,
@@ -159,5 +180,7 @@ export function genericAppearance(
   }
   const style: ControlMeasureStyle = { color: strokeColor };
   if (paints.fill !== "none" && fillColor !== strokeColor) style.fillColor = fillColor;
+  if (paints.fill === "user" && pattern && pattern !== "solid")
+    style.fillPattern = pattern;
   return { style, options };
 }

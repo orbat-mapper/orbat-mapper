@@ -320,6 +320,40 @@ describe("MilX free-format graphics", () => {
     });
   });
 
+  describe("fill styles", () => {
+    const area = (fill: string) =>
+      measure(`<Symbol ID="GF9PAP---------">${style("clRed", fill)}</Symbol>`, [
+        [10, 60],
+        [11, 60],
+        [11, 61],
+      ]);
+
+    it.each([
+      ["bsFDiagonalGS", "hatch"],
+      ["bsBDiagonalGS", "reverse-hatch"],
+      ["bsCrossGS", "cross-hatch"],
+      ["bsDiagCrossGS", "cross-hatch"],
+      ["bsHorizontalGS", "horizontal"],
+      ["bsVerticalGS", "vertical"],
+    ])("fills %s with the %s pattern", (styleEx, fillPattern) => {
+      expect(
+        area(`<Fill Color="$0000FE00" StyleEx="${styleEx}" Transparency="0"/>`),
+      ).toMatchObject({
+        style: { color: "#ff0000", fillColor: "#00fe00", fillPattern },
+        options: { filled: true },
+      });
+    });
+
+    it("keeps a solid fill solid, and leaves an unknown style unfilled", () => {
+      const solid = area('<Fill Color="$0000FE00" StyleEx="bsSolidGS"/>');
+      expect(solid.options).toMatchObject({ filled: true });
+      expect(solid.style?.fillPattern).toBeUndefined();
+      const unknown = area('<Fill Color="clRed" StyleEx="bsFutureGS"/>');
+      expect(unknown.options).toMatchObject({ filled: false });
+      expect(unknown.style?.fillPattern).toBeUndefined();
+    });
+  });
+
   it("imports Bézier lines and areas as smoothed generic graphics", () => {
     const points = [
       [10, 60],
