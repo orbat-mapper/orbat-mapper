@@ -185,7 +185,8 @@ The map is the main work area. It shows your units as military symbols, together
   the units in an area.
 - Click the symbol itself, not its labels. If units overlap, the nearest one is selected.
 - To place a unit on the map, drag its symbol from the [ORBAT tab](#orbat-tab) or the unit breadcrumbs.
-- To move a unit, **drag** it to its new position.
+- To move a unit, select the **Move unit** tool in the [map toolbar](#map-toolbar) or press **M**, and **drag** the unit to
+  its new position. With the **Select unit** tool, dragging moves the map instead.
 
 _Unit position_ recording must be on to place or move units. See [Recording](#recording).
 

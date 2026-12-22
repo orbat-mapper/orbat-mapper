@@ -48,13 +48,13 @@ This short exercise introduces the most important idea in ORBAT Mapper: units ha
 1. **Place a unit.** Drag a unit symbol from the **ORBAT** tab in the sidebar and drop it on the map. Drag the symbol
    itself, not the unit name.
 2. **Move forward in time.** Drag the timeline at the bottom of the screen, or use the button that goes to the next day.
-3. **Move the unit.** Drag the unit to a new position on the map. ORBAT Mapper records the new position at the current
-   scenario time.
+3. **Move the unit.** Select the **Move unit** tool in the map toolbar (or press **M**), and drag the
+   unit to a new position. ORBAT Mapper records the new position at the current scenario time.
 4. **Play it back.** Go back to the start time and press **K** to play the scenario. The unit moves from the first
    position to the second. Press **K** again to pause.
 
-If you can't drag the unit on the map, check that _Unit position_ recording is on. See
-[Recording](./map-edit-mode.md#recording).
+If the map moves instead of the unit, the **Move unit** tool is not active. If you can't select the tool, turn on _Unit
+position_ recording. See [Recording](./map-edit-mode.md#recording).
 
 ## Next steps
 

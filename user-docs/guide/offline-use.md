@@ -470,7 +470,7 @@ Copy the file to the computer where you want to use it, and double-click it to o
 you like.
 
 ::: tip File size
-The file is about 8 MB, because it contains the whole application, including images and icons, without compression. This doesn't make
+The file is about 9 MB, because it contains the whole application, including images and icons, without compression. This doesn't make
 the application slow, but compress the file before you send it by email.
 :::
 
@@ -483,9 +483,9 @@ the application slow, but compress the file before you send it by email.
   [Terrain and hillshading without an internet connection](#terrain-and-hillshading-without-an-internet-connection).
 - Storing scenarios in the browser.
 
-::: warning Don't move the file after you start using it
-Scenarios in the browser belong to the HTML file at its current location. If you move the file, you won't see them. Download your
-scenarios as files before you move it.
+::: warning Moving or renaming the file
+In some browsers, stored scenarios belong to the HTML file at its current location, and you won't see them if you move or rename
+the file. Download your scenarios as files first.
 :::
 
 ### Limitations

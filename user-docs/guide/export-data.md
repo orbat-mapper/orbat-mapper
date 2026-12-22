@@ -65,7 +65,8 @@ There are two options, both on by default:
   observed. After that, they stay at their last known position. Turn it off to show the units at their snapshot positions all
   the time.
 
-Snapshot groups can't be imported into an existing scenario, so they never replace the units there.
+The recipient can use the **Side** or **Group** [import](import-data#orbat-mapper-scenarios) to replace an older snapshot with
+a newer one. Snapshots can't replace real units, so importing one never overwrites their plans or history.
 
 ### Reuse an export preset
 
