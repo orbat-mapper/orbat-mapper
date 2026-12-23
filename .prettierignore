@@ -3,3 +3,5 @@ package-lock.json
 standards/
 stats.html
 docs/.vitepress/cache/
+# Copied as is from TacTrace; change it there first.
+src/lib/milx/

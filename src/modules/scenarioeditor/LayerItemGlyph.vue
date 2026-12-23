@@ -3,7 +3,7 @@ import { computed } from "vue";
 import MilitarySymbol from "@/components/MilitarySymbol.vue";
 import ControlMeasurePreview from "@/modules/scenarioeditor/ControlMeasurePreview.vue";
 import { getGeometryIcon } from "@/modules/scenarioeditor/featureLayerUtils";
-import { resolveControlMeasureStyle } from "@/geo/controlMeasures";
+import { resolveControlMeasureIconColor } from "@/geo/controlMeasures";
 import { isSupportedGraphicKind } from "@/scenariostore/tacticalGraphics";
 import type { NScenarioLayerItem } from "@/types/scenarioLayerItems";
 
@@ -17,8 +17,7 @@ const props = defineProps<{ item: NScenarioLayerItem }>();
  */
 const strokeColor = computed(() => {
   if (props.item.kind !== "tacticalGraphic") return undefined;
-  const style = resolveControlMeasureStyle(props.item);
-  return style.strokeColor ?? style.color;
+  return resolveControlMeasureIconColor(props.item);
 });
 </script>
 

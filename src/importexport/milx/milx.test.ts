@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { convertMilX, type MilXUnitEntry } from "@/importexport/milx/convert";
-import { parseMilX } from "@/importexport/milx/model";
+import { parseMilX } from "@/lib/milx";
 import { toMilx } from "@/importexport/milx/writeMilX";
 
 const TEST_DOCUMENT = `<?xml version="1.0" encoding="UTF-8" standalone="no"?>
@@ -138,7 +138,7 @@ describe("Convert from MilX", () => {
   });
 
   it("converts symbol properties", () => {
-    const { entries } = convertMilX({ layers: [layers[0]] });
+    const { entries } = convertMilX({ name: "Test", layers: [layers[0]] });
     const [unit1, unit2] = entries as MilXUnitEntry[];
     expect(unit1.type).toBe("unit");
     expect(unit1.sidc).toBe("10031000161211000001");

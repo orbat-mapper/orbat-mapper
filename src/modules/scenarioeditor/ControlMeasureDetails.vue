@@ -45,7 +45,7 @@ import { getGeometryIcon } from "@/modules/scenarioeditor/featureLayerUtils";
 import {
   resolveControlMeasureControlPoints,
   resolveControlMeasureOptions,
-  resolveControlMeasureStyle,
+  resolveControlMeasureIconColor,
 } from "@/geo/controlMeasures";
 import { isSupportedGraphicKind } from "@/scenariostore/tacticalGraphics";
 import {
@@ -160,11 +160,9 @@ const supported = computed(() =>
  * Read-time, like the layer tree's icon tint: the same projection the map renders
  * with. Nothing derived is stored.
  */
-const strokeColor = computed(() => {
-  if (!item.value) return undefined;
-  const style = resolveControlMeasureStyle(item.value);
-  return style.strokeColor ?? style.color;
-});
+const strokeColor = computed(() =>
+  item.value ? resolveControlMeasureIconColor(item.value) : undefined,
+);
 
 const kindName = computed(() => {
   const kind = item.value?.graphicKind;
