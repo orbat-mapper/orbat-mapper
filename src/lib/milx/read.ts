@@ -122,7 +122,9 @@ export async function readMilXFile(file: File): Promise<MilXDocument> {
   let members: Record<string, Uint8Array>;
   try {
     members = unzipSync(new Uint8Array(await file.arrayBuffer()), {
-      filter: (member) => member.name.toLowerCase().endsWith(".milxly"),
+      // macOS adds a metadata file with the same extension for each file it zips.
+      filter: ({ name: path }) =>
+        path.toLowerCase().endsWith(".milxly") && !path.startsWith("__MACOSX/"),
     });
   } catch {
     throw new Error("The MilX archive could not be unpacked. Export the layers again.");

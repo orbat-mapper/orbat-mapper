@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
 import { File as NodeFile } from "node:buffer";
 import { readFileSync } from "node:fs";
+import { strToU8, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 import { parseMilX, readMilXFile } from "../index";
+import { milx } from "./milxXml";
 
 // Older jsdom versions have no `File.text()`, so the fixtures are Node files.
 const fixture = (extension: "milxly" | "milxlyz") =>
@@ -24,6 +26,17 @@ describe("reading MilX files", () => {
       sidc: "GFFPACAC-------",
       locationAttributes: { Radius: 2520.00010013581 },
     });
+  });
+
+  it("skips the metadata files macOS adds to an archive", async () => {
+    const archive = zipSync({
+      "friend.milxly": strToU8(milx("", "Friend")),
+      "__MACOSX/._friend.milxly": strToU8("metadata"),
+      "hostile.milxly": strToU8(milx("", "Hostile")),
+    });
+    const file = new NodeFile([archive], "layers.milxlyz") as unknown as File;
+    const { layers } = await readMilXFile(file);
+    expect(layers.map((layer) => layer.name)).toEqual(["Friend", "Hostile"]);
   });
 
   it("rejects documents that are not MilX", () => {
