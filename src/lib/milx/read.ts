@@ -1,5 +1,4 @@
 import type { Position } from "geojson";
-import { createFromString } from "./domutils";
 
 /** One MilX graphic, read without interpretation. `points` are the MSS control
  *  points in file order — construction anchors, not rendered vertices. */
@@ -30,19 +29,22 @@ export interface MilXLayer {
 }
 
 export interface MilXDocument {
+  name: string;
   layers: MilXLayer[];
 }
 
 const children = (element: Element, name: string) =>
   Array.from(element.children).filter((child) => child.localName === name);
-
 const child = (element: Element, name: string): Element | undefined =>
-  children(element, name)[0];
-
+  Array.from(element.children).find((candidate) => candidate.localName === name);
 const text = (element: Element | undefined) => element?.textContent?.trim() ?? "";
 
+let xmlParser: DOMParser | undefined;
 function parseXml(source: string): Document | null {
-  const document = createFromString(source.replace(/^\uFEFF/, ""));
+  const document = (xmlParser ??= new DOMParser()).parseFromString(
+    source.replace(/^﻿/, ""),
+    "text/xml",
+  );
   return document.getElementsByTagName("parsererror").length ? null : document;
 }
 
@@ -51,25 +53,16 @@ function parseStyle(element: Element): MilXStyle {
   for (const name of ["Line", "Fill", "Text"] as const) {
     const part = child(element, name);
     if (part)
-      style[name] = Object.fromEntries(
-        Array.from(part.attributes, (a) => [a.name, a.value]),
-      );
+      style[name] = Object.fromEntries(Array.from(part.attributes, (a) => [a.name, a.value]));
   }
   return style;
 }
 
 /** The symbol code and modifiers. The free-format style and text are content,
  *  not amplifiers, so they are held apart from `attributes`. */
-function parseSymbol(
-  xml: string,
-): Pick<MilXGraphic, "sidc" | "attributes" | "style" | "text"> {
+function parseSymbol(xml: string): Pick<MilXGraphic, "sidc" | "attributes" | "style" | "text"> {
   const symbol = xml ? parseXml(xml)?.documentElement : undefined;
-  const result = {
-    sidc: "",
-    attributes: {} as Record<string, string>,
-    style: {},
-    text: "",
-  };
+  const result = { sidc: "", attributes: {} as Record<string, string>, style: {}, text: "" };
   if (!symbol || symbol.localName !== "Symbol") return result;
   result.sidc = (symbol.getAttribute("ID") ?? "").trim().toUpperCase();
   for (const attribute of children(symbol, "Attribute")) {
@@ -89,9 +82,7 @@ function parseGraphic(element: Element): MilXGraphic {
   ]);
   const locationAttributes: Record<string, number> = {};
   const locationList = child(element, "LocationAttributeList");
-  for (const attribute of locationList
-    ? children(locationList, "LocationAttribute")
-    : []) {
+  for (const attribute of locationList ? children(locationList, "LocationAttribute") : []) {
     const type = text(child(attribute, "AttrType"));
     const value = Number.parseFloat(text(child(attribute, "Value")));
     if (type && Number.isFinite(value)) locationAttributes[type] = value;
@@ -107,20 +98,39 @@ function parseGraphic(element: Element): MilXGraphic {
 }
 
 /** Read the layers of one MilX XML document. Throws when it is not MilX. */
-export function parseMilX(source: string): MilXDocument {
+export function parseMilX(source: string, name = "MilX layers"): MilXDocument {
   const document = parseXml(source);
   if (!document || !document.documentElement.localName.startsWith("MilXDocument"))
-    throw new Error("This is not a MilX layer file.");
+    throw new Error("This is not a MilX layer file. Export the layers from map.army again.");
   const layers = Array.from(document.getElementsByTagName("MilXLayer")).map((layer) => {
     const graphicList = child(layer, "GraphicList");
     return {
       name: text(child(layer, "Name")),
       // MilX omits default fields; WGS84 is the default coordinate system.
       coordinateSystem: text(child(layer, "CoordSystemType")) || "WGS84",
-      graphics: (graphicList ? children(graphicList, "MilXGraphic") : []).map(
-        parseGraphic,
-      ),
+      graphics: (graphicList ? children(graphicList, "MilXGraphic") : []).map(parseGraphic),
     };
   });
-  return { layers };
+  return { name, layers };
+}
+
+/** Read a `.milxly` file, or every `.milxly` member of a `.milxlyz` archive. */
+export async function readMilXFile(file: File): Promise<MilXDocument> {
+  const name = file.name.replace(/\.[^.]+$/, "") || file.name;
+  if (!file.name.toLowerCase().endsWith(".milxlyz")) return parseMilX(await file.text(), name);
+  const { unzipSync } = await import("fflate");
+  let members: Record<string, Uint8Array>;
+  try {
+    members = unzipSync(new Uint8Array(await file.arrayBuffer()), {
+      filter: (member) => member.name.toLowerCase().endsWith(".milxly"),
+    });
+  } catch {
+    throw new Error("The MilX archive could not be unpacked. Export the layers again.");
+  }
+  const decoder = new TextDecoder();
+  const layers = Object.values(members).flatMap(
+    (bytes) => parseMilX(decoder.decode(bytes), name).layers,
+  );
+  if (!layers.length) throw new Error("The MilX archive holds no layer file.");
+  return { name, layers };
 }

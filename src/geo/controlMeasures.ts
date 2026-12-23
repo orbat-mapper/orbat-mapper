@@ -325,6 +325,18 @@ export function resolveControlMeasureStyle(
   return styleFromInputs(resolveProjectionInputs(item));
 }
 
+/**
+ * The color that pictures a control measure in lists: its stroke color, made opaque so
+ * that a shape without an outline still has a visible icon.
+ */
+export function resolveControlMeasureIconColor(item: TacticalGraphicLayerItem) {
+  const style = resolveControlMeasureStyle(item);
+  return (style.strokeColor ?? style.color)?.replace(
+    /^(#[0-9a-f]{6})[0-9a-f]{2}$/i,
+    "$1",
+  );
+}
+
 function styleFromInputs(inputs: ProjectionInputs): ControlMeasureStyle {
   const color = colorFromInputs(inputs);
   // Monochrome decides the hue, over the same transparent fill.

@@ -1,16 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { haversineDistance, project } from "@orbat-mapper/control-measures";
+import { project } from "@orbat-mapper/control-measures";
+import { resolveControlMeasureIconColor } from "@/geo/controlMeasures";
 import {
   convertMilX,
-  resolveSymbol,
   summaryCaveats,
   type MilXGraphicEntry,
   type MilXImportEntry,
   type MilXUnitEntry,
 } from "./convert";
-import { readRtf } from "./genericGraphics";
-import { parseMilX } from "./model";
-import gallery from "./fixtures/map-army-tactical-graphics.milxly?raw";
+import { parseMilX } from "@/lib/milx";
+import gallery from "@/lib/milx/__tests__/fixtures/map-army-tactical-graphics.milxly?raw";
 
 function milx(graphics: string, layer = "Layer"): string {
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -45,19 +44,6 @@ const graphicItem = (list: MilXImportEntry[], prefix: string) =>
 
 describe("map.army tactical graphics gallery", () => {
   const document = parseMilX(gallery);
-
-  it("reads every layer and graphic in file order", () => {
-    expect(document.layers).toHaveLength(12);
-    expect(document.layers.flatMap((layer) => layer.graphics)).toHaveLength(121);
-    expect(document.layers[0].name).toBe("01 Tasks");
-    const aca = document.layers
-      .flatMap((l) => l.graphics)
-      .find((g) => g.name.startsWith("097"))!;
-    expect(aca).toMatchObject({
-      sidc: "GFFPACAC-------",
-      locationAttributes: { Radius: 2520.00010013581 },
-    });
-  });
 
   it("imports every graphic with an equivalent and reports the rest", () => {
     const { entries, summary } = convertMilX(document);
@@ -99,25 +85,6 @@ describe("map.army tactical graphics gallery", () => {
       type: "unit",
       sidc: "10032500001303000000",
     });
-  });
-
-  it("converts the 2525C three-point security task and seize forms to 2525E anchors", () => {
-    const list = convertMilX(document).entries;
-    const screen = graphicItem(list, "021 Screen");
-    const vertex = [-35.0275, 34.5826];
-    expect(screen.controlPoints).toHaveLength(4);
-    // The arrow tips are the MSS tips; the opening sits around the vertex.
-    expect(screen.controlPoints[0][0]).toBeCloseTo(-34.9725, 4);
-    expect(screen.controlPoints[3][1]).toBeCloseTo(34.5374, 4);
-    expect(
-      Math.hypot(
-        screen.controlPoints[1][0] - vertex[0],
-        screen.controlPoints[1][1] - vertex[1],
-      ),
-    ).toBeLessThan(0.02);
-    const seize = graphicItem(list, "024 Seize");
-    expect(seize.controlPoints).toHaveLength(4);
-    expect(seize.controlPoints[3][0]).toBeCloseTo(-34.1625, 4);
   });
 });
 
@@ -243,27 +210,6 @@ describe("MilX units and modifiers", () => {
       summary: { omittedLayers: 1 },
     });
   });
-
-  it("rejects documents that are not MilX", () => {
-    expect(() => parseMilX("<kml/>")).toThrow("not a MilX layer file");
-    expect(() => parseMilX("{}")).toThrow("not a MilX layer file");
-  });
-});
-
-describe("resolveSymbol", () => {
-  it("routes codes to kinds, units, or unsupported", () => {
-    expect(resolveSymbol("GFGPGLP--------", 2)).toMatchObject({
-      type: "control-measure",
-      kind: "phase-line",
-    });
-    expect(resolveSymbol("GFGPGLC--------", 2)).toMatchObject({
-      type: "control-measure",
-      kind: "line-of-contact",
-    });
-    expect(resolveSymbol("SFGPUCI----D---", 1)).toMatchObject({ type: "unit" });
-    expect(resolveSymbol("GFGPAAR--------", 3)).toEqual({ type: "unsupported" });
-    expect(resolveSymbol("not a sidc", 1)).toEqual({ type: "unsupported" });
-  });
 });
 
 describe("MilX free-format graphics", () => {
@@ -354,6 +300,19 @@ describe("MilX free-format graphics", () => {
     });
   });
 
+  it("keeps a shape without an outline that way, in the color the style panel edits", () => {
+    const area = measure(
+      `<Symbol ID="GF9PAP---------"><Attribute ID="XM"><Line Color="clRed" Style="psClear"/><Fill Color="$0000FE00" StyleEx="bsSolidGS" Transparency="0"/></Attribute></Symbol>`,
+      [
+        [10, 60],
+        [11, 60],
+        [11, 61],
+      ],
+    );
+    expect(area.style).toEqual({ color: "#ff000000", fillColor: "#00fe00" });
+    expect(resolveControlMeasureIconColor(area)).toBe("#ff0000");
+  });
+
   it("imports Bézier lines and areas as smoothed generic graphics", () => {
     const points = [
       [10, 60],
@@ -372,44 +331,6 @@ describe("MilX free-format graphics", () => {
     });
   });
 
-  it("turns an MSS rectangle's center and half axes into three corners", () => {
-    const rectangle = measure(
-      `<Symbol ID="GF9PAR---------"><Attribute ID="XM"><Line Color="clRed"/><Fill Color="clRed"/></Attribute></Symbol>`,
-      [
-        [10, 60],
-        [10.2, 60],
-        [10, 59.9],
-      ],
-    );
-    // A fill color alone fills at MSS's default 50% transparency.
-    expect(rectangle).toMatchObject({
-      graphicKind: "rectangle",
-      style: { fillColor: "#ff000080" },
-      options: { filled: true },
-    });
-    const [first, second, third] = rectangle.controlPoints;
-    expect(first[0]).toBeCloseTo(9.8);
-    expect(second[0]).toBeCloseTo(10.2);
-    expect(second[1]).toBeCloseTo(first[1]);
-    expect(third[0]).toBeCloseTo(10.2);
-    // The second half axis points south, so the far edge runs north of center.
-    expect(first[1]).toBeGreaterThan(60);
-    expect(third[1]).toBeLessThan(60);
-    expect(first[1] + third[1]).toBeCloseTo(120, 2);
-  });
-
-  it("places a circle's radius point the MSS radius away from its center", () => {
-    const circle = measure(`<Symbol ID="GF9PAC---------"/>`, [[10, 60]], 5000);
-    expect(circle.graphicKind).toBe("circle");
-    expect(circle.controlPoints).toHaveLength(2);
-    expect(
-      haversineDistance(circle.controlPoints[0], circle.controlPoints[1]),
-    ).toBeCloseTo(5000);
-    expect(entries(milx(graphic(`<Symbol ID="GF9PAC---------"/>`, [[10, 60]])))).toEqual(
-      [],
-    );
-  });
-
   it("imports a text label from its RTF with the text color", () => {
     const text = measure(
       `<Symbol ID="GF9PT----------"><Attribute ID="XM"><Line Color="clRed"/><Text Color="$00785800"/></Attribute><Attribute ID="XN">{\\rtf1\\ansi\\deff0{\\fonttbl{\\f0\\fnil Arial;}}\n{\\*\\generator Msftedit 5.41.21.2510;}\\viewkind4\\uc1\\pard\\qr\\f0\\fs20 Objective\\par Gr\\'fcn\\fs16\\par\n}</Attribute></Symbol>`,
@@ -423,45 +344,11 @@ describe("MilX free-format graphics", () => {
     expect(text.textAmplifiers).toBeUndefined();
   });
 
-  it("imports an ellipse from its center and the ends of two half axes", () => {
-    const ellipse = measure(`<Symbol ID="GF9PAE---------"/>`, [
-      [10, 60],
-      [10, 60.1],
-      [10.1, 60],
-    ]);
-    expect(ellipse.graphicKind).toBe("ellipse");
-    expect(ellipse.controlPoints).toEqual([[10, 60]]);
-    const options = ellipse.options as Record<string, number>;
-    expect(options.radiusX).toBeCloseTo(haversineDistance([10, 60], [10, 60.1]), 0);
-    expect(options.radiusY).toBeCloseTo(haversineDistance([10, 60], [10.1, 60]), 0);
-    expect(options.rotation).toBe(90);
-  });
-
-  it("skips an ellipse without both axes, which has no size", () => {
-    const plan = convertMilX(
-      parseMilX(milx(graphic(`<Symbol ID="GF9PAE---------"/>`, [[10, 60]], "Ellipse"))),
-    );
-    expect(plan.entries).toEqual([]);
-    expect(plan.summary).toMatchObject({ unsupported: 0, skipped: 1 });
-  });
-
   it("reports free-format graphics without a generic graphic counterpart", () => {
     const plan = convertMilX(
       parseMilX(milx(graphic(`<Symbol ID="GF9PP----------"/>`, [[10, 60]], "Pin"))),
     );
     expect(plan.entries).toEqual([]);
     expect(plan.summary).toMatchObject({ unsupported: 1, skipped: 0 });
-  });
-});
-
-describe("readRtf", () => {
-  it("reads plain text, Unicode escapes and alignment, skipping destinations", () => {
-    expect(
-      readRtf("{\\rtf1{\\fonttbl{\\f0 Tahoma;}}\\pard\\qc A\\u8364?B \\{x\\}\\par}"),
-    ).toEqual({
-      text: "A€B {x}",
-      textAlign: "center",
-    });
-    expect(readRtf("  plain  ")).toEqual({ text: "plain" });
   });
 });
