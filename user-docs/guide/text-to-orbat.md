@@ -1,15 +1,15 @@
 # Text to ORBAT
 
-With the Text to ORBAT tool you can build an order of battle quickly. Type the unit names as indented text. The tool
-finds the unit types and the echelons from keywords in the text automatically, and it makes military symbols.
+Text to ORBAT is the quickest way to build an order of battle. Type or paste a list of unit names, indented to show the
+hierarchy, and the tool works out the unit types and echelons and creates the military symbols for you.
 
-You can open the tool from the start page. As an alternative, go directly to
+Open it from the start page, or go directly to
 [orbat-mapper.app/text-to-orbat](https://orbat-mapper.app/text-to-orbat).
 
 ## Basic syntax
 
-Each line is one unit. Use indentation (2 spaces or a tab) to make the parent-child relations. The tool ignores empty
-lines.
+Write one unit per line. Indent a line (with 2 spaces or a tab) to make it a subordinate of the unit above. Empty lines are
+ignored.
 
 ```
 1st Infantry Division
@@ -21,7 +21,7 @@ lines.
   Artillery Regiment
 ```
 
-Lines that start with `#` are comments. The tool ignores them:
+Lines that start with `#` are comments, and are also ignored:
 
 ```
 # This is a comment
@@ -32,193 +32,181 @@ Lines that start with `#` are comments. The tool ignores them:
 
 ## Automatic detection
 
-The tool knows the usual military keywords and abbreviations:
+The tool recognizes common military terms and abbreviations:
 
-- **Echelon keywords**: Division, Brigade, Battalion, Company, Platoon, Squad, Team, Corps, Army (and abbreviations
-  such as div, bde, bn, co, plt, sqd)
-- **Unit type keywords**: Infantry, Armor, Artillery, Engineer, Reconnaissance, Medical, Airborne, and many more
+- **Echelons**: Division, Brigade, Battalion, Company, Platoon, Squad, Team, Corps, Army (and abbreviations such as div,
+  bde, bn, co, plt, sqd)
+- **Unit types**: Infantry, Armor, Artillery, Engineer, Reconnaissance, Medical, Airborne, and many more
 
-You can write an echelon abbreviation without a space after the designator number. For example, the tool reads `2bn` as
-`2 bn` (2nd Battalion).
+You can write a number and an echelon abbreviation without a space between them. For example, `2bn` is read as `2 bn` (2nd
+Battalion).
 
-If the name of a unit has no known keyword, the tool takes the echelon from the parent unit. The unit also gets the
-unit type icon of the parent.
+If a unit name has no recognized term, the unit gets its parent's unit type and the echelon
+below its parent's.
 
 ## Custom pattern mappings
 
-To see and change the pattern mappings, click **Patterns** in the toolbar. A modal opens. In this modal you can add,
-remove or change the keywords that the parser uses to find the unit types and the echelons.
+Click **Patterns** in the toolbar to see and change the terms used to detect unit types and echelons. You can add, remove and
+edit entries.
 
 ::: info
-The parser examines the entries from the top to the bottom, and uses the first entry that agrees. Thus, put the more
-specific patterns before the general patterns (for example, "airborne infantry" before "infantry"). In edit mode, drag
-the entries by their handle to change their sequence.
+Entries are checked from top to bottom, and the first match is used. Put specific entries before general ones, for example
+"airborne infantry" before "infantry". In edit mode, drag entries by their handle to reorder them.
 :::
 
-You can also export the mappings to an Excel spreadsheet and import them again. Thus, you can change many mappings at
-the same time.
+To change many entries at once, export the mappings to an Excel spreadsheet, edit them there and import them again.
 
 ### Alias syntax
 
-Aliases are keywords in plain text. The parser makes flexible patterns from them. These patterns then find the usual
-variations automatically:
+Aliases are plain-text terms. They automatically match common variations, following these rules:
 
-| Syntax             | Example        | Agrees with                               | Rule                                                                         |
-| ------------------ | -------------- | ----------------------------------------- | ---------------------------------------------------------------------------- |
-| `(text)`           | `marine(s)`    | marine, Marines, MARINES                  | Parentheses show the optional segments                                       |
-| more than one `()` | `armo(u)r(ed)` | armor, Armour, ARMORED, armoured          | You can use more than one optional segment together                          |
-| `.`                | `R.A.`         | RA, R.A., r.a., R.A                       | Each dot is optional                                                         |
-| space              | `anti tank`    | anti tank, Anti-Tank, ANTITANK, anti.tank | A space agrees with any separator (space, hyphen, dot), or with no separator |
+| Syntax       | Example        | Matches                                   | Rule                                                      |
+| ------------ | -------------- | ----------------------------------------- | --------------------------------------------------------- |
+| `(text)`     | `marine(s)`    | marine, Marines, MARINES                  | Text in parentheses is optional                           |
+| several `()` | `armo(u)r(ed)` | armor, Armour, ARMORED, armoured          | You can combine several optional parts                    |
+| `.`          | `R.A.`         | RA, R.A., r.a., R.A                       | Dots are optional                                         |
+| space        | `anti tank`    | anti tank, Anti-Tank, ANTITANK, anti.tank | A space matches a space, hyphen or dot, or nothing at all |
 
-The parser uses word boundaries for the aliases. Thus, `inf` agrees with "2nd inf", but not with "information".
+Aliases only match whole words, so `inf` matches "2nd inf" but not "information".
 
-The parser always ignores the case of the letters and the accents. For example, "blindé" agrees with the alias
-"blinde".
+Upper and lower case and accents make no difference. For example, the alias "blinde" also matches "blindé".
 
 ### Raw regex patterns
 
-Some cases are not possible with aliases in plain text. Examples are abbreviations with a specified case (`AT`, `RM`)
-and patterns with digits (`BM-21`). For these cases, use the **Patterns** field. A pattern is a raw regular expression,
-and the parser uses it as you write it.
+Aliases can't handle everything, such as case-sensitive abbreviations (`AT`, `RM`) or patterns with digits (`BM-21`). For
+these, use the **Patterns** field. Each pattern is a regular expression and is used exactly as you write it.
 
 ## Metadata syntax
 
-You can give more data for the detection of the symbol. This data does not change the name of the unit on the screen.
+Sometimes the unit name isn't enough to find the right symbol. You can then add metadata, which is used to find the symbol but
+is not shown in the unit name.
 
 ### Pipe syntax
 
-Use one `|` to divide the display name from the metadata:
+Put the metadata after a single `|`:
 
 ```
 1st | tank bn
 ```
 
-The tool shows the unit as "1st". But it uses "tank bn" to find the symbol. The result is a tank/armor battalion icon.
+The unit is shown as "1st" and gets a tank battalion symbol.
 
 ### Double-slash syntax
 
-Use `//` as an alternative to the single pipe:
+You can use `//` instead of the pipe. Everything after it is metadata:
 
 ```
 1st // tank bn
 ```
 
-The result is the same as `1st | tank bn`. All text after `//` is metadata.
-
 ### Bracket syntax
 
-Use square brackets to put metadata in the line:
+You can also put metadata in square brackets:
 
 ```
 2nd Art [bty]
 ```
 
-The tool shows the unit as "2nd Art". It uses "bty" (battery) to find the echelon. You can use more than one pair of
-brackets.
+The unit is shown as "2nd Art", and "bty" (battery) determines the echelon. A line can have several pairs of brackets.
 
 ::: info
-The tool examines the metadata first to find the echelon and the icon. If it does not find them, it then examines the
-display name.
+The metadata is checked first. The unit name is only used for what the metadata doesn't cover.
 :::
 
 ## Settings
 
-Click **Settings** in the toolbar to open the settings menu. These options are available:
+Click **Settings** in the toolbar to change these options:
 
-- **Autocomplete** — set the autocomplete suggestions to on or off while you type
-- **Match input case** — if this option is on, the autocomplete suggestions use the case of the letters of your input
-- **Split fields** — use commas as field separators (see below)
-- **Starting echelon** — set the default echelon of the unit at the top level when the tool finds no echelon keyword
-  (default: Brigade). The child units then get progressively smaller echelons.
+- **Autocomplete**: show suggestions while you type.
+- **Match input case**: make the suggestions follow the case of what you type.
+- **Split fields**: use commas to separate fields. See [Split fields](#split-fields).
+- **Starting echelon**: the echelon of the top-level unit when none is detected. The default is Brigade. Its subordinates get
+  progressively smaller echelons.
 
 ## Split fields
 
-To use commas as field separators, set **Split fields** to on in the Settings menu. Thus, you can give the short name
-and the description of the unit with the name.
+Turn on **Split fields** in the Settings menu to enter a short name and a description together with the unit name, separated by
+commas.
 
-You can select the sequence of the fields in the Settings menu:
+You can choose between two field orders:
 
-| Sequence                      | Format                                   |
+| Order                         | Example                                  |
 | ----------------------------- | ---------------------------------------- |
 | name, short name, description | `Alpha Company, A, Main assault element` |
 | short name, name, description | `A, Alpha Company, Main assault element` |
 
-- If you give only one value (no commas), the tool uses it as the name.
-- If you give two values, the tool uses the first two fields of the selected sequence.
-- The tool puts the text after the third comma in the description.
+- A single value is used as the name.
+- Two values are used as the first two fields in the order you chose.
+- Everything after the second comma is the description.
 
 ::: info
-When split fields is on, the tool uses the full line (all the parts between the commas) to find the symbol
-automatically. Thus, keywords in all the fields help to find the echelon and the icon.
+All the fields are used to find the symbol, so terms in the short name or description also count.
 :::
 
-You can use split fields with the metadata syntax:
+You can combine split fields with metadata:
 
 ```
 A, Alpha Company | infantry bn
 A, Alpha Company [armor]
 ```
 
-## Editor functions
+## Editor features
 
 ### Paste from Word and other documents
 
-When you paste or drag text from Microsoft Word, Word for the web, Google Docs or a web page, the editor keeps the
-hierarchy. Bulleted
-and numbered list levels and paragraph indents become indentation, and the bullets and numbers are left out. Paste
-under an indented line, and the pasted units go in at that level.
+When you paste or drag text from Microsoft Word, Word for the web, Google Docs or a web page, the editor keeps the hierarchy.
+Paragraph indents and the levels of bulleted and numbered lists become indentation, and the bullets and numbers are removed. If
+you paste under an indented line, the new units are added at that level.
 
-If the copied text has no indentation, it is pasted as plain text.
+Text without any indentation is pasted as plain text.
 
 ### Indent many lines at once
 
-Press <kbd>Tab</kbd> to indent the line with the cursor one level, and <kbd>Shift</kbd>+<kbd>Tab</kbd> to outdent it.
-Both act on every line that has a cursor or a selection, so you can give a flat pasted list its hierarchy quickly:
+Press <kbd>Tab</kbd> to indent the current line one level, and <kbd>Shift</kbd>+<kbd>Tab</kbd> to outdent it. Both work on
+every line that has a cursor or a selection, so you can quickly turn a flat list into a hierarchy:
 
-- Hold <kbd>Ctrl</kbd> (<kbd>⌘</kbd> on a Mac) and click to put a cursor on more lines, also lines that are not next
-  to each other.
-- Hold <kbd>Alt</kbd> and drag to put a cursor on each line in a block.
-- Press <kbd>Ctrl</kbd>+<kbd>D</kbd> (<kbd>⌘</kbd>+<kbd>D</kbd> on a Mac) to select the word at the cursor. Press it
-  again to add the next place the word occurs. For example, select "Battalion" and press it until all the battalions
-  are selected, then press <kbd>Tab</kbd>.
+- Hold <kbd>Ctrl</kbd> (<kbd>⌘</kbd> on a Mac) and click to place cursors on several lines. They don't have to be next to each
+  other.
+- Hold <kbd>Alt</kbd> and drag to place a cursor on each line in a block.
+- Press <kbd>Ctrl</kbd>+<kbd>D</kbd> (<kbd>⌘</kbd>+<kbd>D</kbd> on a Mac) to select the word at the cursor. Press it again to
+  add the next occurrence. For example, select "Battalion", repeat until all the battalions are selected, and press
+  <kbd>Tab</kbd>.
 
 Press <kbd>Esc</kbd> to go back to one cursor.
 
 ### Autocomplete
 
-When **Autocomplete** is on in the Settings menu, the editor gives suggestions for the icon and echelon keywords while
-you type. It also shows the symbols.
+When **Autocomplete** is on, the editor suggests unit types and echelons as you type, together with their symbols.
 
 ### Pattern and icon browsers
 
-- **Patterns** — opens a modal that shows all the pattern-to-icon and pattern-to-echelon mappings with their priority
-  numbers. Drag the handles to change the sequence.
-- **Icons** — opens a modal in which you can browse all the available icon codes and their aliases
+- **Patterns** shows all the entries used to detect icons and echelons, with their priority. Drag the handles to reorder them.
+- **Icons** lets you browse all the available icon codes and their aliases.
 
 ### Debug info
 
-Set **Debug info** to on in the output panel. The panel then shows the echelon and the icon code of each unit in the
-tree.
+Turn on **Debug info** in the output panel to see the echelon and icon code of each unit in the tree.
 
 ## Output options
 
-The right panel shows a live preview of the ORBAT. The preview is a hierarchical tree with military symbols.
-
-### Copy to clipboard
-
-Click **Copy** to copy the ORBAT to the clipboard as JSON. You can then put it in the scenario editor.
-
-### Drag and drop
-
-Each unit icon in the tree is a drag handle. Drag the units directly into the ORBAT tree of the scenario editor.
+The panel on the right shows a live preview of your ORBAT as a tree with military symbols. When you are happy with it, there are
+several ways to use it.
 
 ### Open in editor
 
-Click **Open** to load the full ORBAT as a new scenario in the scenario editor.
+Click **Open** to open the ORBAT as a new scenario in the scenario editor.
+
+### Copy to clipboard
+
+Click **Copy** to copy the ORBAT as JSON. You can then paste it into the scenario editor.
+
+### Drag and drop
+
+Drag units by their icons directly into the ORBAT tree of the scenario editor.
 
 ### Export
 
-Click **Export** to download the ORBAT in one of two formats:
+Click **Export** to download the ORBAT in one of these formats:
 
-- **Battle Staff Tools JSON** — the Spatial Illusions format
-- **ORBAT Mapper Scenario** — a full scenario file that you can load in ORBAT Mapper
+- **Battle Staff Tools JSON**: the Spatial Illusions format.
+- **ORBAT Mapper Scenario**: a full scenario file that you can load in ORBAT Mapper.

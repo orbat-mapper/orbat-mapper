@@ -17,8 +17,8 @@ import {
  * for the free-format shapes, which MSS constructs its own way.
  */
 const lerp = (a: Position, b: Position, t: number): Position => [
-  a[0] + (b[0] - a[0]) * t,
-  a[1] + (b[1] - a[1]) * t,
+  a[0]! + (b[0]! - a[0]!) * t,
+  a[1]! + (b[1]! - a[1]!) * t,
 ];
 
 /** 2525C, three points: the vertex at the supported unit, then both arrow
@@ -26,7 +26,7 @@ const lerp = (a: Position, b: Position, t: number): Position => [
 function securityTask(points: Position[]): Position[] {
   if (points.length !== 3) return points;
   const [origin, first, second] = points;
-  return [first, lerp(origin, first, 0.2), lerp(origin, second, 0.2), second];
+  return [first!, lerp(origin!, first!, 0.2), lerp(origin!, second!, 0.2), second!];
 }
 
 /** 2525C, three points: circle center, arrow tip, and a point on the side the
@@ -35,68 +35,62 @@ function securityTask(points: Position[]): Position[] {
 function seize(points: Position[]): Position[] {
   if (points.length !== 3) return points;
   const [center, tip, bulge] = points;
-  const radius = 0.15 * Math.hypot(tip[0] - center[0], tip[1] - center[1]);
-  const length = Math.hypot(bulge[0] - center[0], bulge[1] - center[1]) || 1;
-  const start = lerp(center, bulge, radius / length);
-  return [center, start, bulge, tip];
+  const radius = 0.15 * Math.hypot(tip![0]! - center![0]!, tip![1]! - center![1]!);
+  const length = Math.hypot(bulge![0]! - center![0]!, bulge![1]! - center![1]!) || 1;
+  const start = lerp(center!, bulge!, radius / length);
+  return [center!, start, bulge!, tip!];
 }
 
 /** MSS rectangles are a center and the two half-axis ends; the package takes
  *  three adjacent corners. */
 function rectangle(points: Position[]): Position[] {
   if (points.length !== 3) return points;
-  const [center, first, second] = points.map((point) => project(point[0], point[1]));
-  const [cx, cy] = center;
-  const [ux, uy, vx, vy] = [first[0] - cx, first[1] - cy, second[0] - cx, second[1] - cy];
+  const [center, first, second] = points.map((point) => project(point[0]!, point[1]!));
+  const [cx, cy] = center!;
+  const [ux, uy, vx, vy] = [first![0] - cx, first![1] - cy, second![0] - cx, second![1] - cy];
   return [
     [cx - ux - vx, cy - uy - vy],
     [cx + ux - vx, cy + uy - vy],
     [cx + ux + vx, cy + uy + vy],
-  ].map(([x, y]) => unproject(x, y));
+  ].map(([x, y]) => unproject(x!, y!));
 }
 
 /** MSS circles are a center and a `Radius` in meters; the package takes a
  *  point on the circle, here due east. */
-function circle(
-  points: Position[],
-  { Radius: radius }: Record<string, number>,
-): Position[] {
+function circle(points: Position[], { Radius: radius }: Record<string, number>): Position[] {
   if (points.length !== 1 || !radius || radius <= 0) return points;
-  return [points[0], destination(points[0], radius / 1000, 90).geometry.coordinates];
+  return [points[0]!, destination(points[0]!, radius / 1000, 90).geometry.coordinates];
 }
 
-/** MSS ellipses are a center and the ends of two half axes; the package takes the center,
- *  with the axes as options (`ellipseAxes`). Without both axes there is no size, so no
- *  points fit. */
+/** MSS ellipses are a center and the ends of two half axes; the package takes
+ *  the center, with the axes as options (`ellipseAxes`). Without both axes
+ *  there is no size, so no points fit. */
 function ellipse(points: Position[]): Position[] {
-  return ellipseAxes(points) ? [points[0]] : [];
+  return ellipseAxes(points) ? [points[0]!] : [];
 }
 
-/** An MSS ellipse's half axes as the package's options: radii in meters, and the first
- *  axis's rotation in degrees counter-clockwise from east. */
+/** An MSS ellipse's half axes as the package's options: radii in meters, and
+ *  the first axis's rotation counter-clockwise from east. */
 export function ellipseAxes(points: Position[]) {
-  if (points.length !== 3) return null;
   const [center, first, second] = points;
+  if (points.length !== 3 || !center || !first || !second) return null;
   const radiusX = roundToFixed(haversineDistance(center, first), 1);
   const radiusY = roundToFixed(haversineDistance(center, second), 1);
   if (!(radiusX > 0 && radiusY > 0)) return null;
   const azimuth = (sphericalBearing(center, first) * 180) / Math.PI;
-  return { radiusX, radiusY, rotation: roundToFixed((450 - azimuth) % 360, 2) };
+  const rotation = roundToFixed((450 - azimuth) % 360, 2);
+  return { radiusX, radiusY, rotation };
 }
 
-/** MSS closes polygon rings by repeating the first vertex; the package does not. */
+/** MSS closes a polygon by repeating its first vertex; the package does not. */
 function openRing(ring: Position[]): Position[] {
   const first = ring[0];
   const last = ring[ring.length - 1];
-  if (ring.length > 1 && first[0] === last[0] && first[1] === last[1])
-    return ring.slice(0, -1);
-  return ring;
+  const closed = ring.length > 1 && first![0] === last![0] && first![1] === last![1];
+  return closed ? ring.slice(0, -1) : ring;
 }
 
-type Adapter = (
-  points: Position[],
-  locationAttributes: Record<string, number>,
-) => Position[];
+type Adapter = (points: Position[], locationAttributes: Record<string, number>) => Position[];
 
 const ADAPTERS: Partial<Record<ControlMeasureKind, Adapter>> = {
   cover: securityTask,

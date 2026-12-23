@@ -16,6 +16,8 @@ export interface ImportedFileInfo {
   fileName: string;
   fileSize: number;
   dataAsArrayBuffer?: ArrayBuffer;
+  /** Every layer file of a zipped MilX archive, in archive order. */
+  milxSources?: string[];
 }
 
 export const imageCache = new Map<string, string>();
@@ -75,12 +77,18 @@ export async function guessImportFormat(file: File): Promise<ImportedFileInfo> {
     }
 
     // is it a milx file?
-    const f = Object.entries(unzipped).find(([filename]) =>
-      filename.toLowerCase().endsWith(".milxly"),
-    );
-    if (f) {
+    const milxSources = Object.entries(unzipped)
+      .filter(
+        ([filename]) =>
+          filename.toLowerCase().endsWith(".milxly") &&
+          // macOS adds a metadata file with the same extension for each file it zips.
+          !filename.startsWith("__MACOSX/"),
+      )
+      .map(([, data]) => arrayBufferToString(data));
+    if (milxSources.length) {
       guess.format = "milx";
-      guess.dataAsString = arrayBufferToString(f[1]);
+      guess.dataAsString = milxSources[0];
+      guess.milxSources = milxSources;
       return guess;
     }
     // is it a kmz file?

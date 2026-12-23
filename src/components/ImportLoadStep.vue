@@ -112,7 +112,7 @@ const isGpx = computed(() => form.value.format === "gpx");
 const isUnitGenerator = computed(() => form.value.format === "unitgenerator");
 const isOrbatGenerator = computed(() => form.value.format === "orbatgenerator");
 const isOdin = computed(() => form.value.format === "odin");
-const { importMilxString, importJsonString } = useScenarioImport();
+const { importMilxStrings, importJsonString } = useScenarioImport();
 
 async function onBrowserLoad(data: Scenario) {
   fileInfo.value = {
@@ -145,7 +145,9 @@ async function onLoad() {
 
 async function loadFormat(format: ImportFormat) {
   if (format === "milx" && stringSource.value) {
-    const data = await importMilxString(stringSource.value);
+    const data = await importMilxStrings(
+      fileInfo.value?.milxSources ?? [stringSource.value],
+    );
     send({ message: `Loaded data as ${format}` });
     emit("loaded", "milx", data, fileInfo.value!);
   }

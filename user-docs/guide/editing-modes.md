@@ -1,35 +1,30 @@
 # Editing modes
 
-ORBAT Mapper is the "Swiss Army knife" for ORBATs and scenarios. Thus, it gives you different modes to edit a scenario.
-Usually you change between the editing modes as your task or your preference changes.
+ORBAT Mapper has three editing modes, each suited to a different kind of work. You can switch between them at any time
+with the editing mode switch in the navigation bar. On a narrow screen, the switch is a dropdown menu.
 
 ::: info
-The user interface is not optimized for mobile devices. Use ORBAT Mapper on a laptop or a desktop computer to get the
-best results. Better support for mobile devices will come in subsequent releases.
+The user interface is not optimized for mobile devices. For the best experience, use ORBAT Mapper on a laptop or desktop
+computer. Better support for mobile devices is planned.
 :::
-
-Use the editing mode switch in the navigation bar to change the mode. On a narrow screen, the switch is a dropdown
-menu.
 
 ### Map mode
 
-The map edit mode gives attention to the locations of the units. The switch shows it as _MapLibre_. This is the primary
-editing mode. Refer to [Map edit mode](map-edit-mode).
+Map mode is the main editing mode, and the one to use when you care about where units are. It is called _MapLibre_ in the
+switch. See [Map edit mode](map-edit-mode) for a full description.
 
 ::: info
-The legacy OpenLayers map mode is removed. MapLibre is now the only map view. Old links to the legacy map open the
-MapLibre view.
+MapLibre has replaced the old OpenLayers map mode. Old links to the OpenLayers map now open the MapLibre view.
 :::
 
-### Grid mode (limited functions)
+### Grid mode (limited functionality)
 
-The grid edit mode is like a spreadsheet. It is a quick and efficient method to edit units.
+Grid mode works like a spreadsheet, and is a quick way to edit many units.
 
-### Chart mode (limited functions)
+### Chart mode (limited functionality)
 
-The chart edit mode is for users who prefer to see their ORBATs as a graphic.
+Chart mode shows your ORBAT as an organizational chart.
 
 ::: info
-The grid and chart editing modes have limited functions. Their development continues, and they will become better in
-subsequent releases.
+Grid mode and chart mode are still being developed, and will improve in future releases.
 :::
