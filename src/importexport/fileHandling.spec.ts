@@ -1,4 +1,6 @@
+import { strToU8, zipSync } from "fflate";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { useScenarioImport } from "@/composables/scenarioImport";
 import {
   clearCache,
   guessImportFormat,
@@ -7,8 +9,6 @@ import {
   releaseImageCache,
   retainImageCache,
 } from "./fileHandling";
-import { strToU8, zipSync } from "fflate";
-import { useScenarioImport } from "@/composables/scenarioImport";
 import odinExport from "./odin/fixtures/date-world-export.json";
 
 function createMockFile(content: string, name: string, options?: FilePropertyBag) {

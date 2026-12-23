@@ -147,17 +147,25 @@ function controlMeasureItem(measure: MilXControlMeasure): TacticalGraphicLayerIt
 const FRAME_WIDTH_PX = 1024;
 const FRAME_HEIGHT_PX = 768;
 
+/** The width in degrees of the smallest longitude interval that holds every
+ *  longitude, which may cross the antimeridian: the circle less its widest gap. */
+function longitudeSpan(longitudes: number[]): number {
+  const sorted = longitudes.map((lon) => (lon + 360) % 360).sort((a, b) => a - b);
+  const gaps = sorted.map((lon, i) => (sorted[i + 1] ?? sorted[0] + 360) - lon);
+  // Without a crossing the plain difference is exact, so no extent stays zero.
+  const plain = Math.max(...longitudes) - Math.min(...longitudes);
+  return Math.min(plain, 360 - Math.max(...gaps));
+}
+
 /** Web Mercator meters per CSS px when `points` fill the assumed viewport, or
  *  undefined when they have no extent. */
 function framedMetersPerPixel(points: Position[]): number | undefined {
   if (!points.length) return;
-  const projected = points.map(([lon, lat]) => project(lon, lat));
-  const xs = projected.map(([x]) => x);
-  const ys = projected.map(([, y]) => y);
-  const metersPerPixel = Math.max(
-    (Math.max(...xs) - Math.min(...xs)) / FRAME_WIDTH_PX,
-    (Math.max(...ys) - Math.min(...ys)) / FRAME_HEIGHT_PX,
-  );
+  const [metersPerDegree] = project(1, 0);
+  const width = longitudeSpan(points.map(([lon]) => lon)) * metersPerDegree;
+  const ys = points.map(([lon, lat]) => project(lon, lat)[1]);
+  const height = Math.max(...ys) - Math.min(...ys);
+  const metersPerPixel = Math.max(width / FRAME_WIDTH_PX, height / FRAME_HEIGHT_PX);
   return metersPerPixel > 0 ? metersPerPixel : undefined;
 }
 

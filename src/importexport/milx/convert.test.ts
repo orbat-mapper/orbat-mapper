@@ -175,18 +175,37 @@ describe("MilX units and modifiers", () => {
     expect(boundary.item.options).not.toHaveProperty("labelSize");
   });
 
-  it("takes the engine's default meters when the import has no extent", () => {
-    const [flot] = entries(
-      milx(
-        graphic('<Symbol ID="GFGPGLF--------"/>', [
-          [11, 60],
-          [11, 60],
-        ]),
-      ),
-    ) as MilXGraphicEntry[];
-    expect(flot.item.options).toMatchObject({ radius: 50 });
-    expect(flot.item.options).not.toHaveProperty("radiusPixels");
+  it("frames an import across the antimeridian as tightly as anywhere else", () => {
+    const toothSize = (west: number, east: number) => {
+      const [line] = entries(
+        milx(
+          graphic('<Symbol ID="GFMPSL---------"/>', [
+            [west, 0],
+            [east, 0],
+          ]),
+        ),
+      ) as MilXGraphicEntry[];
+      return (line.item.options as { toothSize: number }).toothSize;
+    };
+    expect(toothSize(0, 1)).toBeCloseTo(1087.1, 1);
+    expect(toothSize(179.5, -179.5)).toBeCloseTo(1087.1, 1);
   });
+
+  it.each([11, 11.1, -59.0238516414698])(
+    "takes the engine's default meters when the import has no extent, at %d°",
+    (lon) => {
+      const [flot] = entries(
+        milx(
+          graphic('<Symbol ID="GFGPGLF--------"/>', [
+            [lon, 60],
+            [lon, 60],
+          ]),
+        ),
+      ) as MilXGraphicEntry[];
+      expect(flot.item.options).toMatchObject({ radius: 50 });
+      expect(flot.item.options).not.toHaveProperty("radiusPixels");
+    },
+  );
 
   it("skips graphics with unusable points and omits non-WGS84 layers", () => {
     const bad = milx(
