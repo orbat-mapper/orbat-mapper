@@ -7,9 +7,11 @@ export interface UseScenarioExportOptions {
 }
 
 export function useScenarioImport() {
-  async function importMilxString(source: string): Promise<MilXImportPlan> {
+  /** Read one or more MilX layer files as a single import. */
+  async function importMilxStrings(sources: string[]): Promise<MilXImportPlan> {
     const { parseMilX, convertMilX } = await import("@/importexport/milx");
-    return convertMilX(parseMilX(source));
+    const layers = sources.flatMap((source) => parseMilX(source).layers);
+    return convertMilX({ name: "MilX layers", layers });
   }
 
   function importGeojsonString(source: string): FeatureCollection {
@@ -20,5 +22,5 @@ export function useScenarioImport() {
     return JSON.parse(source) as T;
   }
 
-  return { importMilxString, importGeojsonString, importJsonString };
+  return { importMilxStrings, importGeojsonString, importJsonString };
 }

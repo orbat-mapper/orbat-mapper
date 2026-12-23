@@ -7,6 +7,8 @@ import {
   releaseImageCache,
   retainImageCache,
 } from "./fileHandling";
+import { strToU8, zipSync } from "fflate";
+import { useScenarioImport } from "@/composables/scenarioImport";
 import odinExport from "./odin/fixtures/date-world-export.json";
 
 function createMockFile(content: string, name: string, options?: FilePropertyBag) {
@@ -94,6 +96,34 @@ describe("guessImportFormat", () => {
 
     expect(result.format).toBe("milx");
     expect(result.dataAsString).toBe(milxContent);
+  });
+
+  it("reads every layer file of a zipped MilX archive", async () => {
+    const layerFile = (name: string) =>
+      strToU8(
+        `<MilXDocument_Layer><MilXLayer><Name>${name}</Name><GraphicList><MilXGraphic>
+        <MssStringXML>&lt;Symbol ID="SFGPUCI----D---"/&gt;</MssStringXML>
+        <PointList><Point><X>10</X><Y>60</Y></Point></PointList>
+        </MilXGraphic></GraphicList></MilXLayer></MilXDocument_Layer>`,
+      );
+    const archive = zipSync({
+      "friend.milxly": layerFile("Friend"),
+      "__MACOSX/._friend.milxly": strToU8("metadata"),
+      "hostile.MILXLY": layerFile("Hostile"),
+    });
+    const file = createMockFile("", "layers.milxlyz");
+    Object.defineProperty(file, "arrayBuffer", {
+      value: () => Promise.resolve(archive.buffer),
+    });
+
+    const result = await guessImportFormat(file);
+
+    expect(result.format).toBe("milx");
+    const { entries } = await useScenarioImport().importMilxStrings(result.milxSources!);
+    expect(entries.map((entry) => [entry.layerIndex, entry.layerName])).toEqual([
+      [0, "Friend"],
+      [1, "Hostile"],
+    ]);
   });
 
   it("detects GPX files by common MIME type", async () => {

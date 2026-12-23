@@ -34,6 +34,7 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- Fixed importing a zipped MilX file (`.milxlyz`) with several layer files: all of them are now imported, not only the first.
 - Fixed turning or scaling a Sector or Range Sector with the transform box changing its sweep and radii.
 - Fixed drawing or editing a long Range Sector swapping its edges or turning it into an almost full circle.
 - Fixed changing an option of a control measure while its shape was being edited undoing a size just dragged on the map, such as an air corridor's width.
