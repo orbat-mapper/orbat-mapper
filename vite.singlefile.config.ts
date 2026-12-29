@@ -1,11 +1,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import { extname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { defineConfig, mergeConfig, type Plugin } from "vite";
+import { defineConfig, mergeConfig, normalizePath, type Plugin } from "vite";
 import { viteSingleFile } from "vite-plugin-singlefile";
 import baseConfig from "./vite.config.ts";
 import { inlineMaplibreWorkerInBundle } from "./scripts/inlineMaplibreWorker.ts";
-
+import { standaloneModuleId } from "./scripts/standaloneModuleId.ts";
 const repoPath = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
 // A component that renders nothing. It accepts any props and any slots, thus it can stand in for
@@ -47,7 +47,7 @@ function replaceStandaloneModules(): Plugin {
   const virtualPrefix = "\0standalone:";
   const byAbsolutePath = new Map(
     Object.entries(STANDALONE_MODULES).map(([path, code]) => [
-      repoPath(`./${path}`),
+      standaloneModuleId(path, import.meta.url),
       code,
     ]),
   );
@@ -57,7 +57,7 @@ function replaceStandaloneModules(): Plugin {
     enforce: "pre",
     buildStart() {
       for (const path of Object.keys(STANDALONE_MODULES)) {
-        if (existsSync(repoPath(`./${path}`))) continue;
+        if (existsSync(standaloneModuleId(path, import.meta.url))) continue;
         this.error(
           `${path} is listed in STANDALONE_MODULES but does not exist.\n` +
             "Update vite.singlefile.config.ts — a module the standalone build replaces was moved or removed.",
@@ -70,9 +70,10 @@ function replaceStandaloneModules(): Plugin {
         ...options,
         skipSelf: true,
       });
-      if (!resolved || !byAbsolutePath.has(resolved.id)) return null;
+      const resolvedId = resolved ? normalizePath(resolved.id) : null;
+      if (!resolvedId || !byAbsolutePath.has(resolvedId)) return null;
       // Keep the extension: `.vue` files are resolved as components by the rest of the pipeline.
-      return `${virtualPrefix}${resolved.id}`;
+      return `${virtualPrefix}${resolvedId}`;
     },
     load(id) {
       if (!id.startsWith(virtualPrefix)) return null;
