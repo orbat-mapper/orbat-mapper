@@ -5,8 +5,11 @@ import { defineConfig, mergeConfig, normalizePath, type Plugin } from "vite";
 import { viteSingleFile } from "vite-plugin-singlefile";
 import baseConfig from "./vite.config.ts";
 import { inlineMaplibreWorkerInBundle } from "./scripts/inlineMaplibreWorker.ts";
-import { standaloneModuleId } from "./scripts/standaloneModuleId.ts";
-const repoPath = (path: string) => fileURLToPath(new URL(path, import.meta.url));
+
+// Absolute path of a repo file, with the forward slashes that Vite uses in module ids. On Windows
+// `fileURLToPath` returns backslashes, thus its result alone never equals a resolved id.
+const repoPath = (path: string) =>
+  normalizePath(fileURLToPath(new URL(path, import.meta.url)));
 
 // A component that renders nothing. It accepts any props and any slots, thus it can stand in for
 // any component in the table below.
@@ -20,8 +23,8 @@ export default defineComponent({ name: "OmittedInStandalone", render: () => null
  * is in and does not test `location.protocol` anywhere: each difference is one module here, whose
  * doc comment in `src/` says what the standalone build does instead.
  *
- * A module named here that no longer exists fails the build, thus a rename cannot quietly bring a
- * section back.
+ * A module named here that no longer exists, or that the build does not replace, fails the build,
+ * thus a rename or a path mismatch cannot quietly bring the original back.
  */
 const STANDALONE_MODULES: Record<string, string> = {
   // The demo scenarios are JSON files and photographs on the server. Neither the cards nor the
@@ -47,17 +50,19 @@ function replaceStandaloneModules(): Plugin {
   const virtualPrefix = "\0standalone:";
   const byAbsolutePath = new Map(
     Object.entries(STANDALONE_MODULES).map(([path, code]) => [
-      standaloneModuleId(path, import.meta.url),
+      repoPath(`./${path}`),
       code,
     ]),
   );
+  const replaced = new Set<string>();
 
   return {
     name: "singlefile-standalone-modules",
     enforce: "pre",
     buildStart() {
+      replaced.clear();
       for (const path of Object.keys(STANDALONE_MODULES)) {
-        if (existsSync(standaloneModuleId(path, import.meta.url))) continue;
+        if (existsSync(repoPath(`./${path}`))) continue;
         this.error(
           `${path} is listed in STANDALONE_MODULES but does not exist.\n` +
             "Update vite.singlefile.config.ts — a module the standalone build replaces was moved or removed.",
@@ -77,7 +82,23 @@ function replaceStandaloneModules(): Plugin {
     },
     load(id) {
       if (!id.startsWith(virtualPrefix)) return null;
-      return byAbsolutePath.get(id.slice(virtualPrefix.length)) ?? null;
+      const path = id.slice(virtualPrefix.length);
+      const code = byAbsolutePath.get(path);
+      if (code === undefined) return null;
+      replaced.add(path);
+      return code;
+    },
+    buildEnd(error) {
+      if (error) return;
+      const missed = Object.keys(STANDALONE_MODULES).filter(
+        (path) => !replaced.has(repoPath(`./${path}`)),
+      );
+      if (missed.length === 0) return;
+      this.error(
+        `The standalone build did not replace: ${missed.join(", ")}.\n` +
+          "Either nothing imports the module any more, or its resolved id does not match its path " +
+          "in STANDALONE_MODULES (vite.singlefile.config.ts).",
+      );
     },
   };
 }
