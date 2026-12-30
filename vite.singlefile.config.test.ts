@@ -1,5 +1,8 @@
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
 import { inlineMaplibreWorkerInBundle } from "./scripts/inlineMaplibreWorker.ts";
+import { standaloneModuleId } from "./scripts/standaloneModuleId.ts";
 
 describe("inlineMaplibreWorkerInBundle", () => {
   it("replaces the emitted worker path with a classic-worker data URL", () => {
@@ -41,6 +44,16 @@ describe("inlineMaplibreWorkerInBundle", () => {
 
     expect(bundle["index.js"].code).toBe(
       `before;const workerUrl="data:text/javascript;charset=utf-8,"+encodeURIComponent(${JSON.stringify(workerCode)})+"%0A//.cjs";after`,
+    );
+  });
+});
+
+describe("standaloneModuleId", () => {
+  it("matches a Vite resolved id on Windows and on POSIX", () => {
+    const filesystemPath = resolve("src/router/history.ts");
+    const repoRoot = pathToFileURL(resolve("package.json")).href;
+    expect(standaloneModuleId("src/router/history.ts", repoRoot)).toBe(
+      filesystemPath.replaceAll("\\", "/"),
     );
   });
 });
