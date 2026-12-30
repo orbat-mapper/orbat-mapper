@@ -15,6 +15,8 @@ All notable changes to this project will be documented in this file.
 - Added the Trip Wire to the control measures. MilX files now import it.
 - Added the Range, Range Rings and Range Sector measurement graphics, drawn from the Graphics tab or from new buttons in the measurement toolbar. Range is a ruler, scale bar, dimension line or range and bearing arrow along a route; Range Rings and Range Sector draw rings at a set interval or at listed radii, with optional tinted bands, spokes and labels, in kilometres, metres, nautical miles, statute miles or feet. Unlike Length and Area measurements, they are kept in the scenario. Their Style tab has fields to type an exact range, radius or bearing, which reshape the graphic as one undo step.
 - Added the Ellipse, Arc, Corridor and Orbit generic graphics. An Ellipse or Arc takes two clicks, the center and the end of its long axis, and grips then set each radius. A Corridor follows a centerline at a set width, and an Orbit is a racetrack between two points.
+- Added the Ticked Line generic graphic, a line with evenly spaced ticks on its left side or centered on it, as on a map's railroad. The length, spacing and angle of the ticks can be set, and Base line width makes the line heavier than its ticks.
+- Block Arrows now have a Rear style, as Flow Arrows do: flat, notched, rounded or open.
 - Added the elliptical maritime areas Launch Area, Defended Area and Ship Area of Interest. Launch and Defended Areas have a Doctrinal color option, which draws them in the orange or gray that MIL-STD-2525E allows, over a transparent fill.
 - MilX files now import their ellipses, and free-drawn shapes keep their hatched fills. Filled shapes drawn without an outline stay without one, unless they have a label.
 - Range Rings and Range Sector can now run their labels along the ring, or bend them to it, with Label orientation in the Style tab.
@@ -41,6 +43,9 @@ All notable changes to this project will be documented in this file.
 - Fixed dragging a control measure on the globe changing its size and shape when it moved toward the poles. It now keeps its size and shape.
 - Fixed selection boxes and outlines bowing toward the equator on the globe. They now stay straight.
 - Fixed the boxes around boxed control measure labels being far bigger than their text, and keeping large corners when zoomed out. The box now fits the text at every zoom.
+- Fixed clicks well outside a control measure label's text selecting the label. Lines close to a label are now easier to select.
+- Fixed Suspect symbols exported without a fill missing the color of their lines. They are now amber.
+- Fixed KML exports drawing a white outline around the fill of an arrow with an open rear.
 - Fixed the export dialog closing and reporting an export when you cancelled the save dialog. It now stays open. A failed export or save now shows an error message naming the format.
 - Fixed double-clicking Export or Copy in the export dialog making the file twice. Both buttons are disabled, with a spinner, until the file is ready.
 

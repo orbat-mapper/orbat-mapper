@@ -24,6 +24,29 @@ describe("controlMeasuresToKml", () => {
     expect(cssColorToKml("#123456")).toBe("ff563412");
     expect(cssColorToKml("#12345680")).toBe("80563412");
     expect(cssColorToKml("rgba(17, 34, 51, 0.5)")).toBe("80332211");
+    expect(cssColorToKml("transparent")).toBe("00000000");
+  });
+
+  it("keeps the strokeless fill of an open-rear arrow free of an outline", () => {
+    const result = controlMeasuresToKml([
+      phaseLine({
+        graphicKind: "block-arrow",
+        controlPoints: [
+          [11, 60],
+          [10.5, 59.5],
+          [10, 59],
+        ],
+        style: { color: "#112233" },
+        options: { rearStyle: "open", filled: true },
+      }),
+    ]);
+
+    const styleOf = (part: string) => {
+      const feature = result.features.find(({ properties }) => properties?.part === part);
+      return result.styles.find(({ id }) => `#${id}` === feature?.properties?.styleUrl);
+    };
+    expect(styleOf("fill")).toMatchObject({ lineColor: "00000000", lineWidth: 0 });
+    expect(styleOf("outline")).toMatchObject({ lineColor: "ff332211", lineWidth: 2 });
   });
 
   it("exports the complete rendered geometry with shared KML styles and labels", () => {

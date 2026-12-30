@@ -50,6 +50,10 @@ function byte(value: number): string {
 function parseCssColor(value: string | undefined): Rgba | undefined {
   if (!value) return undefined;
   const color = value.trim();
+  // The fill of an open-rear arrow. Left out of the KML, it would get KML's white line.
+  if (color.toLowerCase() === "transparent") {
+    return { red: 0, green: 0, blue: 0, alpha: 0 };
+  }
   const hex = /^#([\da-f]{3,8})$/i.exec(color)?.[1];
   if (hex) {
     const expanded =

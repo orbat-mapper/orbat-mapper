@@ -18,9 +18,9 @@ import {
 } from "@/modules/scenarioeditor/controlMeasureStyleOptions";
 
 describe("the styling gate", () => {
-  it("covers exactly the 18 Generic Graphics kinds", () => {
+  it("covers exactly the 19 Generic Graphics kinds", () => {
     const styleable = CONTROL_MEASURE_IDS.filter(isStyleableControlMeasureKind);
-    expect(styleable).toHaveLength(18);
+    expect(styleable).toHaveLength(19);
     expect(styleable).toEqual(
       CONTROL_MEASURE_IDS.filter(
         (id) => CONTROL_MEASURE_METADATA[id].entity === GENERIC_GRAPHICS_ENTITY,
